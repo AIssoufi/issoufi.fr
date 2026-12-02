@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.8.0...v1.9.0) (2026-12-02)
+
+
+### Features
+
+* show the freelance projects first, with both sections open ([9a21c09](https://github.com/AIssoufi/issoufi.fr/commit/9a21c098fb7f36b6d8fb5edcab74118e59be8802))
+
 ## [1.8.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.7.2...v1.8.0) (2026-11-27)
 
 
