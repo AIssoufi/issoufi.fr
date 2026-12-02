@@ -51,9 +51,16 @@ interface ProjectProps {
   title?: string;
   /**
    * Cards to show, three at a time in a row that the arrows move, or all at once after "Show
-   * all" and without JavaScript. @default []
+   * all", while `defaultExpanded` and without JavaScript. @default []
    */
   projects?: ProjectItemData[];
+  /**
+   * Whether the section opens with every card shown, as after "Show all", its "Show less" button
+   * folding them into the row. Read on the first render only, which the build and the browser
+   * share, so that hydration finds the same cards: the visitor toggles it afterwards.
+   * @default false
+   */
+  defaultExpanded?: boolean;
   /**
    * Whether the section is the first of the page, whose first thumbnail is the largest image that
    * the page paints first: it is downloaded at once, at a high priority, before the other images.
@@ -72,7 +79,8 @@ const NO_PROJECTS: ProjectItemData[] = [];
  * phone, where the next card starts at the right edge and the row scrolls to it, up to three on a
  * wide screen. At the first and the last page, the button that would go past them is
  * `aria-disabled` and dimmed, and keeps its focus. "Show all" shows every card instead, at the
- * size of the row, on as many rows as they need. Every card is rendered, those out of the page
+ * size of the row, on as many rows as they need; a `defaultExpanded` section opens that way, and
+ * "Show less" folds it into the row. Every card is rendered, those out of the page
  * hidden, so that the HTML of the build holds every project: without JavaScript, the section shows
  * them all, as "Show all" does, without its controls. The cards form a list. The controls form a
  * group labelled by the title, rather than a navigation landmark, with its buttons in the order
@@ -95,7 +103,12 @@ const NO_PROJECTS: ProjectItemData[] = [];
  * the page announces nothing, and while every card shows. "Show all" exposes whether the list is
  * expanded, and names it with `aria-controls`.
  */
-const Project = ({ title, projects = NO_PROJECTS, priority = false }: ProjectProps) => {
+const Project = ({
+  title,
+  projects = NO_PROJECTS,
+  defaultExpanded = false,
+  priority = false,
+}: ProjectProps) => {
   const { t } = useTranslation();
   // Prefix of the element ids, unique to each section since a page shows several of them
   const sectionId = useId();
@@ -104,7 +117,8 @@ const Project = ({ title, projects = NO_PROJECTS, priority = false }: ProjectPro
   // A blank title would leave an empty heading, and the controls labelled by it unnamed
   const hasTitle = typeof title === 'string' && title.trim() !== '';
   const [requestedPageStart, setPageStart] = useState(0);
-  const [isShowingAll, setIsShowingAll] = useState(false);
+  // A later change of the prop leaves the choice of the visitor
+  const [isShowingAll, setIsShowingAll] = useState(defaultExpanded === true);
   // The status stays empty until the visitor changes the page, so that loading the page announces
   // nothing
   const [hasChangedPage, setHasChangedPage] = useState(false);

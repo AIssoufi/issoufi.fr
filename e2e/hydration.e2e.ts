@@ -16,11 +16,10 @@ import {
   PAGE_SELECTOR,
   PRERENDERED_ELEMENTS_PROPERTY,
   PROJECTS_ROUTE,
-  REACT_FIBER_KEY_PREFIX,
   REPORTED_CONSOLE_TYPES,
   VISITOR_MONTHS_AFTER_BUILD,
 } from './constants.ts';
-import { waitForPageContent } from './loading.ts';
+import { waitForPageContent, waitForReactTakeover } from './loading.ts';
 
 /** Translations of each language, to find each page by its heading. */
 const TRANSLATIONS = { fr, en };
@@ -99,11 +98,7 @@ const keepPrerenderedElements = (page: Page) =>
 
 /** Waits until React has taken over the page, then until its requests and effects have settled. */
 const waitForHydration = async (page: Page) => {
-  await page.waitForFunction(
-    ({ selector, keyPrefix }) =>
-      Object.keys(document.querySelector(selector) ?? {}).some(key => key.startsWith(keyPrefix)),
-    { selector: PAGE_SELECTOR, keyPrefix: REACT_FIBER_KEY_PREFIX },
-  );
+  await waitForReactTakeover(page);
   await page.evaluate(waitForPageContent);
 };
 

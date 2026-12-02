@@ -77,8 +77,8 @@ for (const language of LANGUAGES) {
         }) => {
           await page.goto(route);
           await expect(page.locator(PAGE_SELECTOR)).toBeVisible();
-          // "Show all" wraps the cards of each row of the Projects page onto as many rows as they
-          // need, which makes it as long as it gets
+          // The Projects page is as long as it gets with every card shown, as its sections open, on
+          // as many rows as they need
           if (path === PROJECTS_ROUTE) await showAllProjects(page);
           await page.locator(PAGE_SELECTOR).evaluate(waitForEndingAnimations);
 

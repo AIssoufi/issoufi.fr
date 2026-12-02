@@ -11,6 +11,7 @@ import {
   PROJECTS_ROUTE,
   SCREEN_HEIGHT_PX,
 } from './constants.ts';
+import { foldFirstProjectSection } from './projects.ts';
 
 /** A language of the site other than the default one, whose button the toggle test presses. */
 const OTHER_LANGUAGE: Language =
@@ -122,6 +123,7 @@ for (const width of FORCED_COLORS_SCREEN_WIDTHS_PX) {
           page,
         }) => {
           await page.goto(PROJECTS_ROUTE);
+          await foldFirstProjectSection(page);
           const buttonTextColor = await page.evaluate(readButtonTextColor);
           const previousButton = page
             .getByRole('button', { name: fr.projects.previousPage })

@@ -1101,6 +1101,107 @@ describe('Project', () => {
     });
   });
 
+  describe('defaultExpanded', () => {
+    const ALL_NAMES = projects.map(({ name }) => name);
+
+    it('opens with every card shown, on as many rows as needed, and "Show less" without arrows', () => {
+      showWholeCards(1);
+      render(
+        <Project
+          defaultExpanded
+          projects={projects}
+        />,
+      );
+
+      expect(shownCardNames()).toEqual(ALL_NAMES);
+      expect(declaredStyle({ element: gridOf('Chess'), property: 'flex-wrap' })).toBe('wrap');
+      expect(screen.getByRole('button', { name: 'Afficher moins' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+      expect(screen.queryByRole('button', { name: PREVIOUS_PAGE_NAME })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: NEXT_PAGE_NAME })).not.toBeInTheDocument();
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    });
+
+    it('folds the cards into the row on "Show less", whose arrows then move it', async () => {
+      showWholeCards(1);
+      render(
+        <Project
+          defaultExpanded
+          projects={projects}
+        />,
+      );
+
+      await userEvent.click(screen.getByRole('button', { name: 'Afficher moins' }));
+
+      expect(screen.getByRole('button', { name: 'Tout afficher (4)' })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+      expect(shownCardNames()).toEqual(['Chess', 'Calculator', 'Plugin store']);
+      // Folding the section changes no page, so that it announces none
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+      await userEvent.click(pageButtons().nextButton);
+
+      expect(shownCardNames()).toEqual(['Calculator', 'Plugin store', 'Connect Four']);
+      expect(screen.getByRole('status')).toHaveTextContent('Projets 2 à 4 sur 4');
+    });
+
+    it('keeps the choice of the visitor when the prop changes after the first render', () => {
+      const { rerender } = render(
+        <Project
+          defaultExpanded
+          projects={projects}
+        />,
+      );
+
+      rerender(<Project projects={projects} />);
+
+      expect(screen.getByRole('button', { name: 'Afficher moins' })).toBeInTheDocument();
+      expect(shownCardNames()).toEqual(ALL_NAMES);
+    });
+
+    it('opens folded for any value but true', () => {
+      render(
+        <Project
+          defaultExpanded="true"
+          projects={projects}
+        />,
+      );
+
+      expect(screen.getByRole('button', { name: 'Tout afficher (4)' })).toBeInTheDocument();
+      expect(shownCardNames()).toEqual(['Chess', 'Calculator', 'Plugin store']);
+    });
+
+    it('opens without any card when it has no project', () => {
+      render(<Project defaultExpanded />);
+
+      expect(screen.getByRole('button', { name: 'Afficher moins' })).toBeInTheDocument();
+      expect(screen.getByRole('list')).toBeEmptyDOMElement();
+    });
+
+    it('still downloads only the first thumbnail of a priority section at once', () => {
+      render(
+        <Project
+          priority
+          defaultExpanded
+          projects={projects}
+        />,
+      );
+      const [first, ...others] = cardList().querySelectorAll('img');
+
+      expect(first).toBe(thumbnailOf('Chess'));
+      expect(first).toHaveAttribute('loading', 'eager');
+      expect(first).toHaveAttribute('fetchpriority', 'high');
+      others.forEach(thumbnail => {
+        expect(thumbnail).toHaveAttribute('loading', 'lazy');
+        expect(thumbnail).toHaveAttribute('fetchpriority', 'low');
+      });
+    });
+  });
+
   it('tilts a card toward the pointer, then flattens it when the pointer leaves', () => {
     render(<Project projects={projects} />);
     const card = cardOf('Chess');

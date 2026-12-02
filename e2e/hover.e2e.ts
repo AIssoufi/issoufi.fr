@@ -9,6 +9,7 @@ import {
   PROJECT_CARD_SELECTOR,
   PROJECTS_ROUTE,
 } from './constants.ts';
+import { foldFirstProjectSection } from './projects.ts';
 import { getBoxCenter } from './utils.ts';
 
 /** Properties that the hover styles of the controls of the site change. */
@@ -90,6 +91,7 @@ test.describe('on a touch screen', () => {
 
   test('a tap leaves no hover style on the control tapped', async ({ page }) => {
     await page.goto(PROJECTS_ROUTE);
+    await foldFirstProjectSection(page);
     const nextPageButton = getNextPageButton(page);
     const restStyle = await nextPageButton.evaluate(readHoverProperties, HOVER_PROPERTIES);
 
@@ -137,6 +139,7 @@ test.describe('with a mouse', () => {
 
   test('the hover style shows under the pointer', async ({ page }) => {
     await page.goto(PROJECTS_ROUTE);
+    await foldFirstProjectSection(page);
     const nextPageButton = getNextPageButton(page);
 
     await nextPageButton.hover();
