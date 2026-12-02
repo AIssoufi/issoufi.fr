@@ -1,4 +1,10 @@
-import { waitForPageContent } from './loading.ts';
+import { PAGE_SELECTOR, REACT_FIBER_KEY_PREFIX } from './constants.ts';
+import {
+  isSelectorTakenOverByReact,
+  isTakenOverByReact,
+  waitForPageContent,
+  waitForReactTakeover,
+} from './loading.ts';
 
 /** Style that the stubbed `getComputedStyle` gives an element or one of its pseudo-elements. */
 interface StubStyle {
@@ -145,6 +151,112 @@ const download = (url: string) => {
     .filter(image => image.src === url)
     .forEach(image => image.dispatchEvent(new Event('load')));
 };
+
+/**
+ * Fakes the locator of an element whose node holds these properties, as the browser would run it.
+ */
+const fakeElement = (node: object) =>
+  ({
+    evaluate: async (
+      check: (checkedNode: object, keyPrefix: string) => boolean,
+      keyPrefix: string,
+    ) => check(node, keyPrefix),
+  }) as never;
+
+describe('isTakenOverByReact', () => {
+  it('tells that React has taken over an element that holds its fiber property', async () => {
+    const element = fakeElement({ [`${REACT_FIBER_KEY_PREFIX}a1b2c3`]: {} });
+
+    await expect(isTakenOverByReact(element)).resolves.toBe(true);
+  });
+
+  it.each([
+    { kind: 'without any property', node: {} },
+    { kind: 'with the props property of React alone', node: { __reactProps$a1b2c3: {} } },
+    {
+      kind: 'with a property that holds the prefix further on',
+      node: { [`x${REACT_FIBER_KEY_PREFIX}`]: {} },
+    },
+  ])('tells that React has not taken over an element $kind', async ({ node }) => {
+    await expect(isTakenOverByReact(fakeElement(node))).resolves.toBe(false);
+  });
+});
+
+/** Parameters of {@link addCheckedElement}. */
+interface AddCheckedElementParams {
+  /** Whether React has given the element its fiber property. */
+  isTakenOver: boolean;
+}
+
+/** Class of the elements that {@link addCheckedElement} adds. */
+const CHECKED_CLASS = 'checked';
+/** Selector of the elements that {@link addCheckedElement} adds. */
+const CHECKED_SELECTOR = `.${CHECKED_CLASS}`;
+
+/** Adds an element that {@link CHECKED_SELECTOR} matches, taken over by React or not. */
+const addCheckedElement = ({ isTakenOver }: AddCheckedElementParams) => {
+  const element = document.createElement('main');
+  element.className = CHECKED_CLASS;
+  if (isTakenOver) Reflect.set(element, `${REACT_FIBER_KEY_PREFIX}a1b2c3`, {});
+  document.body.append(element);
+  return element;
+};
+
+describe('isSelectorTakenOverByReact', () => {
+  const params = { selector: CHECKED_SELECTOR, keyPrefix: REACT_FIBER_KEY_PREFIX };
+
+  it('tells that React has taken over an element that holds its fiber property', () => {
+    addCheckedElement({ isTakenOver: true });
+
+    expect(isSelectorTakenOverByReact(params)).toBe(true);
+  });
+
+  it('tells that React has not taken over an element without its fiber property', () => {
+    addCheckedElement({ isTakenOver: false });
+
+    expect(isSelectorTakenOverByReact(params)).toBe(false);
+  });
+
+  it('tells that React has not taken over the page while no element matches', () => {
+    expect(isSelectorTakenOverByReact(params)).toBe(false);
+  });
+
+  it('checks the first element that the selector matches only', () => {
+    addCheckedElement({ isTakenOver: false });
+    addCheckedElement({ isTakenOver: true });
+
+    expect(isSelectorTakenOverByReact(params)).toBe(false);
+  });
+
+  it('tells that React has not taken over an element whose property holds the prefix further on', () => {
+    const element = addCheckedElement({ isTakenOver: false });
+    Reflect.set(element, `x${REACT_FIBER_KEY_PREFIX}`, {});
+
+    expect(isSelectorTakenOverByReact(params)).toBe(false);
+  });
+});
+
+describe('waitForReactTakeover', () => {
+  it('waits in the browser until React has taken over the main of the page', async () => {
+    const waitForFunction = vi.fn(async () => undefined);
+
+    await waitForReactTakeover({ waitForFunction } as never);
+
+    expect(waitForFunction).toHaveBeenCalledExactlyOnceWith(isSelectorTakenOverByReact, {
+      selector: PAGE_SELECTOR,
+      keyPrefix: REACT_FIBER_KEY_PREFIX,
+    });
+  });
+
+  it('rejects with the error of the wait, as when React does not take over in time', async () => {
+    const waitError = new Error('Timeout: waiting for the function to return true');
+    const waitForFunction = vi.fn(async () => {
+      throw waitError;
+    });
+
+    await expect(waitForReactTakeover({ waitForFunction } as never)).rejects.toBe(waitError);
+  });
+});
 
 describe('waitForPageContent', () => {
   it('resolves on a page without any image nor background, once its fonts are ready', async () => {

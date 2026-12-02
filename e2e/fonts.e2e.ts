@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { LANGUAGES } from '../src/i18n/constants.ts';
 import { localizePath } from '../src/i18n/utils.ts';
 import { PAGES } from '../src/utils/pages.ts';
-import { PAGE_SELECTOR, PROJECTS_ROUTE, SHOW_ALL_BUTTON_NAME } from './constants.ts';
+import { PAGE_SELECTOR, PROJECTS_ROUTE, SECTION_TOGGLE_BUTTON_NAME } from './constants.ts';
 import { getCheckedRoutes } from './utils.ts';
 
 /**
@@ -39,13 +39,13 @@ for (const language of LANGUAGES) {
       });
     }
 
-    test('the Projects page draws its show all buttons in Montserrat', async ({ page }) => {
+    test('the Projects page draws the buttons of its sections in Montserrat', async ({ page }) => {
       await page.goto(localizePath({ path: PROJECTS_ROUTE, language }));
-      const showAllButtons = page.getByRole('button', { name: SHOW_ALL_BUTTON_NAME });
+      const sectionButtons = page.getByRole('button', { name: SECTION_TOGGLE_BUTTON_NAME });
 
-      // A section with too many projects for its row offers to show them all
-      await expect(showAllButtons).not.toHaveCount(0);
-      for (const button of await showAllButtons.all()) {
+      // A section with more projects than its row offers to fold them into it, or to show them all
+      await expect(sectionButtons).not.toHaveCount(0);
+      for (const button of await sectionButtons.all()) {
         await expect(button).toHaveCSS('font-family', SITE_FONT_PATTERN);
       }
     });

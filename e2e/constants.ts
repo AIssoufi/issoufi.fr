@@ -343,10 +343,10 @@ export const PROJECT_READING_SCREEN_WIDTHS_PX = [375, 1440] as const;
 
 /**
  * Screen widths, in pixels, at which the browser test of the project cards compares the row of
- * each section with its "Show all" rows, and moves the row with its arrows, and the test of the
- * line breaks checks where the tools of each card wrap, in every layout of the cards: the
- * narrowest phones still in use (320), two common phone widths (375 and 414), with one column of
- * cards, a tablet in portrait (768), with two, the tablet breakpoint, where the desktop layout
+ * each folded section with the rows of every card, and moves the row with its arrows, and the
+ * test of the line breaks checks where the tools of each card wrap, in every layout of the cards:
+ * the narrowest phones still in use (320), two common phone widths (375 and 414), with one column
+ * of cards, a tablet in portrait (768), with two, the tablet breakpoint, where the desktop layout
  * starts with two columns still (800), two laptop widths (1280 and 1440), with three, then the
  * `wide` breakpoint (1600), where the cards grow with the app container, and two desktop screens
  * wider than it (1920 and 2560).
@@ -401,6 +401,16 @@ export const CV_FILE_NAMES = {
 
 /** Name of the "Show all" buttons of the Projects page, in both languages, whatever their count. */
 export const SHOW_ALL_BUTTON_NAME = /^(Tout afficher|Show all) \(\d+\)$/;
+
+/** Name of the "Show less" buttons of the Projects page, in both languages. */
+export const SHOW_LESS_BUTTON_NAME = /^(Afficher moins|Show less)$/;
+
+/**
+ * Name of the button that folds or unfolds each section of the Projects page, in both languages:
+ * "Show less" while the section shows every card, as it opens, then "Show all" once folded.
+ */
+export const SECTION_TOGGLE_BUTTON_NAME =
+  /^((Tout afficher|Show all) \(\d+\)|Afficher moins|Show less)$/;
 
 /**
  * Screen widths, in pixels, at which the sticky header must stay on the screen down to the end of

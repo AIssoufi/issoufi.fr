@@ -16,7 +16,7 @@ import {
   PROJECTS_ROUTE,
   SCREEN_HEIGHT_PX,
 } from './constants.ts';
-import { waitForPageContent } from './loading.ts';
+import { isTakenOverByReact, waitForPageContent } from './loading.ts';
 import { type CardBox, countWholeCards, filterWholeCards, groupCardsIntoRows } from './utils.ts';
 
 /** Texts of the Projects page in each language. */
@@ -30,12 +30,12 @@ const getThumbnailUrl = ({ thumbnails }: Pick<ProjectItemData, 'thumbnails'>) =>
   getThumbnailSources(thumbnails)?.src ?? '';
 
 /**
- * Sections of the Projects page, with their title in each language and the projects that each one
- * shows, in order.
+ * Sections of the Projects page, in its order, with their title in each language and the projects
+ * that each one shows, in order.
  */
 const SECTIONS = [
-  { titleKey: 'personal', projects: personalProjectsData.projects },
   { titleKey: 'freelance', projects: freelanceProjectsData.projects },
+  { titleKey: 'personal', projects: personalProjectsData.projects },
 ] as const;
 
 /** Box of a card, with the URL of the screenshot it shows, which names its project. */
@@ -101,7 +101,8 @@ interface OpenSectionParams {
 
 /**
  * Opens the Projects page in a language and waits until the cards of a section can be measured:
- * shown, in the web fonts that set where their texts wrap.
+ * shown, in the web fonts that set where their texts wrap. The section opens with every card
+ * shown: {@link foldSection} folds it into its row.
  *
  * @returns The section, its list of cards and its cards.
  */
@@ -121,6 +122,37 @@ const openSection = async ({ page, title, language = DEFAULT_LANGUAGE }: OpenSec
   // The web fonts that replace the fallback font change where the text of a card wraps
   await page.evaluate(waitForPageContent);
   return { section, list, cards };
+};
+
+/** Parameters of {@link foldSection}. */
+interface FoldSectionParams {
+  /** Section to fold, as {@link openSection} returns it. */
+  section: Locator;
+  /** Cards that the section shows, as {@link openSection} returns them. */
+  cards: Locator;
+  /** Number of projects of the section. */
+  projectCount: number;
+  /** Name of the "Show less" button, in the language of the page. @default texts.showLess */
+  showLessName?: string;
+}
+
+/**
+ * Folds a section, which opens with every card shown, into its row: waits until React has taken
+ * over its "Show less" button, which the build renders before the chunk of the page loads, clicks
+ * it, then waits until the section shows the cards of its first page only.
+ */
+const foldSection = async ({
+  section,
+  cards,
+  projectCount,
+  showLessName = texts.showLess,
+}: FoldSectionParams) => {
+  const showLessButton = section.getByRole('button', { name: showLessName });
+  await expect
+    .poll(() => isTakenOverByReact(showLessButton), 'React took over "Show less"')
+    .toBe(true);
+  await showLessButton.click();
+  await expect(cards, 'cards of the row').toHaveCount(Math.min(projectCount, ROW_CARD_COUNT));
 };
 
 /** Parameters of {@link expectSameLength}. */
@@ -181,15 +213,14 @@ for (const width of PROJECT_CARD_SCREEN_WIDTHS_PX) {
     for (const { titleKey, projects } of SECTIONS) {
       const title = texts[titleKey];
 
-      test(`"Show all" keeps the cards of the row of "${title}", on as many rows as needed`, async ({
+      test(`"${title}" opens with the cards of its row, on as many rows as needed`, async ({
         page,
       }) => {
         const { section, list, cards } = await openSection({ page, title });
-        const row = await measureCardList(list);
-        const showAllName = texts.showAll.replace('{{count}}', String(projects.length));
-        await section.getByRole('button', { name: showAllName }).click();
-        await expect(cards, 'cards shown by "Show all"').toHaveCount(projects.length);
+        await expect(cards, 'cards shown at load').toHaveCount(projects.length);
         const all = await measureCardList(list);
+        await foldSection({ section, cards, projectCount: projects.length });
+        const row = await measureCardList(list);
 
         expect(all.scrollWidth, 'width of the cards in px, expected to fit in the list').toBe(
           all.clientWidth,
@@ -206,8 +237,10 @@ for (const width of PROJECT_CARD_SCREEN_WIDTHS_PX) {
         const columnCount = countWholeCards({ cards: row.cards, container: row.list });
         const rows = groupCardsIntoRows({ cards: all.cards });
         expect(columnCount, 'cards that the row shows whole').toBeGreaterThan(0);
-        expect(rows[0], 'cards on the first row of "Show all"').toHaveLength(columnCount);
-        expect(rows, 'rows of "Show all"').toHaveLength(Math.ceil(projects.length / columnCount));
+        expect(rows[0], 'cards on the first row of the open section').toHaveLength(columnCount);
+        expect(rows, 'rows of the open section').toHaveLength(
+          Math.ceil(projects.length / columnCount),
+        );
 
         all.cards.forEach((card, index) => {
           expectSameLength({
@@ -245,17 +278,17 @@ for (const width of PROJECT_CARD_SCREEN_WIDTHS_PX) {
           name: 'space on the right of the last column',
         });
 
-        await section.getByRole('button', { name: texts.showLess }).click();
-        await expect(cards, 'cards of the row').toHaveCount(
-          Math.min(projects.length, ROW_CARD_COUNT),
-        );
-        expect(await measureCardList(list), 'row shown again by "Show less"').toEqual(row);
+        const showAllName = texts.showAll.replace('{{count}}', String(projects.length));
+        await section.getByRole('button', { name: showAllName }).click();
+        await expect(cards, 'cards shown by "Show all"').toHaveCount(projects.length);
+        expect(await measureCardList(list), 'cards shown again by "Show all"').toEqual(all);
       });
 
       test(`the last page of the row of "${title}" starts on the left, like the first one`, async ({
         page,
       }) => {
         const { section, list, cards } = await openSection({ page, title });
+        await foldSection({ section, cards, projectCount: projects.length });
         const firstPage = await measureCardList(list);
         // The arrows move the row by the cards it shows whole
         const pageSize = countWholeCards({ cards: firstPage.cards, container: firstPage.list });
@@ -295,10 +328,16 @@ for (const width of PROJECT_CARD_SCREEN_WIDTHS_PX) {
           page,
         }) => {
           const languageTexts = TEXTS[language];
-          const { section, list } = await openSection({
+          const { section, list, cards } = await openSection({
             page,
             title: languageTexts[titleKey],
             language,
+          });
+          await foldSection({
+            section,
+            cards,
+            projectCount: projects.length,
+            showLessName: languageTexts.showLess,
           });
           const previousButton = section.getByRole('button', { name: languageTexts.previousPage });
           const nextButton = section.getByRole('button', { name: languageTexts.nextPage });

@@ -12,14 +12,14 @@ import { NO_SCRIPT_SCREENS, PROJECTS_ROUTE } from './constants.ts';
 /** Translations of each language, to find the sections, cards and buttons by their names. */
 const TRANSLATIONS = { fr, en } satisfies Record<Language, Translations>;
 
-/** Sections of the Projects page: the key of their title, and their projects, in order. */
+/** Sections of the Projects page, in its order: the key of their title, and their projects. */
 const SECTIONS = [
-  { titleKey: 'personal', projects: personalProjectsData.projects },
   { titleKey: 'freelance', projects: freelanceProjectsData.projects },
+  { titleKey: 'personal', projects: personalProjectsData.projects },
 ] as const;
 
 // A visitor who turned JavaScript off, or a crawler that runs none, gets the page that the build
-// rendered, whose arrows and "Show all" would do nothing
+// rendered, whose "Show less" would do nothing
 test.use({ javaScriptEnabled: false });
 
 for (const { width, height } of NO_SCRIPT_SCREENS) {
@@ -35,7 +35,7 @@ for (const { width, height } of NO_SCRIPT_SCREENS) {
       for (const { titleKey, projects } of SECTIONS) {
         const title = texts[titleKey];
 
-        test(`${route} shows every project of "${title}", and no button of its row`, async ({
+        test(`${route} shows every project of "${title}", and not its "Show less"`, async ({
           page,
         }) => {
           await page.goto(route);
@@ -59,17 +59,15 @@ for (const { width, height } of NO_SCRIPT_SCREENS) {
             await expect(heading).toBeInViewport();
           }
 
-          const buttonNames = [
-            texts.previousPage,
-            texts.nextPage,
-            texts.showAll.replace('{{count}}', String(projects.length)),
-          ];
-          // In the HTML of the build, but hidden: a button missing or renamed would pass unseen
-          for (const name of buttonNames) {
-            const button = section.getByRole('button', { name, includeHidden: true });
-            await expect(button).toHaveCount(1);
-            await expect(button).toBeHidden();
-          }
+          // In the HTML of the build, but hidden: a button missing or renamed would pass unseen.
+          // The section opens with every card shown, so the build renders neither its arrows nor
+          // "Show all"
+          const showLess = section.getByRole('button', {
+            name: texts.showLess,
+            includeHidden: true,
+          });
+          await expect(showLess).toHaveCount(1);
+          await expect(showLess).toBeHidden();
         });
       }
     }
