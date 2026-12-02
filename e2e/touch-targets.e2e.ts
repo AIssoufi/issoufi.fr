@@ -8,10 +8,12 @@ import {
   FINGER_TARGET_SIZE_PX,
   MOBILE_LAYOUT_SCREENS,
   PAGE_SELECTOR,
+  PROJECTS_ROUTE,
   SITE_HEADER_SELECTOR,
   SKIP_LINK_SELECTOR,
 } from './constants.ts';
 import { gotoRoute } from './navigation.ts';
+import { foldFirstProjectSection } from './projects.ts';
 import { type HitArea, measureHitAreas, type MeasureHitAreasOptions } from './targets.ts';
 import { getCheckedRoutes } from './utils.ts';
 
@@ -60,6 +62,17 @@ for (const { viewport, hasMobileMenu } of touchScreens) {
         await expectFingerTargets(page);
       });
     }
+
+    test(`every control of a folded section of ${PROJECTS_ROUTE} takes the taps of a finger as well`, async ({
+      page,
+    }) => {
+      await gotoRoute({ page, route: PROJECTS_ROUTE });
+      await foldFirstProjectSection(page);
+      // The sections open with every card shown, which renders no arrows
+      await expect(page.getByRole('button', { name: fr.projects.nextPage }).first()).toBeVisible();
+
+      await expectFingerTargets(page);
+    });
 
     if (!hasMobileMenu) return;
 

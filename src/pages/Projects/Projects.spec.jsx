@@ -16,43 +16,47 @@ import freelanceProjectsData from './.data/freelance-projects.json';
 import personalProjectsData from './.data/personal-projects.json';
 import { Projects } from './Projects.tsx';
 
-const allProjects = [...personalProjectsData.projects, ...freelanceProjectsData.projects];
+/** Projects of the page, in its order: the freelance section, then the personal one. */
+const allProjects = [...freelanceProjectsData.projects, ...personalProjectsData.projects];
 
 /** Name and kind of each card of the page in French, in the order of the page. */
 const FRENCH_CARDS = [
-  ['Jeu d’échecs', 'Application web'],
-  ['Magasin de plugins audio', 'Application web'],
-  ['Puissance 4', 'Application web'],
-  ['Calculatrice', 'Application web'],
   ['Actu-Infos.fr', 'Site d’actualités'],
-  ['Study SARL', 'Site web'],
   ['Kane Riviera Transfert', 'Application web'],
+  ['Cadeaux de naissance', 'Site vitrine'],
   ['Trouillet Décors', 'Site vitrine'],
   ['Y-YServicies', 'Site vitrine'],
-  ['Cadeaux de naissance', 'Site vitrine'],
+  ['Study SARL', 'Site web'],
+  ['Jeu d’échecs', 'Application web'],
+  ['Calculatrice', 'Application web'],
+  ['Magasin de plugins audio', 'Application web'],
+  ['Puissance 4', 'Application web'],
 ];
 
 /** Name and kind of each card of the page in English: translated, except the client names. */
 const ENGLISH_CARDS = [
-  ['Chess game', 'Web application'],
-  ['Audio plugin store', 'Web application'],
-  ['Connect Four', 'Web application'],
-  ['Calculator', 'Web application'],
   ['Actu-Infos.fr', 'News website'],
-  ['Study SARL', 'Website'],
   ['Kane Riviera Transfert', 'Web application'],
+  ['Baby gifts', 'Brochure website'],
   ['Trouillet Décors', 'Brochure website'],
   ['Y-YServicies', 'Brochure website'],
-  ['Baby gifts', 'Brochure website'],
+  ['Study SARL', 'Website'],
+  ['Chess game', 'Web application'],
+  ['Calculator', 'Web application'],
+  ['Audio plugin store', 'Web application'],
+  ['Connect Four', 'Web application'],
 ];
+
+/** Index in {@link FRENCH_CARDS} of the first card of the personal section. */
+const FIRST_PERSONAL_CARD_INDEX = freelanceProjectsData.projects.length;
 
 /** French name and address of each demo that a card links, in the order of the page. */
 const DEMO_LINKS = [
+  ['Actu-Infos.fr', 'https://actu-infos.fr/'],
   ['Jeu d’échecs', 'https://chess.issoufi.fr/'],
+  ['Calculatrice', 'https://calculator.issoufi.fr/'],
   ['Magasin de plugins audio', 'https://pedalboards.issoufi.fr/'],
   ['Puissance 4', 'https://connect-four.issoufi.fr/'],
-  ['Calculatrice', 'https://calculator.issoufi.fr/'],
-  ['Actu-Infos.fr', 'https://actu-infos.fr/'],
 ];
 
 /** A text that holds more than whitespace. */
@@ -60,10 +64,10 @@ const FILLED_TEXT = /\S/;
 
 const TABLET_MEDIA = `(min-width: ${theme.screens.tablet})`;
 
-/** French name of the first personal project, the first card of the page on every layout. */
-const FIRST_PROJECT_NAME = fr.projects.names[personalProjectsData.projects[0].nameKey];
+/** French name of the first freelance project, the first card of the page on every layout. */
+const FIRST_PROJECT_NAME = fr.projects.names[freelanceProjectsData.projects[0].nameKey];
 
-/** Thumbnail of the first personal project, which the first section shows on every layout. */
+/** Thumbnail of the first freelance project, which the first section shows on every layout. */
 const firstThumbnail = () =>
   screen.getByText(FIRST_PROJECT_NAME).closest('li').querySelector('img');
 
@@ -77,12 +81,11 @@ const cardNameOf = card => {
   return (heading.querySelector('a') ?? heading).firstChild.textContent;
 };
 
-/** Clicks "Show all" in every section, so that each row shows all its cards. */
-const showAllProjects = async () => {
-  for (const showAllButton of screen.getAllByText(/^Tout afficher/)) {
-    await userEvent.click(showAllButton);
-  }
-};
+/** French name of the button that folds an open section into its row. */
+const SHOW_LESS_NAME = fr.projects.showLess;
+
+/** French name of the button that shows every card of a folded section, with their count. */
+const SHOW_ALL_NAME = /^Tout afficher/;
 
 /** French or English accessible name of a like button, which starts with the action. */
 const LIKE_BUTTON_NAME = /^(Aimer|Like) /;
@@ -96,11 +99,11 @@ describe('Projects', () => {
     localStorage.clear();
   });
 
-  it('renders the personal and freelance sections', () => {
+  it('renders the freelance and personal sections', () => {
     render(<Projects />);
 
-    expect(screen.getByText('Projets personnels')).toBeInTheDocument();
     expect(screen.getByText('Projets freelance')).toBeInTheDocument();
+    expect(screen.getByText('Projets personnels')).toBeInTheDocument();
   });
 
   it('has a single main landmark and a single level 1 heading', () => {
@@ -116,8 +119,8 @@ describe('Projects', () => {
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Projets');
     expect(sectionTitles.map(title => title.textContent)).toEqual([
-      'Projets personnels',
       'Projets freelance',
+      'Projets personnels',
     ]);
   });
 
@@ -207,10 +210,10 @@ describe('Projects', () => {
     render(<Projects />);
     const [firstThumbnail, ...otherThumbnails] = document.querySelectorAll('img');
 
-    expect(firstThumbnail.closest('li')).toHaveTextContent('Jeu d’échecs');
+    expect(firstThumbnail.closest('li')).toHaveTextContent('Actu-Infos.fr');
     expect(firstThumbnail).toHaveAttribute('loading', 'eager');
     expect(firstThumbnail).toHaveAttribute('fetchpriority', 'high');
-    // Every card of both sections, those out of their first page hidden, which download nothing
+    // Every card of both sections, which both show at load
     expect(otherThumbnails).toHaveLength(allProjects.length - 1);
     otherThumbnails.forEach(thumbnail => {
       expect(thumbnail).toHaveAttribute('loading', 'lazy');
@@ -249,7 +252,6 @@ describe('Projects', () => {
     ['en', ENGLISH_CARDS],
   ])('shows the name and the kind of every card in %s', async (language, expectedCards) => {
     render(<Projects />);
-    await showAllProjects();
     await act(() => i18n.changeLanguage(language));
 
     const cards = listCards();
@@ -264,7 +266,6 @@ describe('Projects', () => {
     'shows the client %s with the spelling confirmed by the site owner',
     async name => {
       render(<Projects />);
-      await showAllProjects();
 
       expect(screen.getByText(name).closest('h3')).toBeInTheDocument();
       expect(listCards().map(cardNameOf)).toContain(name);
@@ -282,7 +283,6 @@ describe('Projects', () => {
     'likes no project and shows no count on a first visit, in %s',
     async language => {
       render(<Projects />);
-      await showAllProjects();
       await act(() => i18n.changeLanguage(language));
 
       expect(likeButtons()).toHaveLength(allProjects.length);
@@ -294,23 +294,51 @@ describe('Projects', () => {
   );
 
   it('likes a personal project without liking the freelance project in the same place, after a reload', async () => {
-    /** First like button of each section, the personal one then the freelance one. */
+    /** First like button of each section, the freelance one then the personal one. */
     const firstLikeOfEachSection = () =>
       screen
         .getAllByRole('heading', { level: 2 })
         .map(title => title.closest('section'))
         .map(section => within(section).getAllByRole('button', { name: LIKE_BUTTON_NAME })[0]);
     const { unmount } = render(<Projects />);
-    await userEvent.click(firstLikeOfEachSection()[0]);
+    await userEvent.click(firstLikeOfEachSection()[1]);
     unmount();
 
     render(<Projects />);
-    const [firstPersonalLike, firstFreelanceLike] = firstLikeOfEachSection();
+    const [firstFreelanceLike, firstPersonalLike] = firstLikeOfEachSection();
 
-    expect(firstPersonalLike).toHaveAccessibleName(`Aimer ${FRENCH_CARDS[0][0]}`);
+    expect(firstPersonalLike).toHaveAccessibleName(
+      `Aimer ${FRENCH_CARDS[FIRST_PERSONAL_CARD_INDEX][0]}`,
+    );
     expect(firstPersonalLike).toHaveAttribute('aria-pressed', 'true');
-    expect(firstFreelanceLike).toHaveAccessibleName(`Aimer ${FRENCH_CARDS[4][0]}`);
+    expect(firstFreelanceLike).toHaveAccessibleName(`Aimer ${FRENCH_CARDS[0][0]}`);
     expect(firstFreelanceLike).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('opens both sections with every card shown, each folding into its row on "Show less"', async () => {
+    render(<Projects />);
+
+    expect(listCards()).toHaveLength(allProjects.length);
+    const showLessButtons = screen.getAllByRole('button', { name: SHOW_LESS_NAME });
+    expect(showLessButtons).toHaveLength(2);
+    for (const button of showLessButtons) expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByRole('button', { name: SHOW_ALL_NAME })).toBeNull();
+    expect(screen.queryByRole('button', { name: fr.projects.previousPage })).toBeNull();
+    expect(screen.queryByRole('button', { name: fr.projects.nextPage })).toBeNull();
+
+    await userEvent.click(showLessButtons[0]);
+
+    const freelanceSection = screen
+      .getByRole('heading', { name: 'Projets freelance' })
+      .closest('section');
+    const showAllButton = within(freelanceSection).getByRole('button', { name: SHOW_ALL_NAME });
+    expect(showAllButton).toHaveTextContent(`(${freelanceProjectsData.projects.length})`);
+    expect(showAllButton).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      within(freelanceSection).getByRole('button', { name: fr.projects.nextPage }),
+    ).toBeInTheDocument();
+    expect(listCards().length).toBeLessThan(allProjects.length);
+    expect(screen.getAllByRole('button', { name: SHOW_LESS_NAME })).toHaveLength(1);
   });
 
   it.each([
@@ -320,7 +348,6 @@ describe('Projects', () => {
     'links every project that has a url, telling that it opens a new tab, in %s',
     async (language, translations) => {
       render(<Projects />);
-      await showAllProjects();
       await act(() => i18n.changeLanguage(language));
 
       const links = screen.getAllByRole('link');
@@ -338,7 +365,6 @@ describe('Projects', () => {
 
   it('links each demo to its address on issoufi.fr, in a new tab', async () => {
     render(<Projects />);
-    await showAllProjects();
 
     const links = screen.getAllByRole('link');
     expect(links.map(link => [link.textContent, link.getAttribute('href')])).toEqual(
@@ -351,18 +377,18 @@ describe('Projects', () => {
   });
 });
 
-/** Layouts of the cards of a section: the row, then every card after "Show all". */
+/** Layouts of the cards of a section: the row after "Show less", then every card, as at load. */
 const CARD_LAYOUTS = [
   ['the row', { isShowingAll: false }],
   ['the "Show all" rows', { isShowingAll: true }],
 ];
 
-/** Shows every card of the first section when `isShowingAll` is true, the row otherwise. */
+/** Folds the first section into its row when `isShowingAll` is false, which every card shows. */
 const showCardLayout = async ({ isShowingAll }) => {
-  if (!isShowingAll) return;
+  if (isShowingAll) return;
 
-  const [showAllButton] = screen.getAllByText(/^Tout afficher/);
-  await userEvent.click(showAllButton);
+  const [showLessButton] = screen.getAllByRole('button', { name: SHOW_LESS_NAME });
+  await userEvent.click(showLessButton);
 };
 
 describe('Projects layout on mobile', () => {
@@ -374,7 +400,7 @@ describe('Projects layout on mobile', () => {
 
       const grid = firstThumbnail().closest('ul');
       const card = firstThumbnail().closest('li');
-      const header = screen.getByText('Projets personnels').closest('header');
+      const header = screen.getByText('Projets freelance').closest('header');
       const cardMargin = declaredStyle({ element: card, property: 'margin' });
       const gridPadding = serializeCssValue({
         property: 'padding-left',
@@ -421,8 +447,9 @@ describe('Projects layout on mobile', () => {
     );
   });
 
-  it('lets the row of cards span the screen, so that it scrolls to the screen edges', () => {
+  it('lets the row of cards span the screen, so that it scrolls to the screen edges', async () => {
     render(<Projects />);
+    await showCardLayout({ isShowingAll: false });
 
     // The padding of the list is inside the box it scrolls, unlike a padding of the page
     const page = screen.getByRole('main');

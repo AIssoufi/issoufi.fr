@@ -19,18 +19,19 @@ import {
   PROJECT_TOOLS_SELECTOR,
   PROJECTS_ROUTE,
   SCREEN_HEIGHT_PX,
+  SECTION_TOGGLE_BUTTON_NAME,
   TOOL_SEPARATOR,
 } from './constants.ts';
-import { showAllProjects } from './projects.ts';
+import { waitForReactTakeover } from './loading.ts';
 import { countOccurrences, findSkippedHeadingLevels } from './utils.ts';
 
 /** Translations of each language, to name the cards as the page does. */
 const TRANSLATIONS = { fr, en } satisfies Record<Language, Translations>;
 
-/** Projects of the page, in its order: the personal section, then the freelance one. */
+/** Projects of the page, in its order: the freelance section, then the personal one. */
 const PROJECTS: ProjectData[] = [
-  ...personalProjectsData.projects,
   ...freelanceProjectsData.projects,
+  ...personalProjectsData.projects,
 ];
 
 /** Number of sections of the page, each named by a level 2 heading. */
@@ -54,8 +55,18 @@ for (const language of LANGUAGES) {
         await page.goto(localizePath({ path: PROJECTS_ROUTE, language }));
         // A route that lost its language would test the default language twice
         await expect(page.locator('html')).toHaveAttribute('lang', language);
-        await showAllProjects(page);
         await expect(page.locator(PROJECT_CARD_SELECTOR)).toHaveCount(cards.length);
+      });
+
+      test('both sections open with every card shown, without a click', async ({ page }) => {
+        // The state of the visitor, which React renders once it takes over the page of the build
+        await waitForReactTakeover(page);
+
+        // A folded section would show its arrows and "Show all" instead of "Show less"
+        await expect(page.getByRole('button', { name: SECTION_TOGGLE_BUTTON_NAME })).toHaveText(
+          Array<string>(SECTION_COUNT).fill(TRANSLATIONS[language].projects.showLess),
+        );
+        await expect(page.locator(`${PROJECT_CARD_SELECTOR}:visible`)).toHaveCount(cards.length);
       });
 
       test('each card is a level 3 heading, under the heading of its section', async ({ page }) => {

@@ -30,34 +30,6 @@
       "tools": ["HTML 5", "CSS 3", "PHP", "WordPress"]
     },
     {
-      "id": 5,
-      "nameKey": "studySarl",
-      "typeKey": "website",
-      "thumbnails": [
-        {
-          "url": "/study-sarl-480.webp",
-          "width": 480,
-          "height": 462
-        },
-        {
-          "url": "/study-sarl-720.webp",
-          "width": 720,
-          "height": 693
-        },
-        {
-          "url": "/study-sarl-960.webp",
-          "width": 960,
-          "height": 924
-        },
-        {
-          "url": "/study-sarl-1200.webp",
-          "width": 1200,
-          "height": 1155
-        }
-      ],
-      "tools": ["HTML 5", "CSS 3", "PHP", "WordPress"]
-    },
-    {
       "id": 6,
       "nameKey": "kaneRivieraTransfert",
       "typeKey": "webApp",
@@ -84,6 +56,34 @@
         }
       ],
       "tools": ["HTML 5", "CSS 3", "React.js", "Redux.js"]
+    },
+    {
+      "id": 9,
+      "nameKey": "babyGifts",
+      "typeKey": "showcaseWebsite",
+      "thumbnails": [
+        {
+          "url": "/cadeaux-de-naissance-480.webp",
+          "width": 480,
+          "height": 300
+        },
+        {
+          "url": "/cadeaux-de-naissance-720.webp",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "url": "/cadeaux-de-naissance-960.webp",
+          "width": 960,
+          "height": 600
+        },
+        {
+          "url": "/cadeaux-de-naissance-1120.webp",
+          "width": 1120,
+          "height": 700
+        }
+      ],
+      "tools": ["HTML 5", "CSS 3", "WordPress"]
     },
     {
       "id": 7,
@@ -127,32 +127,32 @@
       "tools": ["HTML 5", "CSS 3", "WordPress"]
     },
     {
-      "id": 9,
-      "nameKey": "babyGifts",
-      "typeKey": "showcaseWebsite",
+      "id": 5,
+      "nameKey": "studySarl",
+      "typeKey": "website",
       "thumbnails": [
         {
-          "url": "/cadeaux-de-naissance-480.webp",
+          "url": "/study-sarl-480.webp",
           "width": 480,
-          "height": 300
+          "height": 462
         },
         {
-          "url": "/cadeaux-de-naissance-720.webp",
+          "url": "/study-sarl-720.webp",
           "width": 720,
-          "height": 450
+          "height": 693
         },
         {
-          "url": "/cadeaux-de-naissance-960.webp",
+          "url": "/study-sarl-960.webp",
           "width": 960,
-          "height": 600
+          "height": 924
         },
         {
-          "url": "/cadeaux-de-naissance-1120.webp",
-          "width": 1120,
-          "height": 700
+          "url": "/study-sarl-1200.webp",
+          "width": 1200,
+          "height": 1155
         }
       ],
-      "tools": ["HTML 5", "CSS 3", "WordPress"]
+      "tools": ["HTML 5", "CSS 3", "PHP", "WordPress"]
     }
   ]
 }
