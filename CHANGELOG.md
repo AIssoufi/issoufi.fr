@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.9.0...v1.10.0) (2026-12-03)
+
+
+### Features
+
+* rewrite the experiences and the CV after the owner's latest CV ([44c36b8](https://github.com/AIssoufi/issoufi.fr/commit/44c36b8d0ccecc19aeccaf9aa253b6393a261911))
+
 ## [1.9.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.8.0...v1.9.0) (2026-12-02)
 
 
