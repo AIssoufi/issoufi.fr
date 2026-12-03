@@ -97,7 +97,7 @@ describe('renderOgImageHtml', () => {
       `Node.js${TECHNOLOGY_SEPARATOR} TypeScript${TECHNOLOGY_SEPARATOR} React`,
     );
     expect(page.querySelector('.subtitle').textContent).toBe(
-      `SaaS, e-commerce, vitrine et design${NON_BREAKING_SPACE}system`,
+      `SaaS, site e-commerce, site vitrine et design${NON_BREAKING_SPACE}system`,
     );
     expect(page.querySelector('.site').textContent).toBe('issoufi.fr');
   });
@@ -111,7 +111,7 @@ describe('renderOgImageHtml', () => {
     expect(page.querySelector('.name').textContent).toBe('ADAM Issoufi');
     expect(page.querySelector('h1').textContent).toBe('Fullstack Developer');
     expect(page.querySelector('.subtitle').textContent).toBe(
-      `SaaS, e-commerce, showcase sites and design${NON_BREAKING_SPACE}systems`,
+      `SaaS, e-commerce sites, showcase sites and design${NON_BREAKING_SPACE}systems`,
     );
   });
 

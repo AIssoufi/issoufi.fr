@@ -66,7 +66,7 @@ describe('getHomeTexts', () => {
       name: 'ADAM Issoufi',
       jobTitle: 'Développeur Fullstack',
       stack: STACK,
-      subtitle: `SaaS, e-commerce, vitrine et design${NON_BREAKING_SPACE}system`,
+      subtitle: `SaaS, site e-commerce, site vitrine et design${NON_BREAKING_SPACE}system`,
       site: 'issoufi.fr',
     });
   });
@@ -77,7 +77,7 @@ describe('getHomeTexts', () => {
       name: 'ADAM Issoufi',
       jobTitle: 'Fullstack Developer',
       stack: STACK,
-      subtitle: `SaaS, e-commerce, showcase sites and design${NON_BREAKING_SPACE}systems`,
+      subtitle: `SaaS, e-commerce sites, showcase sites and design${NON_BREAKING_SPACE}systems`,
       site: 'issoufi.fr',
     });
   });

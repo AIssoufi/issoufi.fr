@@ -12,7 +12,7 @@ import { NON_BREAKING_SPACE } from './SplitWords/constants.ts';
 import { HERO_TECHNOLOGIES, TECHNOLOGY_SEPARATOR } from './constants.ts';
 
 /** Subtitle of the French home page, its no-break space read as a plain one. */
-const SUBTITLE = 'SaaS, e-commerce, vitrine et design system';
+const SUBTITLE = 'SaaS, site e-commerce, site vitrine et design system';
 
 /** Media query of the short screens, such as a phone held sideways. */
 const SHORT_SCREEN_MEDIA_QUERY = `(max-height: ${theme.screenHeights.short})`;
@@ -40,7 +40,7 @@ describe('Home', () => {
     }
     // A no-break space holds "design system" together
     expect(screen.getByText(SUBTITLE).textContent).toBe(
-      `SaaS, e-commerce, vitrine et design${NON_BREAKING_SPACE}system`,
+      `SaaS, site e-commerce, site vitrine et design${NON_BREAKING_SPACE}system`,
     );
   });
 

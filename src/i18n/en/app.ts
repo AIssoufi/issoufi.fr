@@ -77,7 +77,7 @@ export const enApp = {
   },
   home: {
     title1: 'Fullstack Developer',
-    subtitle: 'SaaS, e-commerce, showcase sites and design\u00a0systems',
+    subtitle: 'SaaS, e-commerce sites, showcase sites and design\u00a0systems',
     cta: 'View my projects',
     secondary: 'Professional experience',
   },
