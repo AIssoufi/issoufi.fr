@@ -245,7 +245,7 @@ export const buildCvContent = ({
   const texts = isEntry(cvData?.languages?.[language]) ? cvData.languages[language] : {};
   const contact = isEntry(cvData?.contact) ? cvData.contact : {};
   const documentName = translate('cvLink.documentName');
-  // The CV gives its own job title, more senior and more front-end than the one of the home page
+  // The CV gives its own job title, more senior than the one of the home page
   const jobTitle = toText(texts.jobTitle);
 
   return {

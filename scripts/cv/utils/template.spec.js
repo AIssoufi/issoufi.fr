@@ -24,7 +24,7 @@ describe('renderCvHtml', () => {
     const document = renderDocument(ENGLISH_CV);
 
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('CV - ADAM Issoufi - Senior Front-End Developer');
+    expect(document.title).toBe('CV - ADAM Issoufi - Senior Fullstack Developer');
     expect(document.querySelector('meta[name="author"]').content).toBe('ADAM Issoufi');
   });
 
@@ -107,7 +107,7 @@ describe('renderCvHtml', () => {
     const document = renderDocument(FRENCH_CV);
 
     expect(document.querySelector('.skills li').textContent).toMatch(
-      /^Front-end\u00a0: React\.js, TypeScript, /,
+      /^Back-end\u00a0: Node\.js avec TypeScript, /,
     );
   });
 
@@ -115,7 +115,7 @@ describe('renderCvHtml', () => {
     const document = renderDocument(FRENCH_CV);
 
     expect(document.querySelector('.job-title').textContent).toBe(
-      'Développeur Front-End Senior passionné par l’UX et l’UI\u00a0Design',
+      'Développeur Fullstack Senior passionné par l’UX et l’UI\u00a0Design',
     );
     expect(document.querySelector('.tagline').textContent).toBe(
       'passionné par l’UX et l’UI\u00a0Design',
@@ -189,8 +189,8 @@ describe('renderCvHtml', () => {
       'Supralog\u00a0· Alternance\u00a0· Antibes\u00a0(06)',
       'Beepeers\u00a0· Stage\u00a0· Valbonne\u00a0(06)',
     ]);
-    expect(getTexts({ document, selector: '.period' })[0]).toBe('oct. 2025 – Aujourd’hui');
-    expect(document.querySelectorAll('.role')).toHaveLength(7);
+    expect(getTexts({ document, selector: '.period' })[0]).toBe('juin 2021 – Aujourd’hui');
+    expect(document.querySelectorAll('.role')).toHaveLength(4);
   });
 
   it('writes the strong pieces of a paragraph in bold', () => {
@@ -230,34 +230,43 @@ describe('renderCvHtml', () => {
     ]);
   });
 
+  it('gives a job title that every language writes in English its language, and no other', () => {
+    const [company] = FRENCH_CV.experiences.items;
+    const [role] = company.roles;
+    const englishRole = { ...role, title: 'Full-stack Engineer', titleLanguage: 'en' };
+    const document = renderDocument({
+      ...FRENCH_CV,
+      experiences: {
+        ...FRENCH_CV.experiences,
+        items: [{ ...company, roles: [englishRole, role] }],
+      },
+    });
+    const titles = [...document.querySelectorAll('.role-title')];
+
+    expect(titles.map(({ lang }) => lang)).toEqual(['en', '']);
+    expect(titles[0].textContent).toBe('Full-stack Engineer');
+  });
+
   it.each([
     ['French', FRENCH_CV],
     ['English', ENGLISH_CV],
-  ])(
-    'gives the job titles that every language writes in English their language in the %s CV',
-    (_language, content) => {
-      const document = renderDocument(content);
-      const titles = [...document.querySelectorAll('.role-title')];
-      const englishTitles = titles
-        .filter(title => title.lang === 'en')
-        .map(({ textContent }) => textContent);
+  ])('writes the job titles of the %s CV in its own language', (_language, content) => {
+    const document = renderDocument(content);
 
-      expect(englishTitles).toEqual([
-        'Full-stack JavaScript Engineer (React.js, Redux.js, Node.js and AWS)',
-      ]);
-      expect(titles.filter(title => title.hasAttribute('lang'))).toHaveLength(1);
-    },
-  );
+    expect(document.querySelectorAll('.role-title')).toHaveLength(4);
+    expect(document.querySelectorAll('.role-title[lang]')).toHaveLength(0);
+  });
 
   it('writes each degree with its years and its school', () => {
     const document = renderDocument(FRENCH_CV);
 
     expect(getTexts({ document, selector: '.degree' })).toEqual([
-      'Master 2 MIAGE, spécialité MBDS',
+      'Master 2 en Méthodes Informatiques Appliquées à la Gestion des Entreprises (MIAGE), ' +
+        'parcours Big Data et intégration de systèmes (MBDS)',
       'DUT Informatique',
     ]);
     expect(getTexts({ document, selector: '.degree-entry .details' })[0]).toBe(
-      '2016 – 2019\u00a0· Université de Nice',
+      '2016 – 2019\u00a0· Université Côte d’Azur (Nice)',
     );
   });
 

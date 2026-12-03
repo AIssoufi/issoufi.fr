@@ -30,8 +30,8 @@ const VISITOR_DATE = new Date(
 const getCurrentJobDuration = today =>
   formatDuration({
     duration: computeDuration({
-      startDate: fr.exp.sewanCore.start,
-      endDate: fr.exp.sewanCore.end,
+      startDate: fr.exp.sewan.start,
+      endDate: fr.exp.sewan.end,
       today,
     }),
     t: i18n.getFixedT('fr'),

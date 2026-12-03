@@ -5,28 +5,28 @@
   },
   "languages": {
     "fr": {
-      "jobTitle": "Développeur Front-End Senior",
-      "subject": "Développeur Front-End Senior, responsable d’un UI Kit React et TypeScript, développement avec des agents IA",
+      "jobTitle": "Développeur Fullstack Senior",
+      "subject": "Développeur Fullstack Senior, Node.js, TypeScript et React, développement agentique avec Claude Code",
       "keywords": [
-        "React",
-        "TypeScript",
-        "UI Kit",
-        "Monorepo",
-        "Storybook",
         "Node.js",
+        "TypeScript",
+        "React",
         "GraphQL",
+        "Apollo Server",
+        "Python",
+        "AWS",
+        "Docker",
         "GitLab CI/CD",
-        "Agents IA",
-        "Claude Code",
         "Design system",
+        "Claude Code",
         "TDD"
       ],
       "labelSeparator": "\u00a0: ",
       "phone": "06 95 75 86 32",
       "location": "Paris",
       "profileTitle": "Profil",
-      "summary": "Développeur front-end senior chez Sewan, responsable de l’UI Kit React et TypeScript de sa plateforme SaaS B2B\u00a0: 118\u00a0packages, socle des écrans de 15\u00a0équipes produit. Architecture front, design system, monorepo et DX.",
-      "proof": "Je développe avec des agents IA, que j’outille de skills, de rules et de sous-agents spécialisés\u00a0: mon site issoufi.fr est développé par une flotte d’agents Claude Code que je dirige.",
+      "summary": "Développeur fullstack depuis 2018, spécialisé en Node.js, TypeScript et React chez Sewan Groupe. Dans l’équipe core, j’ai modernisé la plateforme SaaS B2B de Sewan (architecture et socle applicatif commun) et je traite aujourd’hui différents sujets produit et techniques. Mes compétences\u00a0: front, back, CI/CD, bases de données, architecture et tests automatisés.",
+      "proof": "Depuis 2023, mon équipe et moi développons avec l’IA\u00a0: GitHub Copilot, puis Cursor, et enfin Claude Code pour le développement agentique. Mon site issoufi.fr est développé par une flotte d’agents Claude Code que je dirige.",
       "proofLinks": [
         {
           "label": "Code",
@@ -40,61 +40,54 @@
       "skillsTitle": "Compétences",
       "skills": [
         {
+          "category": "Back-end",
+          "items": [
+            "Node.js avec TypeScript",
+            "GraphQL (Apollo Server)",
+            "API REST",
+            "NestJS",
+            "Python",
+            "SQL (PostgreSQL)",
+            "microservices",
+            "serverless (AWS Lambda)",
+            "Keycloak (OAuth 2, OIDC)"
+          ]
+        },
+        {
           "category": "Front-end",
           "items": [
-            "React.js",
-            "TypeScript",
-            "JavaScript",
-            "styled-components",
-            "GraphQL (Apollo)",
-            "Redux.js",
-            "i18next",
-            "HTML",
-            "CSS"
+            "React avec TypeScript",
+            "gestion d’état (Redux, Pullstate)",
+            "CSS-in-JS (styled-components)",
+            "intégration de design system (Storybook, paquets versionnés)"
           ]
         },
         {
-          "category": "Design system et architecture",
-          "items": [
-            "bibliothèque de composants (UI Kit)",
-            "packages composables",
-            "thème et marque blanche",
-            "monorepo (pnpm, Lerna)",
-            "packages versionnés sur un registre npm privé",
-            "Storybook"
-          ]
+          "category": "Qualité",
+          "items": ["TDD (Vitest, Jest)", "GitLab CI/CD"]
         },
         {
-          "category": "Qualité et DX",
+          "category": "Cloud",
           "items": [
-            "Test Driven Development (TDD)",
-            "tests unitaires (Vitest, Jest)",
-            "revue de code",
             "GitLab CI/CD",
-            "outillage (Vite, tsup, Webpack)"
+            "Docker",
+            "AWS (Lambda, API Gateway, S3, CloudFormation)",
+            "Google Cloud Platform",
+            "Jenkins",
+            "monorepo (pnpm)"
           ]
         },
         {
-          "category": "Développement augmenté par l’IA",
-          "items": [
-            "agents de codage IA (Claude Code, Codex, OpenCode)",
-            "sous-agents spécialisés",
-            "modèle et effort choisis par tâche",
-            "skills et rules",
-            "Git worktree"
-          ]
-        },
-        {
-          "category": "Back-end et cloud",
-          "items": ["Node.js", "Express.js", "API REST", "AWS Lambda (serverless)", "Docker", "SQL"]
+          "category": "Développement agentique (IA)",
+          "items": ["Claude Code", "Codex", "OpenCode", "DeepSeek harness"]
         }
       ],
       "educationTitle": "Formation",
       "education": [
         {
-          "degree": "Master 2 MIAGE, spécialité MBDS",
+          "degree": "Master 2 en Méthodes Informatiques Appliquées à la Gestion des Entreprises (MIAGE), parcours Big Data et intégration de systèmes (MBDS)",
           "period": "2016 – 2019",
-          "school": "Université de Nice"
+          "school": "Université Côte d’Azur (Nice)"
         },
         {
           "degree": "DUT Informatique",
@@ -104,28 +97,28 @@
       ]
     },
     "en": {
-      "jobTitle": "Senior Front-End Developer",
-      "subject": "Senior Front-End Developer, owner of a React and TypeScript UI Kit, development with AI agents",
+      "jobTitle": "Senior Fullstack Developer",
+      "subject": "Senior Fullstack Developer, Node.js, TypeScript and React, agentic development with Claude Code",
       "keywords": [
-        "React",
-        "TypeScript",
-        "UI Kit",
-        "Monorepo",
-        "Storybook",
         "Node.js",
+        "TypeScript",
+        "React",
         "GraphQL",
+        "Apollo Server",
+        "Python",
+        "AWS",
+        "Docker",
         "GitLab CI/CD",
-        "AI agents",
-        "Claude Code",
         "Design system",
+        "Claude Code",
         "TDD"
       ],
       "labelSeparator": ": ",
       "phone": "+33 6 95 75 86 32",
       "location": "Paris, France",
       "profileTitle": "Summary",
-      "summary": "Senior Frontend Engineer at Sewan, owner of the React and TypeScript UI Kit of its B2B SaaS platform: 118\u00a0packages, the foundation of the screens of 15\u00a0product teams. Frontend architecture, design system, monorepo and DX.",
-      "proof": "I develop with AI agents, which I equip with skills, rules and specialized sub-agents: my site issoufi.fr is built by a fleet of Claude Code agents that I direct.",
+      "summary": "Fullstack developer since 2018, specialized in Node.js, TypeScript and React at Sewan Groupe. In the core team, I modernized Sewan's B2B SaaS platform (architecture and shared application foundation) and now handle various product and technical topics. My skills: frontend, backend, CI/CD, databases, architecture and automated testing.",
+      "proof": "Since 2023, my team and I have developed with AI: GitHub Copilot, then Cursor, and finally Claude Code for agentic development. My site issoufi.fr is built by a fleet of Claude Code agents that I direct.",
       "proofLinks": [
         {
           "label": "Code",
@@ -139,61 +132,54 @@
       "skillsTitle": "Skills",
       "skills": [
         {
+          "category": "Backend",
+          "items": [
+            "Node.js with TypeScript",
+            "GraphQL (Apollo Server)",
+            "REST API",
+            "NestJS",
+            "Python",
+            "SQL (PostgreSQL)",
+            "microservices",
+            "serverless (AWS Lambda)",
+            "Keycloak (OAuth 2, OIDC)"
+          ]
+        },
+        {
           "category": "Frontend",
           "items": [
-            "React.js",
-            "TypeScript",
-            "JavaScript",
-            "styled-components",
-            "GraphQL (Apollo)",
-            "Redux.js",
-            "i18next",
-            "HTML",
-            "CSS"
+            "React with TypeScript",
+            "state management (Redux, Pullstate)",
+            "CSS-in-JS (styled-components)",
+            "design system integration (Storybook, versioned packages)"
           ]
         },
         {
-          "category": "Design system and architecture",
-          "items": [
-            "component library (UI Kit)",
-            "composable packages",
-            "theming and white-label",
-            "monorepo (pnpm, Lerna)",
-            "versioned packages on a private npm registry",
-            "Storybook"
-          ]
+          "category": "Quality",
+          "items": ["TDD (Vitest, Jest)", "GitLab CI/CD"]
         },
         {
-          "category": "Quality and DX",
+          "category": "Cloud",
           "items": [
-            "Test Driven Development (TDD)",
-            "unit testing (Vitest, Jest)",
-            "code review",
             "GitLab CI/CD",
-            "tooling (Vite, tsup, Webpack)"
+            "Docker",
+            "AWS (Lambda, API Gateway, S3, CloudFormation)",
+            "Google Cloud Platform",
+            "Jenkins",
+            "monorepo (pnpm)"
           ]
         },
         {
-          "category": "AI-augmented development",
-          "items": [
-            "AI coding agents (Claude Code, Codex, OpenCode)",
-            "specialized sub-agents",
-            "model and effort chosen per task",
-            "skills and rules",
-            "Git worktree"
-          ]
-        },
-        {
-          "category": "Backend and cloud",
-          "items": ["Node.js", "Express.js", "REST API", "AWS Lambda (serverless)", "Docker", "SQL"]
+          "category": "Agentic development (AI)",
+          "items": ["Claude Code", "Codex", "OpenCode", "DeepSeek harness"]
         }
       ],
       "educationTitle": "Education",
       "education": [
         {
-          "degree": "Master's degree in Computer Science (MIAGE), MBDS track",
+          "degree": "Master's degree in Computer Science (MIAGE), Big Data and Systems Integration track (MBDS)",
           "period": "2016 – 2019",
-          "school": "Université de Nice"
+          "school": "Université Côte d'Azur (Nice)"
         },
         {
           "degree": "Two-year technical degree in Computer Science (DUT)",

@@ -8,148 +8,52 @@
       "logoUrl": "/sewan.webp",
       "roles": [
         {
-          "titleKey": "exp.sewanCore.title",
-          "startKey": "exp.sewanCore.start",
-          "endKey": "exp.sewanCore.end",
+          "titleKey": "exp.sewan.title",
+          "startKey": "exp.sewan.start",
+          "endKey": "exp.sewan.end",
           "intro": [
             {
-              "key": "exp.sewanCore.intro"
-            }
-          ],
-          "cvIntro": [
-            {
-              "key": "exp.sewanCore.cvIntro"
-            }
-          ],
-          "bulletKeys": ["exp.sewanCore.b1", "exp.sewanCore.b2", "exp.sewanCore.b3"],
-          "cvBulletKeys": ["exp.sewanCore.b3", "exp.sewanCore.cvB1", "exp.sewanCore.cvB2"],
-          "technologies": [
-            "React.js",
-            "TypeScript",
-            "GraphQL",
-            "Node.js",
-            "monorepo",
-            "GitLab CI/CD"
-          ]
-        },
-        {
-          "titleKey": "exp.sewanUiKit.title",
-          "startKey": "exp.sewanUiKit.start",
-          "endKey": "exp.sewanUiKit.end",
-          "intro": [
-            {
-              "key": "exp.sewanUiKit.intro1"
+              "key": "exp.sewan.intro1"
             },
             {
-              "key": "exp.sewanUiKit.introStrong",
+              "key": "exp.sewan.introStrong",
               "isStrong": true
             },
             {
-              "key": "exp.sewanUiKit.intro2"
-            }
-          ],
-          "cvIntro": [
-            {
-              "key": "exp.sewanUiKit.cvIntro1"
-            },
-            {
-              "key": "exp.sewanUiKit.introStrong",
-              "isStrong": true
-            },
-            {
-              "key": "exp.sewanUiKit.intro2"
+              "key": "exp.sewan.intro2"
             }
           ],
           "bulletKeys": [
-            "exp.sewanUiKit.b1",
-            "exp.sewanUiKit.b2",
-            "exp.sewanUiKit.b3",
-            "exp.sewanUiKit.b4",
-            "exp.sewanUiKit.b5"
+            "exp.sewan.b1",
+            "exp.sewan.b2",
+            "exp.sewan.b3",
+            "exp.sewan.b4",
+            "exp.sewan.b5"
           ],
-          "cvBulletKeys": [
-            "exp.sewanUiKit.cvB1",
-            "exp.sewanUiKit.cvB2",
-            "exp.sewanUiKit.b5",
-            "exp.sewanUiKit.cvB3",
-            "exp.sewanUiKit.cvB4"
-          ],
-          "projects": [
-            {
-              "titleKey": "exp.sewanUiKit.proj1Title",
-              "bulletKeys": [
-                "exp.sewanUiKit.proj1B1",
-                "exp.sewanUiKit.proj1B2",
-                "exp.sewanUiKit.proj1B3",
-                "exp.sewanUiKit.proj1B4",
-                "exp.sewanUiKit.proj1B5"
-              ]
-            }
-          ],
-          "cvProjects": [],
           "technologies": [
-            "React.js",
+            "Node.js",
             "TypeScript",
+            "React",
+            "GraphQL",
+            "Python",
+            "PHP",
             "styled-components",
             "Storybook",
-            "Vitest",
+            "TanStack Table",
+            "Formik",
             "Vite",
-            "tsup",
+            "Vitest",
+            "Testing Library",
+            "Playwright",
             "pnpm",
-            "Lerna",
-            "GitLab CI/CD"
-          ]
-        },
-        {
-          "titleKey": "exp.sewanFoundation.title",
-          "startKey": "exp.sewanFoundation.start",
-          "endKey": "exp.sewanFoundation.end",
-          "intro": [
-            {
-              "key": "exp.sewanFoundation.intro1"
-            },
-            {
-              "key": "exp.sewanFoundation.introStrong",
-              "isStrong": true
-            },
-            {
-              "key": "exp.sewanFoundation.intro2"
-            }
-          ],
-          "cvIntro": [
-            {
-              "key": "exp.sewanFoundation.intro1"
-            },
-            {
-              "key": "exp.sewanFoundation.introStrong",
-              "isStrong": true
-            },
-            {
-              "key": "exp.sewanFoundation.cvIntro2"
-            }
-          ],
-          "bulletKeys": [
-            "exp.sewanFoundation.b1",
-            "exp.sewanFoundation.b2",
-            "exp.sewanFoundation.b3"
-          ],
-          "cvBulletKeys": ["exp.sewanFoundation.cvB1", "exp.sewanFoundation.b2"],
-          "technologies": [
-            "React.js",
-            "JavaScript",
-            "styled-components",
-            "Apollo GraphQL",
-            "Pullstate",
+            "Verdaccio",
+            "Optimizely",
             "Keycloak",
-            "Optimizely"
-          ],
-          "cvTechnologies": [
-            "React.js",
-            "JavaScript",
-            "styled-components",
-            "Apollo GraphQL",
-            "Keycloak",
-            "Optimizely"
+            "GitLab CI/CD",
+            "Docker",
+            "AWS",
+            "Claude Code",
+            "MCP"
           ]
         }
       ]
@@ -163,7 +67,6 @@
       "roles": [
         {
           "titleKey": "exp.wibilong.title",
-          "titleLanguage": "en",
           "startKey": "exp.wibilong.start",
           "endKey": "exp.wibilong.end",
           "intro": [
@@ -171,15 +74,8 @@
               "key": "exp.wibilong.intro"
             }
           ],
-          "cvIntro": [
-            {
-              "key": "exp.wibilong.cvIntro"
-            }
-          ],
           "bulletKeys": ["exp.wibilong.b1", "exp.wibilong.b2", "exp.wibilong.b3"],
-          "cvBulletKeys": [],
-          "technologies": ["React.js", "Redux.js", "Node.js", "AWS Lambda", "Swagger"],
-          "cvTechnologies": []
+          "technologies": ["Node.js", "AWS Lambda", "API Gateway", "Swagger", "React", "Redux"]
         }
       ]
     },
@@ -191,79 +87,28 @@
       "logoUrl": "/supralog.webp",
       "roles": [
         {
-          "titleKey": "exp.supralogClaris.title",
-          "startKey": "exp.supralogClaris.start",
-          "endKey": "exp.supralogClaris.end",
-          "cvIntro": [
-            {
-              "key": "exp.supralogClaris.cvIntro"
-            }
-          ],
+          "titleKey": "exp.supralog.title",
+          "startKey": "exp.supralog.start",
+          "endKey": "exp.supralog.end",
           "projects": [
             {
-              "titleKey": "exp.supralogClaris.proj1Title",
-              "stateKey": "exp.supralogClaris.proj1State",
-              "description": [
-                {
-                  "key": "exp.supralogClaris.proj1Desc1"
-                },
-                {
-                  "key": "exp.supralogClaris.proj1Strong",
-                  "isStrong": true
-                },
-                {
-                  "key": "exp.supralogClaris.proj1Desc2"
-                }
-              ],
-              "technologies": ["React.js", "Redux.js", "TypeScript", "ChartJS"]
-            }
-          ],
-          "cvProjects": []
-        },
-        {
-          "titleKey": "exp.supralogFfbad.title",
-          "startKey": "exp.supralogFfbad.start",
-          "endKey": "exp.supralogFfbad.end",
-          "cvIntro": [
-            {
-              "key": "exp.supralogFfbad.cvIntro1"
+              "titleKey": "exp.supralog.proj1Title",
+              "description": [{ "key": "exp.supralog.proj1Desc" }]
             },
             {
-              "key": "exp.supralogFfbad.proj1Strong",
-              "isStrong": true
-            },
-            {
-              "key": "exp.supralogFfbad.cvIntro2"
+              "titleKey": "exp.supralog.proj2Title",
+              "description": [{ "key": "exp.supralog.proj2Desc" }]
             }
           ],
-          "projects": [
-            {
-              "titleKey": "exp.supralogFfbad.proj1Title",
-              "stateKey": "exp.supralogFfbad.proj1State",
-              "description": [
-                {
-                  "key": "exp.supralogFfbad.proj1Desc1"
-                },
-                {
-                  "key": "exp.supralogFfbad.proj1Strong",
-                  "isStrong": true
-                },
-                {
-                  "key": "exp.supralogFfbad.proj1Desc2"
-                }
-              ],
-              "technologies": [
-                "React.js",
-                "Redux.js",
-                "Next.js",
-                "NestJS",
-                "Docker",
-                "Kubernetes",
-                "Google Cloud Platform"
-              ]
-            }
-          ],
-          "cvProjects": []
+          "technologies": [
+            "NestJS",
+            "Docker",
+            "Kubernetes",
+            "Google Cloud Platform",
+            "React",
+            "Redux",
+            "TypeScript"
+          ]
         }
       ]
     },

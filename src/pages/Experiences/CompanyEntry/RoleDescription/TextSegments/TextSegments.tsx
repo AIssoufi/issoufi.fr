@@ -8,7 +8,7 @@ import { translateKey } from '../../../../../i18n/utils.ts';
  * which the page writes after the previous piece, in bold when `isStrong` is true.
  */
 export interface TextSegmentData {
-  /** Translation key of the text, e.g. `exp.sewanUiKit.intro1`. */
+  /** Translation key of the text, e.g. `exp.sewan.intro1`. */
   key?: string;
   /** Whether the text is in bold, as a company or a client name. @default false */
   isStrong?: boolean;
@@ -30,9 +30,9 @@ const NO_SEGMENTS: TextSegmentData[] = [];
  * @example
  * <TextSegments
  *   segments={[
- *     { key: 'exp.sewanFoundation.intro1' },
- *     { key: 'exp.sewanFoundation.introStrong', isStrong: true },
- *     { key: 'exp.sewanFoundation.intro2' },
+ *     { key: 'exp.sewan.intro1' },
+ *     { key: 'exp.sewan.introStrong', isStrong: true },
+ *     { key: 'exp.sewan.intro2' },
  *   ]}
  * />
  */

@@ -13,7 +13,7 @@ export interface RoleProjectData {
   /**
    * Translation keys of the bullet points that the CV writes instead of `bulletKeys`, in its
    * order: some of them, or texts of the CV only, whose last part starts with `cv`
-   * (`exp.sewanUiKit.cvB1`). Missing when the CV writes `bulletKeys`, empty for none.
+   * (`exp.sewan.cvB1`). Missing when the CV writes `bulletKeys`, empty for none.
    */
   cvBulletKeys?: string[];
   /** Technologies of the project, proper names written the same in every language. */
@@ -50,7 +50,7 @@ export interface RoleData {
   /**
    * Translation keys of the bullet points that the CV writes instead of `bulletKeys`, in its
    * order: some of them, or texts of the CV only, whose last part starts with `cv`
-   * (`exp.sewanUiKit.cvB1`). Missing when the CV writes `bulletKeys`, empty for none.
+   * (`exp.sewan.cvB1`). Missing when the CV writes `bulletKeys`, empty for none.
    */
   cvBulletKeys?: string[];
   /** Projects of the role, in order. */
