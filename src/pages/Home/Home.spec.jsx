@@ -8,6 +8,11 @@ import { declaredStyle, serializeCssValue } from '../../styleTestUtils.js';
 import { getPage } from '../../utils/pages.ts';
 import { readBackgroundImages } from '../testUtils.js';
 import { Home } from './Home.tsx';
+import { NON_BREAKING_SPACE } from './SplitWords/constants.ts';
+import { HERO_TECHNOLOGIES, TECHNOLOGY_SEPARATOR } from './constants.ts';
+
+/** Subtitle of the French home page, its no-break space read as a plain one. */
+const SUBTITLE = 'SaaS, e-commerce, vitrine et design system';
 
 /** Media query of the short screens, such as a phone held sideways. */
 const SHORT_SCREEN_MEDIA_QUERY = `(max-height: ${theme.screenHeights.short})`;
@@ -27,59 +32,92 @@ describe('Home', () => {
     await act(() => i18n.changeLanguage('fr'));
   });
 
-  it('renders the job title and the subtitle', () => {
+  it('renders the job title, its technologies and the subtitle, as animated words', () => {
     renderHome();
 
-    expect(screen.getByText('Développeur')).toBeInTheDocument();
-    expect(screen.getByText('JavaScript')).toBeInTheDocument();
-    expect(screen.getByText('Je vous aide à développer vos applications web')).toBeInTheDocument();
-  });
-
-  it('spells the second line of the title right, with UX and UI as animated words', () => {
-    renderHome();
-
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'passionné par l’UX et l’UI Design',
+    for (const word of ['Développeur', 'Fullstack', ...HERO_TECHNOLOGIES]) {
+      expect(screen.getByText(word)).toBeInTheDocument();
+    }
+    // A no-break space holds "design system" together
+    expect(screen.getByText(SUBTITLE).textContent).toBe(
+      `SaaS, e-commerce, vitrine et design${NON_BREAKING_SPACE}system`,
     );
-    expect(screen.getByText('UX')).toBeInTheDocument();
-    expect(screen.getByText('UI')).toBeInTheDocument();
   });
 
   it.each([
-    ['French', 'fr', 'l’UX', 'l’UI Design'],
-    ['English', 'en', 'UX', 'UI Design'],
+    ['French', 'fr', 'Développeur Fullstack'],
+    ['English', 'en', 'Fullstack Developer'],
   ])(
-    'holds the words that belong to UX and UI on their line, in %s',
-    async (_language, language, uxWords, uiWords) => {
+    'writes the job title, then the technologies between dots, in %s',
+    async (_language, language, jobTitle) => {
       renderHome();
       await act(() => i18n.changeLanguage(language));
+      const [jobTitleLine, stackLine] = screen.getByRole('heading', { level: 1 }).children;
       // The text of the page, its no-break spaces as plain ones
       const readWords = element => element.textContent.replace(/\s+/gu, ' ');
-      const uxGroup = screen.getByText('UX').parentElement;
-      const uiGroup = screen.getByText('UI').parentElement;
 
-      expect(readWords(uxGroup)).toBe(uxWords);
-      expect(readWords(uiGroup)).toBe(uiWords);
-      for (const group of [uxGroup, uiGroup]) {
-        expect(declaredStyle({ element: group, property: 'white-space' })).toBe('nowrap');
-      }
+      expect(readWords(jobTitleLine)).toBe(jobTitle);
+      expect(readWords(stackLine)).toBe('Node.js · TypeScript · React');
     },
   );
 
-  it('balances the lines of the passion and the subtitle, but not those of the job title', () => {
+  it('hides the dots between the technologies from screen readers', () => {
     renderHome();
     const title = screen.getByRole('heading', { level: 1 });
-    const [jobTitleLine, passionLine] = title.children;
-    const subtitle = screen.getByText('Je vous aide à développer vos applications web');
+    const separators = [...title.querySelectorAll('[aria-hidden="true"]')];
+
+    expect(separators.map(({ textContent }) => textContent)).toEqual(
+      Array(HERO_TECHNOLOGIES.length - 1).fill(`${NON_BREAKING_SPACE}${TECHNOLOGY_SEPARATOR}`),
+    );
+    expect(title).toHaveAccessibleName('Développeur Fullstack Node.js TypeScript React');
+  });
+
+  it('holds each technology with the dot after it, so that no line starts with a dot', () => {
+    renderHome();
+    const groups = HERO_TECHNOLOGIES.map(technology => screen.getByText(technology).parentElement);
+    // The text of the page, its no-break spaces as plain ones
+    const readWords = element => element.textContent.replace(/\s+/gu, ' ');
+
+    expect(groups.map(readWords)).toEqual(['Node.js ·', 'TypeScript ·', 'React']);
+    for (const group of groups) {
+      expect(declaredStyle({ element: group, property: 'white-space' })).toBe('nowrap');
+    }
+    // The line may break at the plain space after a group
+    expect(groups[0].nextSibling.textContent).toBe(' ');
+  });
+
+  it('balances the lines of the technologies and the subtitle, but not those of the job title', () => {
+    renderHome();
+    const title = screen.getByRole('heading', { level: 1 });
+    const [jobTitleLine, stackLine] = title.children;
+    const subtitle = screen.getByText(SUBTITLE);
     const textWrap = element => declaredStyle({ element, property: 'text-wrap' });
 
+    expect(title.children).toHaveLength(2);
     expect(textWrap(jobTitleLine)).toBe('wrap');
-    // The passion keeps the balance of every heading (GlobalStyle)
-    expect(textWrap(passionLine)).toBe('');
+    // The technologies keep the balance of every heading (GlobalStyle)
+    expect(textWrap(stackLine)).toBe('');
     expect(textWrap(subtitle)).toBe('balance');
-    for (const line of [jobTitleLine, passionLine]) {
+    for (const line of [jobTitleLine, stackLine]) {
       expect(getComputedStyle(line).display).toBe('block');
     }
+  });
+
+  it('sets the technologies in the size and the line height of the job title', () => {
+    renderHome();
+    const [jobTitleLine, stackLine] = screen.getByRole('heading', { level: 1 }).children;
+    const style = ({ element, property }) => declaredStyle({ element, property });
+
+    // Their separators and spaces take the size of the words, rather than that of the h1
+    expect(style({ element: stackLine, property: 'font-size' })).toBe(
+      serializeCssValue({ property: 'font-size', value: theme.fontSizes['hero-title'] }),
+    );
+    expect(style({ element: stackLine, property: 'line-height' })).toBe(
+      style({ element: jobTitleLine, property: 'line-height' }),
+    );
+    expect(style({ element: stackLine, property: 'line-height' })).toBe(
+      String(theme.lineHeights[120]),
+    );
   });
 
   it('has a single main landmark and a single level 1 heading', () => {
@@ -114,14 +152,14 @@ describe('Home', () => {
     renderHome();
     const title = screen.getByRole('heading', { level: 1 });
     const intro = title.parentElement;
-    const subtitle = screen.getByText('Je vous aide à développer vos applications web');
+    const subtitle = screen.getByText(SUBTITLE);
     const buttons = screen.getByRole('link', { name: 'Voir mes projets' }).parentElement
       .parentElement;
     const fontSize = element => declaredStyle({ element, property: 'font-size' });
     const shortScreenStyle = ({ element, property }) =>
       declaredStyle({ element, property, media: SHORT_SCREEN_MEDIA_QUERY });
 
-    expect(fontSize(screen.getByText('UX'))).toBe(
+    expect(fontSize(screen.getByText('React'))).toBe(
       serializeCssValue({ property: 'font-size', value: theme.fontSizes['hero-title'] }),
     );
     expect(fontSize(title)).toBe(
@@ -131,7 +169,7 @@ describe('Home', () => {
       serializeCssValue({ property: 'font-size', value: theme.fontSizes['hero-subtitle'] }),
     );
     // The largest width of the intro is in ems of the title words
-    expect(fontSize(intro)).toBe(fontSize(screen.getByText('UX')));
+    expect(fontSize(intro)).toBe(fontSize(screen.getByText('React')));
     expect(declaredStyle({ element: intro, property: 'max-width' })).toBe(
       serializeCssValue({ property: 'max-width', value: theme.sizes['hero-intro'] }),
     );
@@ -155,10 +193,8 @@ describe('Home', () => {
     });
     // The title and the subtitle already grow with the screen
     expect(wideFontSize(screen.getByRole('heading', { level: 1 }))).toBe('');
-    expect(wideFontSize(screen.getByText('UX'))).toBe('');
-    expect(wideFontSize(screen.getByText('Je vous aide à développer vos applications web'))).toBe(
-      '',
-    );
+    expect(wideFontSize(screen.getByText('React'))).toBe('');
+    expect(wideFontSize(screen.getByText(SUBTITLE))).toBe('');
   });
 
   it('fits the buttons to narrow screens instead of widening the page', () => {

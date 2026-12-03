@@ -29,7 +29,7 @@ interface SplitWordsProps {
  * shimmer that `GlobalStyle` stops, and those pushed before the visitor turned it on go back.
  *
  * @example
- * <SplitWords startIndex={0}>Full-stack JavaScript Developer</SplitWords>
+ * <SplitWords startIndex={0}>Fullstack Developer</SplitWords>
  */
 export const SplitWords = ({ children, startIndex = 0 }: SplitWordsProps) => {
   const words = children ? children.split(' ') : [];

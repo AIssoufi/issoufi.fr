@@ -1,7 +1,7 @@
 // @ts-check
 // Generates the CV of each language, a PDF of public/ (`CV_URLS` of
 // src/App/Header/NavMenu/CvLink/constants.ts), from the content of the site in that language: the
-// name and the line about design of the home page, the experiences of the Experiences page, and
+// name and the technologies of the home page, the experiences of the Experiences page, and
 // the job title, the contact details, the skills and the education of scripts/cv/.data/cv.json,
 // which the site does not show. Run `pnpm cv` after changing one of them, then commit the PDFs
 // and the fingerprints of their content (scripts/cv/fingerprints.json): scripts/cv/cvs.spec.js

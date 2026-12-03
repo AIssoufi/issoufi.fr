@@ -161,8 +161,8 @@ export const theme = {
     message: measures[40],
     /**
      * Largest width of the title and subtitle of the home page, given the font size of the words
-     * of its title (`hero-title`): 640 px, or 15.25 times that size once larger, so the job title
-     * keeps wrapping after the same word as it grows with the screen.
+     * of its title (`hero-title`): 640 px, or 15.25 times that size once larger, so the title and
+     * the subtitle keep the same lines as they grow with the screen.
      */
     'hero-intro': `max(${sizes[640]}, ${relativeSizes[1525]})`,
   },

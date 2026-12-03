@@ -3,7 +3,7 @@
 [![CI](https://github.com/AIssoufi/issoufi.fr/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/AIssoufi/issoufi.fr/actions/workflows/ci.yml)
 [![Deploy to production](https://github.com/AIssoufi/issoufi.fr/actions/workflows/deploy-production.yml/badge.svg)](https://github.com/AIssoufi/issoufi.fr/actions/workflows/deploy-production.yml)
 
-The portfolio of **ADAM Issoufi**, full-stack JavaScript developer.
+The portfolio of **ADAM Issoufi**, fullstack Node.js, TypeScript and React developer.
 A bilingual React app, built and maintained with a team of AI agents.
 
 **Live: [issoufi.fr](https://issoufi.fr/)** · [English version](https://issoufi.fr/en/)

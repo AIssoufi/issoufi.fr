@@ -1,4 +1,5 @@
 import { theme } from '../../../src/theme/theme.ts';
+import { DETAILS_SEPARATOR } from '../constants.mjs';
 import { CV_SOURCES } from '../testUtils.js';
 import { buildCvContents } from './languages.mjs';
 import { renderCvStyles } from './styles.mjs';
@@ -111,24 +112,36 @@ describe('renderCvHtml', () => {
     );
   });
 
-  it('writes the line about design after the job title, on its line, its skills in bold', () => {
+  it('writes the job title, then the technologies of the home page, on one line', () => {
     const document = renderDocument(FRENCH_CV);
 
+    expect(FRENCH_CV.stack).toEqual(['Node.js', 'TypeScript', 'React']);
     expect(document.querySelector('.job-title').textContent).toBe(
-      'Développeur Fullstack Senior passionné par l’UX et l’UI\u00a0Design',
+      [FRENCH_CV.jobTitle, ...FRENCH_CV.stack].join(DETAILS_SEPARATOR),
     );
-    expect(document.querySelector('.tagline').textContent).toBe(
-      'passionné par l’UX et l’UI\u00a0Design',
-    );
-    expect(getTexts({ document, selector: '.tagline strong' })).toEqual(['UX', 'UI']);
   });
 
-  it('writes the line about design alone when the job title is empty', () => {
+  it('writes the technologies alone when the job title is empty', () => {
     const document = renderDocument({ ...FRENCH_CV, jobTitle: '' });
 
     expect(document.querySelector('.job-title').textContent).toBe(
-      document.querySelector('.tagline').textContent,
+      FRENCH_CV.stack.join(DETAILS_SEPARATOR),
     );
+  });
+
+  it.each(['', '   '])('skips a technology that is %j, without a separator', blank => {
+    const document = renderDocument({ ...FRENCH_CV, stack: ['Node.js', blank, 'React'] });
+
+    expect(document.querySelector('.job-title').textContent).toBe(
+      [FRENCH_CV.jobTitle, 'Node.js', 'React'].join(DETAILS_SEPARATOR),
+    );
+  });
+
+  it('escapes the technologies', () => {
+    const document = renderDocument({ ...FRENCH_CV, stack: ['<b>React</b>'] });
+
+    expect(document.querySelector('.job-title b')).toBeNull();
+    expect(document.querySelector('.job-title').textContent).toContain('<b>React</b>');
   });
 
   it('links the contact details that have a URL, and only them, then the profiles on one line', () => {
@@ -299,7 +312,7 @@ describe('renderCvHtml', () => {
     };
     const content = {
       ...FRENCH_CV,
-      passion: [],
+      stack: [],
       experiences: {
         title: 'Expériences',
         items: [{ company: 'Acme', details: '', roles: [role] }],
@@ -307,7 +320,6 @@ describe('renderCvHtml', () => {
     };
     const document = renderDocument(content);
 
-    expect(document.querySelector('.tagline')).toBeNull();
     expect(document.querySelector('.job-title').textContent).toBe(FRENCH_CV.jobTitle);
     expect(document.querySelector('.company-name').textContent).toBe('Acme');
     expect(document.querySelector('.role-title').hasAttribute('lang')).toBe(false);

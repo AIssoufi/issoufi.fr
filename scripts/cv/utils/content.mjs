@@ -222,7 +222,7 @@ const buildProfiles = ({ siteUrl, siteDomain, linkedInUrl }) => {
  */
 
 /**
- * Gathers everything the CV of one language writes: the name and the line about design of the
+ * Gathers everything the CV of one language writes: the name and the technologies of the
  * home page, the contact details and the links to the site and the profiles of its owner, the
  * experiences of the Experiences page, and the job title, the skills and the education of the
  * data of the CV, which the site does not show, with the subject and the keywords that its
@@ -256,7 +256,7 @@ export const buildCvContent = ({
     labelSeparator: toText(texts.labelSeparator),
     name: homeTexts.name,
     jobTitle,
-    passion: homeTexts.passion,
+    stack: homeTexts.stack,
     contacts: buildContacts({ contact, texts }),
     profiles: buildProfiles({ siteUrl, siteDomain: homeTexts.site, linkedInUrl }),
     profile: buildProfile(texts),

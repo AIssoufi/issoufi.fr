@@ -10,10 +10,10 @@ const FRAME_MS = 16;
 const STILL_POINTER_FRAMES = 120;
 /**
  * Smallest distance from the center of a title word to a button of the home page, measured in
- * Chromium at 1280 × 800 px, the closest of 1280, 1440 and 1920 px wide screens: from "UX" to the
- * top edge of "Voir mes projets".
+ * Chromium at 1280 × 800 px, the closest of 1280, 1440 and 1920 px wide screens: from "TypeScript"
+ * to the top edge of "Voir mes projets".
  */
-const WORD_TO_BUTTON_DISTANCE_PX = 130;
+const WORD_TO_BUTTON_DISTANCE_PX = 119;
 
 /**
  * Runs {@link stepWord} on every frame of a pointer held still near a word resting at
@@ -155,7 +155,7 @@ describe('isOnControl', () => {
 
   it.each([
     ['a paragraph', '<p>Text</p>', 'p'],
-    ['a word of the title', '<h1><span>UX</span></h1>', 'span'],
+    ['a word of the title', '<h1><span>React</span></h1>', 'span'],
   ])('is false on %s', (_case, html, selector) => {
     document.body.innerHTML = html;
     expect(isOnControl(document.querySelector(selector))).toBe(false);

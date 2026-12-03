@@ -13,10 +13,7 @@ const CONTENT = {
   labelSeparator: ' : ',
   name: 'ADAM Issoufi',
   jobTitle: 'Développeur',
-  passion: [
-    { text: 'passionné par l’', isHighlighted: false },
-    { text: 'UX', isHighlighted: true },
-  ],
+  stack: ['Node.js', 'TypeScript'],
   contacts: [
     { text: 'adam@example.com', url: 'mailto:adam@example.com' },
     { text: 'Massy (91)', url: '' },
@@ -76,7 +73,8 @@ describe('listCvTexts', () => {
     expect(listCvTexts(CONTENT)).toEqual([
       'ADAM Issoufi',
       'Développeur',
-      'passionné par l’UX',
+      'Node.js',
+      'TypeScript',
       'adam@example.com',
       'Massy (91)',
       'github.com/AIssoufi',
@@ -208,10 +206,14 @@ describe('findMissingCvTexts', () => {
     ]);
   });
 
-  it('reports the line about design when one of its pieces is empty', () => {
-    const passion = [...CONTENT.passion, { text: '', isHighlighted: false }];
+  it('reports the technologies of the header when there are none', () => {
+    expect(findMissingCvTexts({ ...CONTENT, stack: [] })).toEqual(['stack']);
+  });
 
-    expect(findMissingCvTexts({ ...CONTENT, passion })).toEqual(['passion']);
+  it.each(['', '   '])('reports the technologies of the header when one is %j', blank => {
+    const stack = [...CONTENT.stack, blank];
+
+    expect(findMissingCvTexts({ ...CONTENT, stack })).toEqual(['stack']);
   });
 
   it('reports a missing subject and an empty list of keywords', () => {

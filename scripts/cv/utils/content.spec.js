@@ -53,12 +53,9 @@ const ACME = {
 const HOME_TEXTS = {
   logo: 'AI',
   name: 'ADAM Issoufi',
-  jobTitle: 'Développeur full-stack JavaScript',
-  passion: [
-    { text: 'passionné par l’', isHighlighted: false },
-    { text: 'UX', isHighlighted: true },
-  ],
-  subtitle: 'Je vous aide',
+  jobTitle: 'Développeur Fullstack',
+  stack: ['Node.js', 'TypeScript', 'React'],
+  subtitle: 'SaaS, e-commerce et vitrine',
   site: 'issoufi.fr',
 };
 
@@ -393,21 +390,27 @@ describe('buildCvContent', () => {
     expect(content.keywords).toEqual([]);
   });
 
-  it('writes the name and the line about design of the home page in the header', () => {
+  it('writes the name and the technologies of the home page in the header', () => {
     const content = buildCvContent(PARAMS);
 
     expect(content).toMatchObject({
       language: 'fr',
       name: 'ADAM Issoufi',
-      passion: HOME_TEXTS.passion,
+      stack: ['Node.js', 'TypeScript', 'React'],
     });
+  });
+
+  it('writes the technologies of the home page as they are, in their order', () => {
+    const homeTexts = { ...HOME_TEXTS, stack: ['React', 'Node.js'] };
+
+    expect(buildCvContent({ ...PARAMS, homeTexts }).stack).toEqual(['React', 'Node.js']);
   });
 
   it('writes the job title of the data of the CV, not the one of the home page', () => {
     expect(buildCvContent(PARAMS).jobTitle).toBe('Développeur Front-End Senior');
   });
 
-  it('leaves out the subtitle of the home page, which offers services to clients', () => {
+  it('leaves out the subtitle of the home page, which lists the kinds of projects', () => {
     expect(buildCvContent(PARAMS)).not.toHaveProperty('subtitle');
   });
 
