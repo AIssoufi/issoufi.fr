@@ -8,7 +8,7 @@ const textFlow = keyframes`
 export const StrongWord = styled.span<{ $delay: string; $reverse: boolean }>`
   display: inline-block;
   will-change: transform;
-  font-size: ${th.fontSize('hero-title')};
+  /* Its size is the one of its line, which the job title and the technologies set apart */
   font-weight: ${th.fontWeight('bold')};
   /* The line height of a heading, rather than the one of the running text around the word, which
      would open a wide gap between two lines of big words */

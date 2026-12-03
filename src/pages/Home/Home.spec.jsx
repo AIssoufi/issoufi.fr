@@ -12,7 +12,7 @@ import { NON_BREAKING_SPACE } from './SplitWords/constants.ts';
 import { HERO_TECHNOLOGIES, TECHNOLOGY_SEPARATOR } from './constants.ts';
 
 /** Subtitle of the French home page, its no-break space read as a plain one. */
-const SUBTITLE = 'SaaS, e-commerce, vitrine et design system';
+const SUBTITLE = 'SaaS, site e-commerce, site vitrine et design system';
 
 /** Media query of the short screens, such as a phone held sideways. */
 const SHORT_SCREEN_MEDIA_QUERY = `(max-height: ${theme.screenHeights.short})`;
@@ -40,7 +40,7 @@ describe('Home', () => {
     }
     // A no-break space holds "design system" together
     expect(screen.getByText(SUBTITLE).textContent).toBe(
-      `SaaS, e-commerce, vitrine et design${NON_BREAKING_SPACE}system`,
+      `SaaS, site e-commerce, site vitrine et design${NON_BREAKING_SPACE}system`,
     );
   });
 
@@ -103,15 +103,21 @@ describe('Home', () => {
     }
   });
 
-  it('sets the technologies in the size and the line height of the job title', () => {
+  it('sets the technologies smaller than the job title, in the line height of its words', () => {
     renderHome();
     const [jobTitleLine, stackLine] = screen.getByRole('heading', { level: 1 }).children;
     const style = ({ element, property }) => declaredStyle({ element, property });
 
-    // Their separators and spaces take the size of the words, rather than that of the h1
-    expect(style({ element: stackLine, property: 'font-size' })).toBe(
+    // Each line sets the size of its words, which declare none, and of its separators and spaces
+    expect(style({ element: jobTitleLine, property: 'font-size' })).toBe(
       serializeCssValue({ property: 'font-size', value: theme.fontSizes['hero-title'] }),
     );
+    expect(style({ element: stackLine, property: 'font-size' })).toBe(
+      serializeCssValue({ property: 'font-size', value: theme.fontSizes['hero-stack'] }),
+    );
+    for (const word of ['Fullstack', 'React']) {
+      expect(style({ element: screen.getByText(word), property: 'font-size' })).toBe('');
+    }
     expect(style({ element: stackLine, property: 'line-height' })).toBe(
       style({ element: jobTitleLine, property: 'line-height' }),
     );
@@ -151,6 +157,7 @@ describe('Home', () => {
   it('sizes the hero with the screen, and tightens it on a short one', () => {
     renderHome();
     const title = screen.getByRole('heading', { level: 1 });
+    const [jobTitleLine] = title.children;
     const intro = title.parentElement;
     const subtitle = screen.getByText(SUBTITLE);
     const buttons = screen.getByRole('link', { name: 'Voir mes projets' }).parentElement
@@ -159,7 +166,7 @@ describe('Home', () => {
     const shortScreenStyle = ({ element, property }) =>
       declaredStyle({ element, property, media: SHORT_SCREEN_MEDIA_QUERY });
 
-    expect(fontSize(screen.getByText('React'))).toBe(
+    expect(fontSize(jobTitleLine)).toBe(
       serializeCssValue({ property: 'font-size', value: theme.fontSizes['hero-title'] }),
     );
     expect(fontSize(title)).toBe(
@@ -168,8 +175,8 @@ describe('Home', () => {
     expect(fontSize(subtitle)).toBe(
       serializeCssValue({ property: 'font-size', value: theme.fontSizes['hero-subtitle'] }),
     );
-    // The largest width of the intro is in ems of the title words
-    expect(fontSize(intro)).toBe(fontSize(screen.getByText('React')));
+    // The largest width of the intro is in ems of the words of the job title
+    expect(fontSize(intro)).toBe(fontSize(jobTitleLine));
     expect(declaredStyle({ element: intro, property: 'max-width' })).toBe(
       serializeCssValue({ property: 'max-width', value: theme.sizes['hero-intro'] }),
     );
