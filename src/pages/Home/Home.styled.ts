@@ -57,7 +57,7 @@ export const Content = styled.div`
 
 export const Intro = styled.div`
   text-align: center;
-  /* Sets the em of its largest width, the size of the title words, which grows with the screen */
+  /* Sets the em of its largest width, the size of the job title, which grows with the screen */
   font-size: ${th.fontSize('hero-title')};
   max-width: ${th.size('hero-intro')};
   animation: ${float} ${th.duration(7000)} ${th.timingFunction('inOut')} infinite;
@@ -87,16 +87,18 @@ const TitleLine = styled.span`
 
 /* The two words of the job title, on one line, or one per line on a narrow screen */
 export const JobTitleLine = styled(TitleLine)`
+  font-size: ${th.fontSize('hero-title')};
   text-wrap: wrap;
   /* Its big words fill its lines alone: the line height of the running text would still set the
      least height of each line, taller than the words on a phone */
   line-height: ${th.lineHeight(120)};
 `;
 
-/* The technologies: their separators and spaces take the size of the words, and their lines the
-   line height of a heading rather than the taller one of the running text */
+/* The technologies, smaller than the job title so their line stays narrower than it: their
+   separators and spaces take the size of the words, and their lines the line height of a heading
+   rather than the taller one of the running text */
 export const StackLine = styled(TitleLine)`
-  font-size: ${th.fontSize('hero-title')};
+  font-size: ${th.fontSize('hero-stack')};
   line-height: ${th.lineHeight(120)};
 `;
 

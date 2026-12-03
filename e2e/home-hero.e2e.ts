@@ -28,6 +28,31 @@ const HERO_BUTTON_COUNT = 2;
  */
 const WORD_AIM_HEIGHT_RATIO = 0.25;
 
+/**
+ * Measures the width of the widest line of an element's content, rather than the width of its
+ * block, which a centered line leaves partly empty. Runs in the browser, passed to
+ * `locator.evaluate`, so it uses nothing from outside its own body.
+ *
+ * @param element - Element whose content is measured, such as a line of the home title.
+ * @returns The width in pixels; 0 when the element has no content.
+ */
+const measureContentWidth = (element: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return range.getBoundingClientRect().width;
+};
+
+/**
+ * Adds up the widths of some elements, such as the words of a title: the width they would take
+ * side by side, on one line, even when the screen wraps them. Runs in the browser, passed to
+ * `locator.evaluateAll`, so it uses nothing from outside its own body.
+ *
+ * @param elements - Elements whose widths are added up.
+ * @returns The width in pixels; 0 when there is no element.
+ */
+const sumWidths = (elements: Element[]) =>
+  elements.reduce((sum, element) => sum + element.getBoundingClientRect().width, 0);
+
 /** Parameters of {@link openHomePage}. */
 interface OpenHomePageParams {
   /** Browser page of the test. */
@@ -78,6 +103,29 @@ for (const language of LANGUAGES) {
             `"${await button.textContent()}" inside the ${viewport.width} × ${viewport.height} px screen`,
           ).toBe(true);
         }
+      });
+
+      test(`the technologies of ${route} hold on one line, narrower than its job title`, async ({
+        page,
+      }) => {
+        await openHomePage({ page, route });
+        // The job title as one line, which the smallest phone splits in two
+        const jobTitleWidth = await page
+          .locator(HERO_JOB_TITLE_SELECTOR)
+          .locator(HERO_WORD_SELECTOR)
+          .evaluateAll(sumWidths);
+        const stackLocator = page.locator(HERO_STACK_SELECTOR);
+        const stack = await stackLocator.evaluate(measureWordBlock, {
+          wordSelector: HERO_WORD_SELECTOR,
+        });
+        const stackWidth = await stackLocator.evaluate(measureContentWidth);
+
+        // The words of a line stand at the same height; without any word, there is no line
+        expect(
+          new Set(stack.words.map(word => Math.round(word.top))).size,
+          'lines of the technologies',
+        ).toBe(1);
+        expect(stackWidth, 'width of the technologies, in px').toBeLessThan(jobTitleWidth);
       });
 
       test(`the lines of the big words of the title of ${route} stand as close as those of a heading`, async ({

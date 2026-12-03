@@ -83,7 +83,7 @@ export const frApp = {
   },
   home: {
     title1: 'Développeur Fullstack',
-    subtitle: 'SaaS, e-commerce, vitrine et design\u00a0system',
+    subtitle: 'SaaS, site e-commerce, site vitrine et design\u00a0system',
     cta: 'Voir mes projets',
     secondary: 'Expériences professionnelles',
   },

@@ -182,6 +182,11 @@ export const theme = {
      * hero fits a phone held sideways and fills a tablet or a large screen in proportion.
      */
     'hero-title': fluidFontSizes['24-72'],
+    /**
+     * Technologies under the job title of the home page, about two thirds of its words
+     * (`hero-title`), so their line stays narrower than the job title in both languages.
+     */
+    'hero-stack': fluidFontSizes['16-44'],
     /** Rest of the home title, which grows with its words. */
     'hero-text': fluidFontSizes['18-28'],
     /** Subtitle of the home page, which grows with its title. */
