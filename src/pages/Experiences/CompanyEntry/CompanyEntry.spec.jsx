@@ -21,7 +21,10 @@ const WIBILONG = {
   ],
 };
 
-/** A company with two roles, shown as a group that writes the company once. */
+/**
+ * A company with two roles, shown as a group that writes the company once. No company of the data
+ * has two roles anymore, so the second one borrows the texts of Wibilong.
+ */
 const SEWAN = {
   id: 'sewan',
   nameKey: 'exp.sewan.name',
@@ -30,14 +33,14 @@ const SEWAN = {
   logoUrl: '/sewan.webp',
   roles: [
     {
-      titleKey: 'exp.sewanCore.title',
-      startKey: 'exp.sewanCore.start',
-      endKey: 'exp.sewanCore.end',
+      titleKey: 'exp.sewan.title',
+      startKey: 'exp.sewan.start',
+      endKey: 'exp.sewan.end',
     },
     {
-      titleKey: 'exp.sewanUiKit.title',
-      startKey: 'exp.sewanUiKit.start',
-      endKey: 'exp.sewanUiKit.end',
+      titleKey: 'exp.wibilong.title',
+      startKey: 'exp.wibilong.start',
+      endKey: 'exp.wibilong.end',
     },
   ],
 };
@@ -100,13 +103,11 @@ describe('CompanyEntry', () => {
       expect(
         screen.getByRole('heading', {
           level: 3,
-          name: 'Full-stack JavaScript Engineer (React.js, Redux.js, Node.js and AWS)',
+          name: 'Développeur Fullstack (Node.js, AWS Lambda, React)',
         }),
       ).toBeVisible();
       expect(screen.getByText('Wibilong · CDI · Paris (75)')).toBeInTheDocument();
-      expect(
-        screen.getByText('Participation aux choix techniques de la V3 de WiService'),
-      ).toBeInTheDocument();
+      expect(screen.getByText('Écrans React à partir des maquettes produit')).toBeInTheDocument();
     });
 
     it('marks the job title with the language of its data', () => {
@@ -186,10 +187,10 @@ describe('CompanyEntry', () => {
     it('shows each job, in order', () => {
       render(<CompanyEntry experience={SEWAN} />);
 
-      const jobs = screen.getAllByText(/^Développeur Front-End/).map(node => node.textContent);
+      const jobs = screen.getAllByText(/^Développeur Fullstack/).map(node => node.textContent);
       expect(jobs).toEqual([
-        'Développeur Front-End Senior, équipe Core',
-        'Développeur Front-End Senior · Responsable de l’UI Kit',
+        'Développeur Fullstack Senior (Node.js, TypeScript, React)',
+        'Développeur Fullstack (Node.js, AWS Lambda, React)',
       ]);
     });
 

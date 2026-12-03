@@ -34,7 +34,7 @@ const listTranslationKeys = value => {
 /** Names of the fields of the data that the CV reads instead of the page, e.g. `cvBulletKeys`. */
 const CV_FIELD_PATTERN = /^cv[A-Z]/;
 
-/** Keys of the texts that the CV writes and the page never shows, e.g. `exp.sewanCore.cvB1`. */
+/** Keys of the texts that the CV writes and the page never shows, e.g. `exp.sewan.cvB1`. */
 const CV_ONLY_KEY_PATTERN = /\.cv[A-Z0-9][^.]*$/;
 
 /** Whether a field of the data is one the page reads, not one of the CV. */
@@ -175,16 +175,14 @@ describe('Experiences', () => {
       expect(titles).toEqual(ROLES.map(({ titleKey }) => i18n.t(titleKey)));
     });
 
-    it('marks the job titles that the French page keeps in English with their language', () => {
+    it('marks no job title as English, since the data translates every one', () => {
       render(<Experiences />);
 
       const englishTitles = screen
         .getAllByRole('heading', { level: 3 })
         .filter(heading => heading.getAttribute('lang') === 'en')
         .map(({ textContent }) => textContent);
-      expect(englishTitles).toEqual([
-        'Full-stack JavaScript Engineer (React.js, Redux.js, Node.js and AWS)',
-      ]);
+      expect(englishTitles).toEqual([]);
     });
 
     it('gives every project a level 4 heading, in the order of the data', () => {
