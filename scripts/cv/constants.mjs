@@ -153,9 +153,9 @@ export const EM_DASH = '\u2014';
  */
 export const CV_LAYOUT = {
   /** Margin of the page. */
-  pageMargin: '11mm 12mm',
+  pageMargin: '10mm 11mm',
   /** Font size of the texts. */
-  bodyFontSize: '9pt',
+  bodyFontSize: '8.75pt',
   /** Font size of the author's name. */
   nameFontSize: '20pt',
   /** Font size of the job title and of the technologies that follow it. */

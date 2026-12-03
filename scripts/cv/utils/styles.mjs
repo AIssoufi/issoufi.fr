@@ -47,7 +47,7 @@ export const renderCvStyles = theme => {
         font-family: ${fonts.body};
         font-size: ${CV_LAYOUT.bodyFontSize};
         font-weight: ${fontWeights.regular};
-        line-height: ${lineHeights[130]};
+        line-height: ${lineHeights[125]};
         font-variant-ligatures: none;
         /* Keeps the last word of a paragraph off a line of its own. */
         text-wrap: pretty;
