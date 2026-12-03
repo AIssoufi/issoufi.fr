@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.12.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.11.0...v1.12.0) (2026-12-03)
+
+
+### Features
+
+* rework the CV on one page with the layout of its owner ([0016373](https://github.com/AIssoufi/issoufi.fr/commit/001637327d290e87e28b0c3c253ea034268380f2))
+
+
+### Bug Fixes
+
+* keep the French CV on one page when Chromium prints it on Linux ([d68ff69](https://github.com/AIssoufi/issoufi.fr/commit/d68ff6958455023ae3ca5d5b738af356ad49e7b2))
+
 ## [1.11.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.10.0...v1.11.0) (2026-12-03)
 
 

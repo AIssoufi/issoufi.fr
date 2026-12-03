@@ -11,6 +11,7 @@ const CONTENT = {
   subject: 'Développeur front-end',
   keywords: ['React', 'Tests unitaires'],
   labelSeparator: ' : ',
+  conjunction: ' et ',
   name: 'ADAM Issoufi',
   jobTitle: 'Développeur',
   stack: ['Node.js', 'TypeScript'],
@@ -21,40 +22,30 @@ const CONTENT = {
   profiles: [{ text: 'github.com/AIssoufi', url: 'https://github.com/AIssoufi' }],
   profile: {
     title: 'Profil',
-    summary: 'Développeur front-end',
-    proof: 'Mon site est développé par des agents',
-    proofLinks: [
-      { label: 'Code', text: 'github.com/AIssoufi/site', url: 'https://github.com/AIssoufi/site' },
-    ],
-  },
-  skills: {
-    title: 'Compétences',
-    items: [{ category: 'Qualité', items: ['Tests unitaires', 'Revue de code'] }],
+    paragraphs: ['Développeur front-end', 'Mon site est développé par des agents'],
   },
   experiences: {
     title: 'Expériences',
     items: [
       {
         company: 'Acme',
-        details: '',
         roles: [
           {
             title: 'Développeur',
+            titleLanguage: '',
             start: 'juin 2021',
             end: 'Aujourd’hui',
             intro: [
               { text: 'Développement de ', isStrong: false },
               { text: 'Rocket', isStrong: true },
             ],
-            bullets: ['Premier point'],
-            projects: [
-              {
-                title: 'Fusée',
-                state: '',
-                description: [{ text: 'Une fusée', isStrong: false }],
-                bullets: ['Décollage'],
-                technologies: ['Vite'],
-              },
+            bullets: [
+              [{ text: 'Premier point', isStrong: false }],
+              [
+                { text: 'Fusée', isStrong: true },
+                { text: ' : ', isStrong: false },
+                { text: 'Une fusée', isStrong: false },
+              ],
             ],
             technologies: ['React.js'],
           },
@@ -62,11 +53,22 @@ const CONTENT = {
       },
     ],
   },
+  skills: {
+    title: 'Compétences',
+    items: [{ category: 'Qualité', items: ['Tests unitaires', 'Revue de code'] }],
+  },
   education: {
     title: 'Formation',
     items: [{ degree: 'DUT', period: '2014 – 2016', school: 'IUT de Nice' }],
   },
+  spokenLanguages: {
+    title: 'Langues',
+    items: [{ language: 'Français', level: 'langue maternelle' }],
+  },
 };
+
+const [ACME] = CONTENT.experiences.items;
+const [ROLE] = ACME.roles;
 
 describe('listCvTexts', () => {
   it('lists every text in the order of the page, a paragraph made of pieces as one text', () => {
@@ -81,12 +83,6 @@ describe('listCvTexts', () => {
       'Profil',
       'Développeur front-end',
       'Mon site est développé par des agents',
-      'Code',
-      'github.com/AIssoufi/site',
-      'Compétences',
-      'Qualité',
-      'Tests unitaires',
-      'Revue de code',
       'Expériences',
       'Acme',
       'Développeur',
@@ -94,16 +90,47 @@ describe('listCvTexts', () => {
       'Aujourd’hui',
       'Développement de Rocket',
       'Premier point',
-      'Fusée',
-      'Une fusée',
-      'Décollage',
-      'Vite',
+      'Fusée : Une fusée',
       'React.js',
+      'Compétences',
+      'Qualité',
+      'Tests unitaires',
+      'Revue de code',
       'Formation',
       'DUT',
       '2014 – 2016',
       'IUT de Nice',
+      'Langues',
+      'Français',
+      'langue maternelle',
     ]);
+  });
+
+  it('lists the name of a company before each of its roles, and never for a company without', () => {
+    const content = {
+      ...CONTENT,
+      experiences: {
+        ...CONTENT.experiences,
+        items: [
+          { ...ACME, roles: [ROLE, { ...ROLE, title: 'Stagiaire' }] },
+          { ...ACME, company: 'Initech', roles: [] },
+        ],
+      },
+    };
+    const texts = listCvTexts(content);
+
+    expect(texts.filter(text => text === 'Acme')).toHaveLength(2);
+    expect(texts.indexOf('Stagiaire')).toBeGreaterThan(texts.lastIndexOf('Acme'));
+    expect(texts).not.toContain('Initech');
+  });
+
+  it('leaves out the blank texts, such as a language without level', () => {
+    const content = {
+      ...CONTENT,
+      spokenLanguages: { ...CONTENT.spokenLanguages, items: [{ language: 'Anglais', level: '' }] },
+    };
+
+    expect(listCvTexts(content).slice(-2)).toEqual(['Langues', 'Anglais']);
   });
 
   it.each([
@@ -112,7 +139,9 @@ describe('listCvTexts', () => {
   ])('lists every bullet point of the %s experiences', (_language, content) => {
     const texts = listCvTexts(content);
     const bullets = content.experiences.items.flatMap(({ roles }) =>
-      roles.flatMap(({ bullets: roleBullets }) => roleBullets),
+      roles.flatMap(({ bullets: roleBullets }) =>
+        roleBullets.map(segments => segments.map(({ text }) => text).join('')),
+      ),
     );
 
     expect(bullets.length).toBeGreaterThan(0);
@@ -121,11 +150,10 @@ describe('listCvTexts', () => {
 });
 
 describe('listCvLinks', () => {
-  it('lists the contact details, the profiles and the proof that are links', () => {
+  it('lists the contact details and the profiles that are links', () => {
     expect(listCvLinks(CONTENT)).toEqual([
       'mailto:adam@example.com',
       'https://github.com/AIssoufi',
-      'https://github.com/AIssoufi/site',
     ]);
   });
 
@@ -135,8 +163,6 @@ describe('listCvLinks', () => {
       'tel:+33695758632',
       'https://issoufi.fr/',
       'https://www.linkedin.com/in/issoufi',
-      'https://issoufi.fr/code',
-      'https://issoufi.fr/method',
     ]);
   });
 });
@@ -160,28 +186,19 @@ describe('findMissingCvTexts', () => {
     expect(findMissingCvTexts({ ...CONTENT, name })).toEqual(['name']);
   });
 
-  it('reports the path of a missing role or project title', () => {
-    const [company] = CONTENT.experiences.items;
-    const [role] = company.roles;
+  it('reports the path of a missing company or text of a role', () => {
     const content = {
       ...CONTENT,
       experiences: {
         ...CONTENT.experiences,
-        items: [
-          company,
-          {
-            ...company,
-            company: '',
-            roles: [role, { ...role, end: '', projects: [{ ...role.projects[0], title: '' }] }],
-          },
-        ],
+        items: [ACME, { ...ACME, company: '', roles: [ROLE, { ...ROLE, title: ' ', end: '' }] }],
       },
     };
 
     expect(findMissingCvTexts(content)).toEqual([
       'experiences.items[1].company',
+      'experiences.items[1].roles[1].title',
       'experiences.items[1].roles[1].end',
-      'experiences.items[1].roles[1].projects[0].title',
     ]);
   });
 
@@ -190,19 +207,21 @@ describe('findMissingCvTexts', () => {
       ...CONTENT,
       contacts: [],
       profiles: [],
-      profile: { ...CONTENT.profile, proofLinks: [] },
-      skills: { ...CONTENT.skills, items: [] },
+      profile: { ...CONTENT.profile, paragraphs: [] },
       experiences: { ...CONTENT.experiences, items: [] },
+      skills: { ...CONTENT.skills, items: [] },
       education: { ...CONTENT.education, items: [] },
+      spokenLanguages: { ...CONTENT.spokenLanguages, items: [] },
     };
 
     expect(findMissingCvTexts(content)).toEqual([
       'contacts',
       'profiles',
-      'profile.proofLinks',
-      'skills.items',
+      'profile.paragraphs',
       'experiences.items',
+      'skills.items',
       'education.items',
+      'spokenLanguages.items',
     ]);
   });
 
@@ -227,29 +246,25 @@ describe('findMissingCvTexts', () => {
     const content = {
       ...CONTENT,
       profile: { ...CONTENT.profile, title: '' },
+      experiences: { ...CONTENT.experiences, title: '' },
       skills: { ...CONTENT.skills, title: '' },
       education: { ...CONTENT.education, title: '' },
+      spokenLanguages: { ...CONTENT.spokenLanguages, title: ' ' },
     };
 
     expect(findMissingCvTexts(content)).toEqual([
       'profile.title',
+      'experiences.title',
       'skills.title',
       'education.title',
+      'spokenLanguages.title',
     ]);
   });
 
-  it('reports a missing separator of the labels, summary or proof of the profile', () => {
-    const content = {
-      ...CONTENT,
-      labelSeparator: '',
-      profile: { ...CONTENT.profile, summary: ' ', proof: '' },
-    };
+  it('reports a missing separator of the labels and a missing conjunction', () => {
+    const content = { ...CONTENT, labelSeparator: '', conjunction: ' ' };
 
-    expect(findMissingCvTexts(content)).toEqual([
-      'labelSeparator',
-      'profile.summary',
-      'profile.proof',
-    ]);
+    expect(findMissingCvTexts(content)).toEqual(['labelSeparator', 'conjunction']);
   });
 });
 

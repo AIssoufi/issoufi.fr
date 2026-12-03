@@ -41,99 +41,91 @@ describe('renderCvHtml', () => {
     expect(getTexts({ document, selector: 'h1' })).toEqual(['ADAM Issoufi']);
     expect(getTexts({ document, selector: 'h2' })).toEqual([
       'Profil',
-      'Compétences',
       'Expériences',
+      'Compétences',
       'Formation',
+      'Langues',
     ]);
   });
 
-  it('writes the summary of the profile, then its proof, each link after its label', () => {
+  it('writes each paragraph of the profile, in order', () => {
     const content = {
       ...FRENCH_CV,
-      labelSeparator: ' : ',
-      profile: {
-        title: 'Profil',
-        summary: 'Développeur front-end',
-        proof: 'Mon site est développé par des agents',
-        proofLinks: [
-          {
-            label: 'Code',
-            text: 'github.com/AIssoufi/site',
-            url: 'https://github.com/AIssoufi/site',
-          },
-        ],
-      },
+      profile: { title: 'Profil', paragraphs: ['Développeur front-end.', 'Mon site.'] },
     };
-    const document = renderDocument(content);
-    const [profile] = document.querySelectorAll('.section');
-
-    expect(getTexts({ document: profile, selector: 'p' })).toEqual([
-      'Développeur front-end',
-      'Mon site est développé par des agents',
-    ]);
-    expect(profile.querySelector('.labeled-links').innerHTML).toBe(
-      '<li><strong>Code</strong> : <a href="https://github.com/AIssoufi/site">github.com/AIssoufi/site</a></li>',
-    );
-  });
-
-  it('leaves out the proof of the profile when it is empty', () => {
-    const content = { ...FRENCH_CV, profile: { ...FRENCH_CV.profile, proof: '' } };
     const [profile] = renderDocument(content).querySelectorAll('.section');
 
-    expect(getTexts({ document: profile, selector: 'p' })).toEqual([FRENCH_CV.profile.summary]);
+    expect(getTexts({ document: profile, selector: 'p.text' })).toEqual([
+      'Développeur front-end.',
+      'Mon site.',
+    ]);
   });
 
-  it('writes each category of skills on its line, in bold, its skills after it', () => {
+  it('writes the four paragraphs of the real French profile, the years in words', async () => {
+    const [french] = await buildCvContents({ ...CV_SOURCES, years: 8 });
+    const [profile] = renderDocument(french).querySelectorAll('.section');
+    const paragraphs = getTexts({ document: profile, selector: 'p.text' });
+
+    expect(paragraphs).toHaveLength(4);
+    expect(paragraphs[0]).toContain('avec huit ans d’expérience.');
+  });
+
+  it('writes each category of skills on its line, in bold, its skills after it as a sentence', () => {
     const content = {
       ...FRENCH_CV,
-      labelSeparator: ' : ',
+      conjunction: ' et ',
       skills: {
         title: 'Compétences',
         items: [
-          { category: 'Front-end', items: ['React.js', 'TypeScript'] },
+          { category: 'Front-end', items: ['React.js', 'TypeScript', 'Redux'] },
           { category: 'Qualité', items: ['Tests unitaires'] },
         ],
       },
     };
     const document = renderDocument(content);
 
-    expect(getTexts({ document, selector: '.skills li' })).toEqual([
-      'Front-end : React.js, TypeScript',
-      'Qualité : Tests unitaires',
-    ]);
     expect(getTexts({ document, selector: '.skills strong' })).toEqual(['Front-end', 'Qualité']);
+    expect(getTexts({ document, selector: '.skills span' })).toEqual([
+      'React.js, TypeScript et Redux',
+      'Tests unitaires',
+    ]);
   });
 
-  it('writes a category of the real French CV with its no-break space before the colon', () => {
-    const document = renderDocument(FRENCH_CV);
+  it('writes the skills of the real English CV with its own conjunction', () => {
+    const document = renderDocument(ENGLISH_CV);
 
-    expect(document.querySelector('.skills li').textContent).toMatch(
-      /^Back-end\u00a0: Node\.js avec TypeScript, /,
+    expect(document.querySelector('.skills span').textContent).toMatch(
+      /^Node\.js with TypeScript, .+ and Keycloak \(OAuth 2, OIDC\)$/,
     );
   });
 
-  it('writes the job title, then the technologies of the home page, on one line', () => {
+  it('writes the job title, then the technologies of the home page as a sentence', () => {
     const document = renderDocument(FRENCH_CV);
 
     expect(FRENCH_CV.stack).toEqual(['Node.js', 'TypeScript', 'React']);
     expect(document.querySelector('.job-title').textContent).toBe(
-      [FRENCH_CV.jobTitle, ...FRENCH_CV.stack].join(DETAILS_SEPARATOR),
+      `${FRENCH_CV.jobTitle}${DETAILS_SEPARATOR}Node.js, TypeScript et React`,
     );
+    expect(getTexts({ document, selector: '.job-title .stack-item' })).toEqual(FRENCH_CV.stack);
+  });
+
+  it('writes the job title on the line of the name', () => {
+    const document = renderDocument(FRENCH_CV);
+
+    expect(document.querySelector('.header-title > .name + .job-title')).not.toBeNull();
   });
 
   it('writes the technologies alone when the job title is empty', () => {
-    const document = renderDocument({ ...FRENCH_CV, jobTitle: '' });
+    const document = renderDocument({ ...ENGLISH_CV, jobTitle: '' });
 
-    expect(document.querySelector('.job-title').textContent).toBe(
-      FRENCH_CV.stack.join(DETAILS_SEPARATOR),
-    );
+    expect(document.querySelector('.job-title').textContent).toBe('Node.js, TypeScript and React');
   });
 
   it.each(['', '   '])('skips a technology that is %j, without a separator', blank => {
     const document = renderDocument({ ...FRENCH_CV, stack: ['Node.js', blank, 'React'] });
 
     expect(document.querySelector('.job-title').textContent).toBe(
-      [FRENCH_CV.jobTitle, 'Node.js', 'React'].join(DETAILS_SEPARATOR),
+      `${FRENCH_CV.jobTitle}${DETAILS_SEPARATOR}Node.js et React`,
     );
   });
 
@@ -193,17 +185,39 @@ describe('renderCvHtml', () => {
     expect(document.querySelector('.contacts svg')).toBeNull();
   });
 
-  it('writes each company, then each of its roles with its period', () => {
+  it('writes each role after the name of its company, its period beside them', () => {
     const document = renderDocument(FRENCH_CV);
+    const [sewan] = FRENCH_CV.experiences.items;
 
     expect(getTexts({ document, selector: '.company-name' })).toEqual([
-      'Sewan Groupe\u00a0· CDI\u00a0· Paris\u00a0(75)',
-      'Wibilong\u00a0· CDI\u00a0· Paris\u00a0(75)',
-      'Supralog\u00a0· Alternance\u00a0· Antibes\u00a0(06)',
-      'Beepeers\u00a0· Stage\u00a0· Valbonne\u00a0(06)',
+      'Sewan Groupe',
+      'Wibilong',
+      'Supralog',
     ]);
-    expect(getTexts({ document, selector: '.period' })[0]).toBe('juin 2021 – Aujourd’hui');
-    expect(document.querySelectorAll('.role')).toHaveLength(4);
+    expect(getTexts({ document, selector: '.role-title' })[0]).toBe(
+      `Sewan Groupe${DETAILS_SEPARATOR}${sewan.roles[0].title}`,
+    );
+    expect(getTexts({ document, selector: '.role-header .period' })[0]).toBe(
+      'juin 2021 – Aujourd’hui',
+    );
+    expect(document.querySelectorAll('.role')).toHaveLength(3);
+  });
+
+  it('writes the name of the company before each of its roles', () => {
+    const [company] = FRENCH_CV.experiences.items;
+    const [role] = company.roles;
+    const document = renderDocument({
+      ...FRENCH_CV,
+      experiences: {
+        ...FRENCH_CV.experiences,
+        items: [{ ...company, roles: [role, { ...role, title: 'Stagiaire' }] }],
+      },
+    });
+
+    expect(getTexts({ document, selector: '.role-title' })).toEqual([
+      `Sewan Groupe${DETAILS_SEPARATOR}${role.title}`,
+      `Sewan Groupe${DETAILS_SEPARATOR}Stagiaire`,
+    ]);
   });
 
   it('writes the strong pieces of a paragraph in bold', () => {
@@ -212,35 +226,27 @@ describe('renderCvHtml', () => {
     expect(getTexts({ document, selector: '.role .text strong' })).toContain('Sophia GO');
   });
 
-  it('writes the status of a project after its title, and its technologies under it', () => {
-    const [company] = FRENCH_CV.experiences.items;
-    const project = { description: [], bullets: [], technologies: [] };
-    const role = {
-      ...company.roles[0],
-      projects: [
-        { ...project, title: 'Outillage', state: '' },
-        {
-          ...project,
-          title: 'CLARIS',
-          state: '3 sprints livrés',
-          technologies: ['React.js', 'Redux.js'],
-        },
-      ],
-    };
-    const document = renderDocument({
-      ...FRENCH_CV,
-      experiences: { ...FRENCH_CV.experiences, items: [{ ...company, roles: [role] }] },
-    });
-    const [firstProject] = document.querySelectorAll('.project');
+  it('writes each project as a bullet point, its name in bold before its description', () => {
+    const document = renderDocument(FRENCH_CV);
+    const supralog = document.querySelectorAll('.role')[2];
+    const bullets = getTexts({ document: supralog, selector: '.bullets li' });
 
-    expect(firstProject.querySelector('.project-title').textContent).toBe('Outillage');
-    expect(firstProject.querySelector('.technologies')).toBeNull();
-    expect(getTexts({ document, selector: '.project-title' })).toContain(
-      'CLARIS\u00a0· 3 sprints livrés',
-    );
-    expect(getTexts({ document, selector: '.project .technologies' })).toEqual([
-      'React.js\u00a0· Redux.js',
+    expect(getTexts({ document: supralog, selector: '.bullets strong' })).toEqual([
+      'Fédération française de badminton',
+      'Eurovent Certita Certification',
     ]);
+    expect(bullets[1]).toMatch(
+      new RegExp(`^Eurovent Certita Certification${FRENCH_CV.labelSeparator}Dans une équipe`),
+    );
+  });
+
+  it('writes the technologies of a role on one line, under its bullet points', () => {
+    const document = renderDocument(FRENCH_CV);
+    const wibilong = document.querySelectorAll('.role')[1];
+
+    expect(wibilong.querySelector('.bullets + .technologies').textContent).toBe(
+      FRENCH_CV.experiences.items[1].roles[0].technologies.join(DETAILS_SEPARATOR),
+    );
   });
 
   it('gives a job title that every language writes in English its language, and no other', () => {
@@ -255,9 +261,11 @@ describe('renderCvHtml', () => {
       },
     });
     const titles = [...document.querySelectorAll('.role-title')];
+    const languages = titles.map(title => title.querySelector('[lang]')?.lang ?? '');
 
-    expect(titles.map(({ lang }) => lang)).toEqual(['en', '']);
-    expect(titles[0].textContent).toBe('Full-stack Engineer');
+    expect(languages).toEqual(['en', '']);
+    expect(titles[0].querySelector('[lang]').textContent).toBe('Full-stack Engineer');
+    expect(titles[0].querySelector('.company-name').hasAttribute('lang')).toBe(false);
   });
 
   it.each([
@@ -266,8 +274,36 @@ describe('renderCvHtml', () => {
   ])('writes the job titles of the %s CV in its own language', (_language, content) => {
     const document = renderDocument(content);
 
-    expect(document.querySelectorAll('.role-title')).toHaveLength(4);
-    expect(document.querySelectorAll('.role-title[lang]')).toHaveLength(0);
+    expect(document.querySelectorAll('.role-title')).toHaveLength(3);
+    expect(document.querySelectorAll('.role-title [lang]')).toHaveLength(0);
+  });
+
+  it('writes the education, then the spoken languages beside it', () => {
+    const document = renderDocument(FRENCH_CV);
+
+    expect(getTexts({ document, selector: '.bottom-row > .section > h2' })).toEqual([
+      'Formation',
+      'Langues',
+    ]);
+  });
+
+  it('writes each spoken language with its level, the level left out when it is empty', () => {
+    const content = {
+      ...FRENCH_CV,
+      spokenLanguages: {
+        title: 'Langues',
+        items: [
+          { language: 'Français', level: 'langue maternelle' },
+          { language: 'Anglais', level: '' },
+        ],
+      },
+    };
+    const document = renderDocument(content);
+
+    expect(getTexts({ document, selector: '.spoken-languages li' })).toEqual([
+      `Français${FRENCH_CV.labelSeparator}langue maternelle`,
+      'Anglais',
+    ]);
   });
 
   it('writes each degree with its years and its school', () => {
@@ -289,14 +325,17 @@ describe('renderCvHtml', () => {
       name: '<script>alert(1)</script>',
       contacts: [{ text: 'R&D', url: 'https://example.com/?a="b"' }],
       labelSeparator: ' <: ',
+      conjunction: ' & ',
       skills: { title: 'Compétences', items: [{ category: 'R&D', items: ['<b>', 'C&C'] }] },
+      spokenLanguages: { title: 'Langues', items: [{ language: '<i>', level: 'A&B' }] },
     };
     const html = renderCvHtml({ content, styles, fontFaces: '' });
 
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(html).toContain('<a href="https://example.com/?a=&quot;b&quot;">R&amp;D</a>');
-    expect(html).toContain('<li><strong>R&amp;D</strong> &lt;: &lt;b&gt;, C&amp;C</li>');
+    expect(html).toContain('<li><strong>R&amp;D</strong><span>&lt;b&gt; &amp; C&amp;C</span></li>');
+    expect(html).toContain('<li>&lt;i&gt; &lt;: A&amp;B</li>');
   });
 
   it('leaves out the empty parts: a role without introduction, period or technologies', () => {
@@ -307,22 +346,49 @@ describe('renderCvHtml', () => {
       end: '',
       intro: [],
       bullets: [],
-      projects: [],
       technologies: [],
     };
     const content = {
       ...FRENCH_CV,
       stack: [],
-      experiences: {
-        title: 'Expériences',
-        items: [{ company: 'Acme', details: '', roles: [role] }],
-      },
+      experiences: { title: 'Expériences', items: [{ company: 'Acme', roles: [role] }] },
     };
     const document = renderDocument(content);
 
     expect(document.querySelector('.job-title').textContent).toBe(FRENCH_CV.jobTitle);
     expect(document.querySelector('.company-name').textContent).toBe('Acme');
-    expect(document.querySelector('.role-title').hasAttribute('lang')).toBe(false);
+    expect(document.querySelector('.role-title [lang]')).toBeNull();
     expect(document.querySelector('.role').querySelectorAll('p, ul')).toHaveLength(0);
+  });
+
+  it('writes the title of a role alone when its company has no name', () => {
+    const role = { ...FRENCH_CV.experiences.items[0].roles[0], title: 'Développeur' };
+    const document = renderDocument({
+      ...FRENCH_CV,
+      experiences: { title: 'Expériences', items: [{ company: '', roles: [role] }] },
+    });
+
+    expect(document.querySelector('.company-name')).toBeNull();
+    expect(document.querySelector('.role-title').textContent).toBe('Développeur');
+  });
+
+  it('writes the name of the company alone, without a separator, when the role has no title', () => {
+    const role = { ...FRENCH_CV.experiences.items[0].roles[0], title: '', titleLanguage: 'en' };
+    const document = renderDocument({
+      ...FRENCH_CV,
+      experiences: { title: 'Expériences', items: [{ company: 'Acme', roles: [role] }] },
+    });
+
+    expect(document.querySelector('.role-title').textContent).toBe('Acme');
+    expect(document.querySelector('.role-title [lang]')).toBeNull();
+  });
+
+  it('writes nothing for a company without role', () => {
+    const document = renderDocument({
+      ...FRENCH_CV,
+      experiences: { title: 'Expériences', items: [{ company: 'Acme', roles: [] }] },
+    });
+
+    expect(document.querySelector('.company').textContent).toBe('');
   });
 });

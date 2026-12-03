@@ -77,6 +77,12 @@ export const PDF_KEYWORDS_SEPARATOR = ', ';
  */
 export const DESCRIPTIVE_INFO_KEYS = ['Title', 'Author', 'Subject', 'Keywords'];
 
+/**
+ * Placeholder of the summary of the CV that its generation replaces with the years of experience
+ * of the author, so that the CV never needs an edit when a year passes.
+ */
+export const YEARS_PLACEHOLDER = '{years}';
+
 /** Prefix of the URL of an email address. */
 export const MAILTO_PREFIX = 'mailto:';
 

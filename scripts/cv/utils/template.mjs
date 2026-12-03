@@ -1,17 +1,16 @@
 // @ts-check
 import { escapeHtml } from '../../utils/html.mjs';
-import { DETAILS_SEPARATOR, PERIOD_SEPARATOR, SKILLS_SEPARATOR } from '../constants.mjs';
-import { isFilled } from './data.mjs';
+import { DETAILS_SEPARATOR, PERIOD_SEPARATOR } from '../constants.mjs';
+import { isFilled, toTexts } from './data.mjs';
+import { joinAsSentence } from './profile.mjs';
 
 /** @typedef {import('./types.mjs').CvContent} CvContent */
+/** @typedef {import('./types.mjs').CvDegree} CvDegree */
 /** @typedef {import('./types.mjs').CvExperience} CvExperience */
-/** @typedef {import('./types.mjs').CvLabeledLink} CvLabeledLink */
 /** @typedef {import('./types.mjs').CvIconName} CvIconName */
 /** @typedef {import('./types.mjs').CvLink} CvLink */
-/** @typedef {import('./types.mjs').CvProject} CvProject */
 /** @typedef {import('./types.mjs').CvProfile} CvProfile */
 /** @typedef {import('./types.mjs').CvRole} CvRole */
-/** @typedef {import('./types.mjs').CvDegree} CvDegree */
 /** @typedef {import('./types.mjs').CvTextSegment} CvTextSegment */
 
 /**
@@ -43,17 +42,35 @@ const renderElement = ({ tag, className, html }) =>
   html ? `<${tag} class="${className}">${html}</${tag}>` : '';
 
 /**
- * Writes the bullet points of a role or a project.
- * @param {string[]} bullets - Texts of the bullet points.
- * @returns {string} The list, or `''` without bullet points.
+ * Parameters of {@link renderSection}.
+ * @typedef {object} RenderSectionParams
+ * @property {string} title - Title of the section, e.g. "Profil".
+ * @property {string} html - Content of the section, its texts already escaped.
  */
-const renderBullets = bullets =>
-  bullets.length > 0
-    ? `<ul class="bullets">${bullets.map(bullet => `<li>${escapeHtml(bullet)}</li>`).join('')}</ul>`
-    : '';
 
 /**
- * Writes the technologies of a role or a project on one line.
+ * Writes a section of the CV under its title.
+ * @param {RenderSectionParams} params
+ * @returns {string} The section.
+ */
+const renderSection = ({ title, html }) => `<section class="section">
+        <h2 class="section-title">${escapeHtml(title)}</h2>
+        ${html}
+      </section>`;
+
+/**
+ * Writes the bullet points of a role, each made of pieces, as the name of a project in bold
+ * before its description.
+ * @param {CvTextSegment[][]} bullets - Pieces of each bullet point.
+ * @returns {string} The list, or `''` without bullet points.
+ */
+const renderBullets = bullets => {
+  const items = bullets.map(bullet => `<li>${renderSegments(bullet)}</li>`).join('');
+  return renderElement({ tag: 'ul', className: 'bullets', html: items });
+};
+
+/**
+ * Writes the technologies of a role on one line.
  * @param {string[]} technologies - Names of the technologies.
  * @returns {string} The line, or `''` without technologies.
  */
@@ -87,155 +104,140 @@ const renderContact = ({ contact: { text, url, icon }, icons }) => {
 };
 
 /**
- * Parameters of {@link renderLabeledItem}.
- * @typedef {object} RenderLabeledItemParams
- * @property {string} label - Label of the item, e.g. "Front-end".
- * @property {string} separator - What separates the label from the text, from `labelSeparator`.
- * @property {string} html - Text that the label introduces, already escaped.
+ * Parameters of {@link renderJobTitleLine}.
+ * @typedef {object} RenderJobTitleLineParams
+ * @property {string} jobTitle - Job title of the CV.
+ * @property {string[]} stack - Technologies of the home page.
+ * @property {string} conjunction - What joins the last two technologies, e.g. " et ".
  */
 
 /**
- * Writes an item of a list whose label, in bold, introduces a text on the same line, as a
- * category does its skills.
- * @param {RenderLabeledItemParams} params
- * @returns {string} The item.
+ * Writes the job title, then the filled technologies of the home page as a sentence, each one in
+ * the accent color, e.g. "Développeur Fullstack Senior · Node.js, TypeScript et React".
+ * @param {RenderJobTitleLineParams} params
+ * @returns {string} The HTML of the line, without the dot when one of its two parts is missing.
  */
-const renderLabeledItem = ({ label, separator, html }) =>
-  `<li><strong>${escapeHtml(label)}</strong>${escapeHtml(separator)}${html}</li>`;
+const renderJobTitleLine = ({ jobTitle, stack, conjunction }) => {
+  const stackHtml = joinAsSentence({
+    items: toTexts(stack).map(item => `<span class="stack-item">${escapeHtml(item)}</span>`),
+    conjunction: escapeHtml(conjunction),
+  });
+  return [escapeHtml(jobTitle), stackHtml].filter(isFilled).join(DETAILS_SEPARATOR);
+};
 
 /**
- * Parameters of {@link renderProfile}.
- * @typedef {object} RenderProfileParams
- * @property {CvProfile} profile - Profile to write.
- * @property {string} separator - What separates the label of a link from it.
- */
-
-/**
- * Writes the profile that opens the CV: its summary, then where to check the practice it
- * describes, each link after its label.
- * @param {RenderProfileParams} params
+ * Writes the profile that opens the CV, one paragraph after the other.
+ * @param {CvProfile} profile - Profile to write.
  * @returns {string} Its section.
  */
-const renderProfile = ({ profile, separator }) => {
-  const links = profile.proofLinks.map(({ label, text, url }) =>
-    renderLabeledItem({
-      label,
-      separator,
-      html: `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>`,
-    }),
-  );
-
-  return `<section class="section">
-        <h2 class="section-title">${escapeHtml(profile.title)}</h2>
-        <p class="summary">${escapeHtml(profile.summary)}</p>
-        ${renderElement({ tag: 'p', className: 'text', html: escapeHtml(profile.proof) })}
-        <ul class="labeled-links">${links.join('')}</ul>
-      </section>`;
-};
+const renderProfile = ({ title, paragraphs }) =>
+  renderSection({
+    title,
+    html: paragraphs
+      .map(paragraph => renderElement({ tag: 'p', className: 'text', html: escapeHtml(paragraph) }))
+      .join(''),
+  });
 
 /**
- * Parameters of {@link renderSkills}.
- * @typedef {object} RenderSkillsParams
- * @property {CvContent['skills']} skills - Skills to write, by category.
- * @property {string} separator - What separates a category from its skills.
+ * Parameters of {@link renderRole}.
+ * @typedef {object} RenderRoleParams
+ * @property {string} company - Name of the company of the role.
+ * @property {CvRole} role - Role to write.
  */
 
 /**
- * Writes the skills, one line per category, its skills after it.
- * @param {RenderSkillsParams} params
- * @returns {string} Its section.
- */
-const renderSkills = ({ skills, separator }) => {
-  const groups = skills.items.map(({ category, items }) =>
-    renderLabeledItem({
-      label: category,
-      separator,
-      html: escapeHtml(items.join(SKILLS_SEPARATOR)),
-    }),
-  );
-
-  return `<section class="section">
-        <h2 class="section-title">${escapeHtml(skills.title)}</h2>
-        <ul class="skills">${groups.join('')}</ul>
-      </section>`;
-};
-
-/**
- * Writes a project of a role.
- * @param {CvProject} project - Project to write.
- * @returns {string} Its block, its status after its title.
- */
-const renderProject = ({ title, state, description, bullets, technologies }) => {
-  const stateHtml = state
-    ? `<span class="state">${escapeHtml(`${DETAILS_SEPARATOR}${state}`)}</span>`
-    : '';
-
-  return `<div class="project">
-          <h5 class="project-title">${escapeHtml(title)}${stateHtml}</h5>
-          ${renderElement({ tag: 'p', className: 'text', html: renderSegments(description) })}
-          ${renderBullets(bullets)}
-          ${renderTechnologies(technologies)}
-        </div>`;
-};
-
-/**
- * Writes a role, its period on the right of its title, which gets the language of its data.
- * @param {CvRole} role - Role to write.
+ * Writes a role: the name of its company and its title on one line, its period on the right,
+ * then its introduction, its bullet points and its technologies. The title gets the language of
+ * its data.
+ * @param {RenderRoleParams} params
  * @returns {string} Its block.
  */
-const renderRole = ({
-  title,
-  titleLanguage,
-  start,
-  end,
-  intro,
-  bullets,
-  projects,
-  technologies,
-}) => {
-  const period = [start, end].filter(Boolean).join(PERIOD_SEPARATOR);
+const renderRole = ({ company, role }) => {
+  const { title, titleLanguage, start, end, intro, bullets, technologies } = role;
+  const period = [start, end].filter(isFilled).join(PERIOD_SEPARATOR);
   const languageAttribute = titleLanguage ? ` lang="${escapeHtml(titleLanguage)}"` : '';
+  const heading = [
+    renderElement({ tag: 'span', className: 'company-name', html: escapeHtml(company) }),
+    title ? `<span${languageAttribute}>${escapeHtml(title)}</span>` : '',
+  ]
+    .filter(isFilled)
+    .join(DETAILS_SEPARATOR);
 
   return `<div class="role">
         <div class="role-header">
-          <h4 class="role-title"${languageAttribute}>${escapeHtml(title)}</h4>
+          <h3 class="role-title">${heading}</h3>
           ${renderElement({ tag: 'p', className: 'period', html: escapeHtml(period) })}
         </div>
         ${renderElement({ tag: 'p', className: 'text', html: renderSegments(intro) })}
         ${renderBullets(bullets)}
-        ${projects.map(renderProject).join('')}
         ${renderTechnologies(technologies)}
       </div>`;
 };
 
 /**
- * Writes a company of the experiences, with its roles.
+ * Writes a company of the experiences: each of its roles, after the name of the company.
  * @param {CvExperience} experience - Company to write.
- * @returns {string} Its block.
+ * @returns {string} Its block, empty of roles when it has none.
  */
-const renderExperience = ({ company, details, roles }) => {
-  const detailsHtml = details
-    ? `<span class="details">${escapeHtml(`${DETAILS_SEPARATOR}${details}`)}</span>`
-    : '';
+const renderExperience = ({ company, roles }) =>
+  `<article class="company">${roles.map(role => renderRole({ company, role })).join('')}</article>`;
 
-  return `<article class="company">
-      <h3 class="company-name">${escapeHtml(company)}${detailsHtml}</h3>
-      ${roles.map(renderRole).join('')}
-    </article>`;
+/**
+ * Parameters of {@link renderSkills}.
+ * @typedef {object} RenderSkillsParams
+ * @property {CvContent['skills']} skills - Skills to write, by category.
+ * @property {string} conjunction - What joins the last two skills of a category, e.g. " et ".
+ */
+
+/**
+ * Writes the skills, one row per category: the category in bold, then its skills as a sentence.
+ * @param {RenderSkillsParams} params
+ * @returns {string} Its section.
+ */
+const renderSkills = ({ skills, conjunction }) => {
+  const groups = skills.items.map(
+    ({ category, items }) =>
+      `<li><strong>${escapeHtml(category)}</strong>` +
+      `<span>${escapeHtml(joinAsSentence({ items, conjunction }))}</span></li>`,
+  );
+  return renderSection({ title: skills.title, html: `<ul class="skills">${groups.join('')}</ul>` });
 };
 
 /**
- * Writes a degree of the education, with its years and its school.
+ * Writes a degree of the education, then its years and its school on a line of details.
  * @param {CvDegree} degree - Degree to write.
  * @returns {string} Its block.
  */
 const renderDegree = ({ degree, period, school }) => {
-  const details = [period, school].filter(Boolean).join(DETAILS_SEPARATOR);
+  const details = [period, school].filter(isFilled).join(DETAILS_SEPARATOR);
 
   return `<div class="degree-entry">
       <h3 class="degree">${escapeHtml(degree)}</h3>
       ${renderElement({ tag: 'p', className: 'details', html: escapeHtml(details) })}
     </div>`;
+};
+
+/**
+ * Parameters of {@link renderSpokenLanguages}.
+ * @typedef {object} RenderSpokenLanguagesParams
+ * @property {CvContent['spokenLanguages']} spokenLanguages - Languages that the author speaks.
+ * @property {string} separator - What separates a language from its level, from `labelSeparator`.
+ */
+
+/**
+ * Writes the languages that the author speaks, one per line, each with its level after it.
+ * @param {RenderSpokenLanguagesParams} params
+ * @returns {string} Its section.
+ */
+const renderSpokenLanguages = ({ spokenLanguages, separator }) => {
+  const items = spokenLanguages.items.map(({ language, level }) => {
+    const levelHtml = level ? escapeHtml(`${separator}${level}`) : '';
+    return `<li>${escapeHtml(language)}${levelHtml}</li>`;
+  });
+  return renderSection({
+    title: spokenLanguages.title,
+    html: `<ul class="spoken-languages">${items.join('')}</ul>`,
+  });
 };
 
 /**
@@ -250,11 +252,12 @@ const renderDegree = ({ degree, period, school }) => {
  */
 
 /**
- * Builds the HTML page that Chromium prints to make the CV: the name, the job title followed by
- * the technologies of the home page, on one line, and the contact details followed by the links
- * to the site and the profiles, on one line too, then the profile, the skills and the experiences,
- * which a reader looks for first, then the education, with the headings of a document, so that
- * the PDF, tagged, reads in that order. Every text is escaped.
+ * Builds the HTML page that Chromium prints to make the CV, as the layout of the site owner draws
+ * it: the name, then the job title followed by the technologies of the home page, on one line,
+ * and the contact details followed by the links to the site and the profiles, on one line too;
+ * then the profile, the experiences and the skills, and last the education beside the spoken
+ * languages, with the headings of a document, so that the PDF, tagged, reads in that order. Every
+ * text is escaped.
  * @param {RenderCvHtmlParams} params
  * @returns {string} A complete HTML document, in the language of the content.
  * @example
@@ -262,16 +265,16 @@ const renderDegree = ({ degree, period, school }) => {
  * await page.pdf({ preferCSSPageSize: true, tagged: true });
  */
 export const renderCvHtml = ({ content, styles, fontFaces, icons = {} }) => {
-  const { profile, skills, experiences, education, labelSeparator } = content;
+  const { profile, experiences, skills, education, spokenLanguages, conjunction } = content;
   /** @param {CvLink} contact */
   const renderHeaderContact = contact => renderContact({ contact, icons });
   // One line, which the profiles end, under the full width of the header
   const headerLinks = [...content.contacts, ...content.profiles];
-  // The job title, then the technologies of the home page, as on the Experiences page
-  const jobTitleLine = [content.jobTitle, ...content.stack]
-    .filter(isFilled)
-    .map(escapeHtml)
-    .join(DETAILS_SEPARATOR);
+  const jobTitleLine = renderJobTitleLine({
+    jobTitle: content.jobTitle,
+    stack: content.stack,
+    conjunction,
+  });
 
   return `<!doctype html>
 <html lang="${escapeHtml(content.language)}">
@@ -284,21 +287,23 @@ export const renderCvHtml = ({ content, styles, fontFaces, icons = {} }) => {
   </head>
   <body>
     <header class="header">
-      <h1 class="name">${escapeHtml(content.name)}</h1>
-      <p class="job-title">${jobTitleLine}</p>
+      <div class="header-title">
+        <h1 class="name">${escapeHtml(content.name)}</h1>
+        ${renderElement({ tag: 'p', className: 'job-title', html: jobTitleLine })}
+      </div>
       <ul class="contacts">${headerLinks.map(renderHeaderContact).join('')}</ul>
     </header>
     <main>
-      ${renderProfile({ profile, separator: labelSeparator })}
-      ${renderSkills({ skills, separator: labelSeparator })}
-      <section class="section">
-        <h2 class="section-title">${escapeHtml(experiences.title)}</h2>
-        ${experiences.items.map(renderExperience).join('')}
-      </section>
-      <section class="section">
-        <h2 class="section-title">${escapeHtml(education.title)}</h2>
-        ${education.items.map(renderDegree).join('')}
-      </section>
+      ${renderProfile(profile)}
+      ${renderSection({
+        title: experiences.title,
+        html: experiences.items.map(renderExperience).join(''),
+      })}
+      ${renderSkills({ skills, conjunction })}
+      <div class="bottom-row">
+        ${renderSection({ title: education.title, html: education.items.map(renderDegree).join('') })}
+        ${renderSpokenLanguages({ spokenLanguages, separator: content.labelSeparator })}
+      </div>
     </main>
   </body>
 </html>

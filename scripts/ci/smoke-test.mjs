@@ -3,9 +3,9 @@
 // language folders at its route with a 200, and the not found page of each folder with a 404, each
 // with the title and canonical URL of the build, then robots.txt and sitemap.xml unchanged at its
 // root, the web app manifest of each language unchanged, as application/manifest+json, and each
-// redirect of the _redirects file of the build, such as the short links of the CVs, in one hop.
-// Retries for a while, since a new deployment can take a moment to spread. Without a site URL, it
-// checks the production site, SITE_URL of constants.mjs.
+// redirect of the _redirects file of the build, such as the short links of the earlier CVs, in one
+// hop. Retries for a while, since a new deployment can take a moment to spread. Without a site URL,
+// it checks the production site, SITE_URL of constants.mjs.
 // Usage: node scripts/ci/smoke-test.mjs [site URL]
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

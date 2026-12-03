@@ -69,7 +69,5 @@ export const frExperiences = {
     proj1B2:
       'Réalisation en React, en partie à partir de composants existants\u202f; réservation de billet et d’hôtel (Fasticket) et paiement par carte bancaire (Weezevent)',
     proj1B3: 'Maintenance des sites existants en AngularJS',
-    cvIntro:
-      'Site du Dream Nation Festival 2017, avec réservation (billet et hôtel) et paiement en ligne.',
   },
 } as const;

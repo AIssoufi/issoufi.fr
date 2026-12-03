@@ -1,8 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { getPage, NOT_FOUND_PATH, SITE_URL } from '../../../src/utils/pages.ts';
-import cvData from '../../cv/.data/cv.json';
+import { getPage, NOT_FOUND_PATH } from '../../../src/utils/pages.ts';
 import { MAX_REDIRECT_HOPS, PUBLIC_DIR, REDIRECT_STATUSES, REDIRECTS_FILE } from '../constants.mjs';
 import { getErrorMessage } from './errors.mjs';
 import {
@@ -534,7 +533,7 @@ describe(`the ${REDIRECTS_FILE} of ${PUBLIC_DIR}/`, () => {
   const hasNoTrailingSlash = source => !source.endsWith('/');
   const findTarget = source => rules.find(rule => rule.source === source)?.target;
 
-  it('serves the short links of the CVs, with a 302 to an address of their own', () => {
+  it('serves the short links of the earlier CVs, with a 302 to an address of their own', () => {
     expect(sources).toEqual(['/code', '/code/', '/method', '/method/']);
     rules.forEach(({ target, status }) => {
       expect(status).toBe(302);
@@ -555,16 +554,4 @@ describe(`the ${REDIRECTS_FILE} of ${PUBLIC_DIR}/`, () => {
     expect(source).not.toBe(NOT_FOUND_PATH);
     expect(existsSync(join(PUBLIC_DIR, source))).toBe(false);
   });
-
-  it.each(Object.entries(cvData.languages))(
-    'serves every link of the %s CV to the site, its short links',
-    (_language, { proofLinks }) => {
-      const siteLinks = proofLinks
-        .map(({ url }) => new URL(url))
-        .filter(({ origin }) => origin === SITE_URL);
-
-      expect(siteLinks).not.toHaveLength(0);
-      siteLinks.forEach(({ pathname }) => expect(sources).toContain(pathname));
-    },
-  );
 });

@@ -69,7 +69,5 @@ export const enExperiences = {
     proj1B2:
       'React development, partly from existing components; ticket and hotel booking (Fasticket) and card payment (Weezevent)',
     proj1B3: 'Maintenance of existing AngularJS websites',
-    cvIntro:
-      'Website of the Dream Nation Festival 2017, with booking (ticket and hotel) and online payment.',
   },
 } as const satisfies Translations['exp'];
