@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.13.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.12.0...v1.13.0) (2026-12-03)
+
+
+### Features
+
+* reword the subtitle of the home page ([bf899ce](https://github.com/AIssoufi/issoufi.fr/commit/bf899cef85ddc3dee8d5858e8e9920b8463e486a))
+* set the technologies of the home page smaller than its job title ([067e030](https://github.com/AIssoufi/issoufi.fr/commit/067e0306eea44a0cc495f4f62083ac875b8670d4))
+
 ## [1.12.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.11.0...v1.12.0) (2026-12-03)
 
 
