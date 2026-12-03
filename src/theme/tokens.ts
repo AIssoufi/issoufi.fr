@@ -208,6 +208,8 @@ export const fluidFontSizes = {
   '16-24': 'clamp(16px, 12px + 0.75vmin, 24px)',
   /** 18 px on a phone, 23 px on a 1440 × 900 screen, 28 px on a 2560 × 1440 one. */
   '18-28': 'clamp(18px, 14px + 1vmin, 28px)',
+  /** 16 to 19 px on a phone, 30 px on a 1440 × 900 screen, 44 px on a 2560 × 1440 one. */
+  '16-44': 'clamp(16px, 8px + 2.5vmin, 44px)',
   /** 25 to 29 px on a phone, 48 px on a 1440 × 900 screen, 70 px on a 2560 × 1440 one. */
   '24-72': 'clamp(24px, 12px + 4vmin, 72px)',
 } as const;

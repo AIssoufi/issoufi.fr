@@ -23,10 +23,11 @@ interface SplitWordsProps {
 
 /**
  * Renders a text as separate words that the mouse pushes away and that spring back into place,
- * with a shimmering gradient. A mouse over a link or a button pushes no word, so aiming at one
- * never makes the title jump. Runs a `requestAnimationFrame` loop and mouse listeners while
- * mounted, and removes them on unmount. With reduced motion, the words stay in place, without the
- * shimmer that `GlobalStyle` stops, and those pushed before the visitor turned it on go back.
+ * with a shimmering gradient, in the font size of their parent. A mouse over a link or a button
+ * pushes no word, so aiming at one never makes the title jump. Runs a `requestAnimationFrame` loop
+ * and mouse listeners while mounted, and removes them on unmount. With reduced motion, the words
+ * stay in place, without the shimmer that `GlobalStyle` stops, and those pushed before the visitor
+ * turned it on go back.
  *
  * @example
  * <SplitWords startIndex={0}>Fullstack Developer</SplitWords>
