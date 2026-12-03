@@ -372,6 +372,17 @@ describe('renderCvHtml', () => {
     expect(document.querySelector('.role-title').textContent).toBe('Développeur');
   });
 
+  it('writes the name of the company alone, without a separator, when the role has no title', () => {
+    const role = { ...FRENCH_CV.experiences.items[0].roles[0], title: '', titleLanguage: 'en' };
+    const document = renderDocument({
+      ...FRENCH_CV,
+      experiences: { title: 'Expériences', items: [{ company: 'Acme', roles: [role] }] },
+    });
+
+    expect(document.querySelector('.role-title').textContent).toBe('Acme');
+    expect(document.querySelector('.role-title [lang]')).toBeNull();
+  });
+
   it('writes nothing for a company without role', () => {
     const document = renderDocument({
       ...FRENCH_CV,
