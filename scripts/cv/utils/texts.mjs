@@ -31,7 +31,7 @@ export const listCvTexts = content => {
   const texts = [
     content.name,
     content.jobTitle,
-    joinSegments(content.passion),
+    ...content.stack,
     ...content.contacts.map(({ text }) => text),
     ...content.profiles.map(({ text }) => text),
     profile.title,
@@ -149,7 +149,8 @@ export const findUnwrittenKeywords = content => {
  * @param {CvContent} content - Content of the CV, from `buildCvContent`.
  * @returns {string[]} The path of each missing text in the content, e.g.
  * `experiences.items[1].roles[0].title`, then of each empty list, e.g. `skills.items`, then
- * `passion` when a piece of that line is empty. Empty when nothing is missing.
+ * `stack` when the technologies of the header are missing or one of them is empty. Empty when
+ * nothing is missing.
  * @example
  * findMissingCvTexts({ ...content, name: '' }); // ['name']
  */
@@ -168,7 +169,7 @@ export const findMissingCvTexts = content => {
     ['education.items', content.education.items],
   ];
   const emptyLists = requiredLists.filter(([, items]) => items.length === 0).map(([path]) => path);
-  const isPassionIncomplete = content.passion.some(({ text }) => isBlank(text));
+  const isStackIncomplete = content.stack.length === 0 || content.stack.some(isBlank);
 
-  return [...missingTexts, ...emptyLists, ...(isPassionIncomplete ? ['passion'] : [])];
+  return [...missingTexts, ...emptyLists, ...(isStackIncomplete ? ['stack'] : [])];
 };

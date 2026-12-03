@@ -13,7 +13,7 @@ export const RESTING_WORD: WordState = {
 
 /**
  * Distance under which the mouse pushes a word. On a laptop or a larger screen, the buttons of the
- * home page stand farther from the center of every word (130 px at least, at 1280 × 800 px), so
+ * home page stand farther from the center of every word (119 px at least, at 1280 × 800 px), so
  * the mouse on its way to one moves no word; on a shorter screen, a mouse over a control pushes
  * nothing (see {@link CONTROL_SELECTOR}).
  */

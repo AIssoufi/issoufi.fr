@@ -27,7 +27,10 @@ export const RELEASE_EASING = theme.timingFunctions.out;
 export const MAGNET_RELEASE_TRANSITION = `transform ${theme.durations[700]} ${RELEASE_EASING}`;
 
 /**
- * Space at which the browser may wrap the title of the home page: a plain space, unlike the
- * no-break space (`\u00a0`) of the translations, which holds the words it joins together.
+ * Technologies under the job title of the home page, in order. Product names, the same in every
+ * language: `scripts/utils/constants.mjs` repeats them for the share image and the CV.
  */
-export const LINE_BREAKING_SPACE = ' ';
+export const HERO_TECHNOLOGIES = ['Node.js', 'TypeScript', 'React'] as const;
+
+/** Decoration between two technologies of the home page, hidden from screen readers. */
+export const TECHNOLOGY_SEPARATOR = '\u00b7';

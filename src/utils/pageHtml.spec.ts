@@ -79,8 +79,8 @@ describe('renderPageHtml', () => {
 
   it('fills the home page metadata with the years of experience', () => {
     expect(renderPageHtml({ template, page: home, years: 8 })).toBe(
-      '<title>ADAM Issoufi - Développeur full-stack JavaScript</title>' +
-        '<meta content="Développeur full-stack JavaScript avec 8 ans d’expérience, spécialisé React.">' +
+      '<title>ADAM Issoufi - Développeur Fullstack</title>' +
+        '<meta content="Développeur fullstack Node.js, TypeScript et React avec 8 ans d’expérience.">' +
         '<link href="https://issoufi.fr/">',
     );
   });
@@ -88,7 +88,7 @@ describe('renderPageHtml', () => {
   it('fills the metadata and URL of the other pages', () => {
     expect(renderPageHtml({ template, page: projects, years: 8 })).toBe(
       '<title>Projets - ADAM Issoufi</title>' +
-        '<meta content="Projets personnels et freelance d’ADAM Issoufi, développeur full-stack JavaScript.">' +
+        '<meta content="Projets personnels et freelance d’ADAM Issoufi, développeur fullstack.">' +
         '<link href="https://issoufi.fr/projects">',
     );
     expect(renderPageHtml({ template, page: experiences, years: 8 })).toContain(
@@ -116,7 +116,7 @@ describe('renderPageHtml', () => {
 
   it('leaves an unknown placeholder as it is', () => {
     expect(renderPageHtml({ template: '%PAGE_AUTHOR% %PAGE_TITLE%', page: home, years: 8 })).toBe(
-      '%PAGE_AUTHOR% ADAM Issoufi - Développeur full-stack JavaScript',
+      '%PAGE_AUTHOR% ADAM Issoufi - Développeur Fullstack',
     );
   });
 });
@@ -152,7 +152,7 @@ describe('renderPageHtml in English', () => {
   it('fills the years of experience in the English description', () => {
     expect(
       renderPageHtml({ template: '%PAGE_DESCRIPTION%', page: home, language: 'en', years: 9 }),
-    ).toBe('Full-stack JavaScript developer with 9 years of experience, specializing in React.');
+    ).toBe('Fullstack Node.js, TypeScript and React developer with 9 years of experience.');
   });
 });
 
@@ -206,7 +206,7 @@ describe('links between the translations of a page', () => {
 
   it('adds no link to a template without a head', () => {
     expect(renderPageHtml({ template: '<p>%PAGE_TITLE%</p>', page: home, years: 8 })).toBe(
-      '<p>ADAM Issoufi - Développeur full-stack JavaScript</p>',
+      '<p>ADAM Issoufi - Développeur Fullstack</p>',
     );
   });
 });
@@ -350,7 +350,7 @@ describe('Open Graph image of index.html', () => {
     const page = renderPageHtml({ template: html, page: home, years: 8 });
 
     expect(getMetaContent({ html: page, property: 'og:image:alt' })).toBe(
-      'ADAM Issoufi, développeur full-stack JavaScript passionné par l’UX et l’UI Design',
+      'ADAM Issoufi, développeur fullstack Node.js, TypeScript et React',
     );
   });
 
@@ -439,9 +439,7 @@ describe('renderPageHtml edge cases', () => {
   it('keeps apostrophes as they are, since attributes use double quotes', () => {
     const page = renderPageHtml({ template: '%PAGE_DESCRIPTION%', page: PAGES[1], years: 8 });
 
-    expect(page).toBe(
-      'Projets personnels et freelance d’ADAM Issoufi, développeur full-stack JavaScript.',
-    );
+    expect(page).toBe('Projets personnels et freelance d’ADAM Issoufi, développeur fullstack.');
   });
 
   it('leaves a template without placeholders unchanged', () => {

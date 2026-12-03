@@ -30,9 +30,9 @@ describe('DocumentMeta', () => {
     renderAt('/');
 
     expect(document.documentElement.lang).toBe('fr');
-    expect(document.title).toBe('ADAM Issoufi - Développeur full-stack JavaScript');
+    expect(document.title).toBe('ADAM Issoufi - Développeur Fullstack');
     expect(description()).toBe(
-      'Développeur full-stack JavaScript avec 8 ans d’expérience, spécialisé React.',
+      'Développeur fullstack Node.js, TypeScript et React avec 8 ans d’expérience.',
     );
   });
 
@@ -41,7 +41,7 @@ describe('DocumentMeta', () => {
 
     expect(document.title).toBe('Projets - ADAM Issoufi');
     expect(description()).toBe(
-      'Projets personnels et freelance d’ADAM Issoufi, développeur full-stack JavaScript.',
+      'Projets personnels et freelance d’ADAM Issoufi, développeur fullstack.',
     );
   });
 
@@ -54,7 +54,7 @@ describe('DocumentMeta', () => {
 
   it.each([
     ['/en/projects', 'Projects - ADAM Issoufi'],
-    ['/en/', 'ADAM Issoufi - Full-stack JavaScript Developer'],
+    ['/en/', 'ADAM Issoufi - Fullstack Developer'],
     ['/en/skills', 'Page not found - ADAM Issoufi'],
   ])('finds the page of the English URL %s', async (path, title) => {
     renderAt(path);
@@ -68,9 +68,9 @@ describe('DocumentMeta', () => {
     await act(() => i18n.changeLanguage('en'));
 
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('ADAM Issoufi - Full-stack JavaScript Developer');
+    expect(document.title).toBe('ADAM Issoufi - Fullstack Developer');
     expect(description()).toBe(
-      'Full-stack JavaScript developer with 8 years of experience, specializing in React.',
+      'Fullstack Node.js, TypeScript and React developer with 8 years of experience.',
     );
   });
 
@@ -105,7 +105,7 @@ describe('DocumentMeta', () => {
       await act(() => i18n.changeLanguage('en'));
 
       expect(document.querySelector('link[rel="manifest"]')).toBeNull();
-      expect(document.title).toBe('ADAM Issoufi - Full-stack JavaScript Developer');
+      expect(document.title).toBe('ADAM Issoufi - Fullstack Developer');
     });
   });
 });

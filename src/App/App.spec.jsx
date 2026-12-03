@@ -389,7 +389,7 @@ describe('App', () => {
       expect(document.documentElement.lang).toBe('en');
       expect(document.title).toBe('Projects - ADAM Issoufi');
       expect(description()).toBe(
-        'Personal and freelance projects by ADAM Issoufi, full-stack JavaScript developer.',
+        'Personal and freelance projects by ADAM Issoufi, fullstack developer.',
       );
     });
 

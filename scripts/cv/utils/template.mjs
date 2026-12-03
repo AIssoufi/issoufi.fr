@@ -1,6 +1,7 @@
 // @ts-check
 import { escapeHtml } from '../../utils/html.mjs';
 import { DETAILS_SEPARATOR, PERIOD_SEPARATOR, SKILLS_SEPARATOR } from '../constants.mjs';
+import { isFilled } from './data.mjs';
 
 /** @typedef {import('./types.mjs').CvContent} CvContent */
 /** @typedef {import('./types.mjs').CvExperience} CvExperience */
@@ -11,19 +12,18 @@ import { DETAILS_SEPARATOR, PERIOD_SEPARATOR, SKILLS_SEPARATOR } from '../consta
 /** @typedef {import('./types.mjs').CvProfile} CvProfile */
 /** @typedef {import('./types.mjs').CvRole} CvRole */
 /** @typedef {import('./types.mjs').CvDegree} CvDegree */
+/** @typedef {import('./types.mjs').CvTextSegment} CvTextSegment */
 
 /**
  * Writes a paragraph made of pieces, the strong ones in bold.
- * @param {{ text: string, isStrong?: boolean, isHighlighted?: boolean }[]} segments - Pieces of
- * the paragraph, from the content of the CV or the line about design of the home page.
+ * @param {CvTextSegment[]} segments - Pieces of the paragraph, from the content of the CV.
  * @returns {string} Their HTML, one after the other.
  */
 const renderSegments = segments =>
   segments
-    .map(({ text, isStrong = false, isHighlighted = false }) => {
-      const isBold = isStrong || isHighlighted;
-      return isBold ? `<strong>${escapeHtml(text)}</strong>` : escapeHtml(text);
-    })
+    .map(({ text, isStrong }) =>
+      isStrong ? `<strong>${escapeHtml(text)}</strong>` : escapeHtml(text),
+    )
     .join('');
 
 /**
@@ -251,10 +251,10 @@ const renderDegree = ({ degree, period, school }) => {
 
 /**
  * Builds the HTML page that Chromium prints to make the CV: the name, the job title followed by
- * the line about design, on one line, and the contact details followed by the links to the site
- * and the profiles, on one line too, then the profile, the skills and the experiences, which a
- * reader looks for first, then the education, with the headings of a document, so that the PDF,
- * tagged, reads in that order. Every text is escaped.
+ * the technologies of the home page, on one line, and the contact details followed by the links
+ * to the site and the profiles, on one line too, then the profile, the skills and the experiences,
+ * which a reader looks for first, then the education, with the headings of a document, so that
+ * the PDF, tagged, reads in that order. Every text is escaped.
  * @param {RenderCvHtmlParams} params
  * @returns {string} A complete HTML document, in the language of the content.
  * @example
@@ -267,11 +267,11 @@ export const renderCvHtml = ({ content, styles, fontFaces, icons = {} }) => {
   const renderHeaderContact = contact => renderContact({ contact, icons });
   // One line, which the profiles end, under the full width of the header
   const headerLinks = [...content.contacts, ...content.profiles];
-  const tagline = renderElement({
-    tag: 'span',
-    className: 'tagline',
-    html: renderSegments(content.passion),
-  });
+  // The job title, then the technologies of the home page, as on the Experiences page
+  const jobTitleLine = [content.jobTitle, ...content.stack]
+    .filter(isFilled)
+    .map(escapeHtml)
+    .join(DETAILS_SEPARATOR);
 
   return `<!doctype html>
 <html lang="${escapeHtml(content.language)}">
@@ -285,7 +285,7 @@ export const renderCvHtml = ({ content, styles, fontFaces, icons = {} }) => {
   <body>
     <header class="header">
       <h1 class="name">${escapeHtml(content.name)}</h1>
-      <p class="job-title">${[escapeHtml(content.jobTitle), tagline].filter(Boolean).join(' ')}</p>
+      <p class="job-title">${jobTitleLine}</p>
       <ul class="contacts">${headerLinks.map(renderHeaderContact).join('')}</ul>
     </header>
     <main>

@@ -67,7 +67,7 @@ export const Intro = styled.div`
 export const Title = styled.h1`
   font-size: ${th.fontSize('hero-text')};
   font-weight: ${th.fontWeight('regular')};
-  /* For the running text of the passion line: the big words take the line height of a heading */
+  /* Each line sets its own size and line height: the h1 keeps the base ones of the hero text */
   line-height: ${th.lineHeight(170)};
   letter-spacing: ${th.letterSpacing(1)};
   margin: 0 0 ${th.space(12)};
@@ -81,13 +81,11 @@ export const Title = styled.h1`
 
 /* Each line of the title is a block of its own, which the browser balances apart: Chrome balances
    no block that a forced line break splits */
-export const TitleLine = styled.span`
+const TitleLine = styled.span`
   display: block;
 `;
 
-/* The three long words of the job title wrap as they did before the title was balanced: on two
-   lines, one of them holds a single word either way, and balancing them would only move
-   "full-stack" to the second line on a desktop screen */
+/* The two words of the job title, on one line, or one per line on a narrow screen */
 export const JobTitleLine = styled(TitleLine)`
   text-wrap: wrap;
   /* Its big words fill its lines alone: the line height of the running text would still set the
@@ -95,8 +93,20 @@ export const JobTitleLine = styled(TitleLine)`
   line-height: ${th.lineHeight(120)};
 `;
 
+/* The technologies: their separators and spaces take the size of the words, and their lines the
+   line height of a heading rather than the taller one of the running text */
+export const StackLine = styled(TitleLine)`
+  font-size: ${th.fontSize('hero-title')};
+  line-height: ${th.lineHeight(120)};
+`;
+
+/* A technology and the separator after it, which never starts a line alone */
 export const NoWrap = styled.span`
   white-space: nowrap;
+`;
+
+export const Separator = styled.span`
+  color: ${th.color('foreground-secondary')};
 `;
 
 export const Subtitle = styled.p`

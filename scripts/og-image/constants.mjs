@@ -55,10 +55,17 @@ export const SHIMMER_OFF_WORD_POSITION = '-25%';
 
 /**
  * Horizontal background position of the pink shimmer on each word of the job title, frozen as in
- * the first version of the image: away from the first word, in the middle of the second, at the
- * end of the third. The gradient is three times as wide as the word, as on the home page.
+ * the first version of the image: away from the first word, in the middle of the second. The
+ * gradient is three times as wide as the word, as on the home page.
  */
-export const SHIMMER_POSITIONS = [SHIMMER_OFF_WORD_POSITION, '52%', '20%'];
+export const SHIMMER_POSITIONS = [SHIMMER_OFF_WORD_POSITION, '52%'];
+
+/**
+ * Dot between two technologies under the job title, as on the home page (`TECHNOLOGY_SEPARATOR`,
+ * `src/pages/Home/constants.ts`). Its no-break space keeps it at the end of a line, and a normal
+ * space follows it.
+ */
+export const TECHNOLOGY_SEPARATOR = '\u00a0·';
 
 /**
  * Sizes and spacing of the image, in pixels. They are drawn for a 1200 × 630 image seen as a
@@ -77,22 +84,17 @@ export const OG_LAYOUT = {
   nameFontSizePx: 26,
   /** Font size of the job title. */
   titleFontSizePx: 68,
-  /**
-   * Width from which the job title wraps: after "full-stack" in French, after "JavaScript" in
-   * English.
-   */
+  /** Largest width of the job title, which holds on one line in either language. */
   titleMaxWidthPx: 960,
   /** Space between the author's name and the job title. */
   titleMarginTopPx: 20,
-  /** Font size of the line about design. */
-  passionFontSizePx: 32,
-  /** Font size of the design skills in that line. */
-  skillFontSizePx: 44,
-  /** Space between the job title and the line about design. */
-  passionMarginTopPx: 17,
+  /** Font size of the technologies under the job title. */
+  stackFontSizePx: 44,
+  /** Space between the job title and the technologies. */
+  stackMarginTopPx: 17,
   /** Font size of the subtitle. */
   subtitleFontSizePx: 26,
-  /** Space between the line about design and the subtitle. */
+  /** Space between the technologies and the subtitle. */
   subtitleMarginTopPx: 19,
   /** Font size of the domain in the button. */
   siteFontSizePx: 20,

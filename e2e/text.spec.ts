@@ -317,21 +317,21 @@ describe('groupLines', () => {
 
 describe('findSingleWordLines', () => {
   it('lists the lines that hold a single word, in their order', () => {
-    const lines = ['Je vous aide à développer vos applications', 'web', 'passionné par', 'Design'];
+    const lines = ['SaaS, e-commerce, vitrine et design', 'system', 'Node.js ·', 'React'];
 
-    expect(findSingleWordLines(lines)).toEqual(['web', 'Design']);
+    expect(findSingleWordLines(lines)).toEqual(['system', 'React']);
   });
 
   it.each([
-    ['words joined by a no-break space', 'UI\u00a0Design'],
-    ['two words', 'UX and'],
-    ['words between spaces', '  passionné par  '],
+    ['words joined by a no-break space', 'design\u00a0system'],
+    ['two words', 'vitrine et'],
+    ['words between spaces', '  design system  '],
   ])('keeps a line of %s', (_case, line) => {
     expect(findSingleWordLines([line])).toEqual([]);
   });
 
   it('counts a word with an apostrophe or a hyphen as one word', () => {
-    expect(findSingleWordLines(['l’UX', 'full-stack'])).toEqual(['l’UX', 'full-stack']);
+    expect(findSingleWordLines(['l’accueil', 'e-commerce'])).toEqual(['l’accueil', 'e-commerce']);
   });
 
   it('skips the lines with no word and the entries that are not strings', () => {
