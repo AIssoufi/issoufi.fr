@@ -75,8 +75,8 @@
  * @typedef {object} CvProfile
  * @property {string} title - Title of the section, e.g. "Profil".
  * @property {string} summary - Role, scope and practice of the author, in three or four lines.
- * @property {string} proof - Where a reader can check the practice of AI agents that the summary
- * describes.
+ * @property {string} proof - How the author develops with AI agents, and where a reader can check
+ * it.
  * @property {CvLabeledLink[]} proofLinks - Links to that proof, each after its label.
  */
 
@@ -108,7 +108,7 @@
  * @typedef {object} CvContent
  * @property {string} language - Code of the language, e.g. `fr`.
  * @property {string} title - Title of the document, e.g.
- * "CV - ADAM Issoufi - Développeur Front-End Senior".
+ * "CV - ADAM Issoufi - Développeur Fullstack Senior".
  * @property {string} subject - Subject of the document, in its information: the role and what
  * sets its author apart, which PDF readers show and recruiting tools index.
  * @property {string[]} keywords - Keywords of the document, in its information: terms that the
@@ -116,8 +116,8 @@
  * @property {string} labelSeparator - What separates a label from the text it introduces, e.g.
  * the no-break space, the colon and the space of French.
  * @property {string} name - Name of the site's author.
- * @property {string} jobTitle - Job title, from the data of the CV: more senior and more
- * front-end than the one of the home page.
+ * @property {string} jobTitle - Job title, from the data of the CV: more senior than the one of
+ * the home page.
  * @property {TextSegment[]} passion - Line about UX and UI design, as on the home page, which
  * follows the job title on its line. The CV leaves out the line under it, which offers the
  * services of a freelancer to clients.

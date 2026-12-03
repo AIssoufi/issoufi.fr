@@ -66,7 +66,7 @@ const querySelectorAll = async ({ session, selector }: ReadBrowserTreeParams) =>
  *
  * @example
  * await listBrowserTexts({ session, selector: 'li' });
- * // ['oct. 2025 à Aujourd’hui Développeur Front-End Senior…', …]
+ * // ['juin 2021 à Aujourd’hui Développeur Fullstack Senior…', …]
  */
 export const listBrowserTexts = async ({
   session,

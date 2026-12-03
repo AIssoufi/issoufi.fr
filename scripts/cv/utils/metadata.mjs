@@ -61,7 +61,7 @@ export const buildPdfInfo = content => ({
  * @param {CvContent} content - Content of the CV, from `buildCvContent`.
  * @returns {Record<string, string>} The entries, by their key in the PDF.
  * @example
- * listCvPdfInfo(content).Title; // 'CV - ADAM Issoufi - Développeur full-stack JavaScript'
+ * listCvPdfInfo(content).Title; // 'CV - ADAM Issoufi - Développeur Fullstack Senior'
  */
 export const listCvPdfInfo = content => ({ Title: content.title, ...buildPdfInfo(content) });
 

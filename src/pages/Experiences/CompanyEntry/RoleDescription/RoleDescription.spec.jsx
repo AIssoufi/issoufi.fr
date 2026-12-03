@@ -4,22 +4,22 @@ import RoleDescription from './RoleDescription.tsx';
 
 /**
  * A role with every part: introduction, bullet points, a project and technologies. It borrows
- * texts from several roles of the data, since no single one has every part.
+ * texts from several companies of the data, since no single role has every part.
  */
 const ROLE = {
-  titleKey: 'exp.sewanUiKit.title',
+  titleKey: 'exp.sewan.title',
   intro: [
-    { key: 'exp.sewanUiKit.intro1' },
-    { key: 'exp.sewanUiKit.introStrong', isStrong: true },
-    { key: 'exp.sewanUiKit.intro2' },
+    { key: 'exp.sewan.intro1' },
+    { key: 'exp.sewan.introStrong', isStrong: true },
+    { key: 'exp.sewan.intro2' },
   ],
-  bulletKeys: ['exp.sewanUiKit.b1', 'exp.sewanUiKit.b2'],
+  bulletKeys: ['exp.sewan.b1', 'exp.sewan.b2'],
   projects: [
     {
-      titleKey: 'exp.supralogClaris.proj1Title',
-      stateKey: 'exp.supralogClaris.proj1State',
-      description: [{ key: 'exp.supralogClaris.proj1Desc1' }],
-      bulletKeys: ['exp.sewanUiKit.proj1B2'],
+      titleKey: 'exp.beepeers.proj1Title',
+      stateKey: 'exp.beepeers.proj1State',
+      description: [{ key: 'exp.beepeers.proj1Desc' }],
+      bulletKeys: ['exp.beepeers.proj1B2'],
       technologies: ['Vitest'],
     },
   ],
@@ -40,10 +40,8 @@ describe('RoleDescription', () => {
   it('writes the introduction, with its strong piece in bold', () => {
     const { container } = render(<RoleDescription role={ROLE} />);
 
-    expect(container).toHaveTextContent(/^Responsable de l’UI Kit interne de l’équipe Core Front/);
-    expect(container.querySelector('strong')).toHaveTextContent(
-      /^118 packages React et TypeScript$/,
-    );
+    expect(container).toHaveTextContent(/^Je suis l’un des membres de l’équipe core/);
+    expect(container.querySelector('strong')).toHaveTextContent(/^Sophia GO$/);
   });
 
   it('lists the bullet points of the role, then shows its project', () => {
@@ -52,7 +50,7 @@ describe('RoleDescription', () => {
     const [roleBullets, projectBullets] = screen.getAllByRole('list');
     expect(within(roleBullets).getAllByRole('listitem')).toHaveLength(2);
     expect(within(projectBullets).getByRole('listitem')).toHaveTextContent(
-      'npm vers pnpm, Node 16 vers 22, Jest vers Vitest, Webpack vers tsup et Vite, Lerna 4 vers 8',
+      'Réalisation en React, en partie à partir de composants existants',
     );
   });
 
@@ -68,22 +66,20 @@ describe('RoleDescription', () => {
   it('shows the title, the status, the description and the technologies of each project', () => {
     render(<RoleDescription role={ROLE} />);
 
-    expect(screen.getByText('CLARIS : refonte du SI de certification')).toBeInTheDocument();
-    expect(screen.getByText('3 sprints livrés')).toBeInTheDocument();
-    expect(screen.getByText(/^Au sein d’une équipe de sept développeurs/)).toBeInTheDocument();
+    expect(screen.getByText('Dream Nation Festival 2017 : site événementiel')).toBeInTheDocument();
+    expect(screen.getByText('Livré dans les délais')).toBeInTheDocument();
+    expect(screen.getByText(/^Conception et réalisation du site du festival/)).toBeInTheDocument();
     expect(screen.getByText('Vitest')).toBeInTheDocument();
   });
 
   it('shows a project without status badge when it has none', () => {
     render(
       <RoleDescription
-        role={{ projects: [{ titleKey: 'exp.sewanUiKit.proj1Title', stateKey: 'exp.unknown' }] }}
+        role={{ projects: [{ titleKey: 'exp.beepeers.proj1Title', stateKey: 'exp.unknown' }] }}
       />,
     );
 
-    expect(
-      screen.getByText('Refonte de l’outillage, sans rupture pour les équipes consommatrices'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Dream Nation Festival 2017 : site événementiel')).toBeInTheDocument();
     expect(screen.queryByText('exp.unknown')).not.toBeInTheDocument();
   });
 
@@ -92,16 +88,15 @@ describe('RoleDescription', () => {
       <RoleDescription
         role={{
           projects: [
-            { titleKey: 'exp.sewanUiKit.proj1Title' },
-            { titleKey: 'exp.supralogFfbad.proj1Title' },
+            { titleKey: 'exp.beepeers.proj1Title' },
+            // No other project is left in the data: any text can stand for a title
+            { titleKey: 'exp.wibilong.b3' },
           ],
         }}
       />,
     );
 
-    expect(
-      screen.getByText('Refonte de l’outillage, sans rupture pour les équipes consommatrices'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('MyFFBaD : espace licencié de la FFBaD')).toBeInTheDocument();
+    expect(screen.getByText('Dream Nation Festival 2017 : site événementiel')).toBeInTheDocument();
+    expect(screen.getByText('Écrans React à partir des maquettes produit')).toBeInTheDocument();
   });
 });

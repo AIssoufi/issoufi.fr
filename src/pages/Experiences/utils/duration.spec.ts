@@ -276,7 +276,7 @@ describe('parseMonthYear', () => {
     });
 
     it('recognizes the end date of the current job in the French copy', () => {
-      expect(parseMonthYear(fr.exp.sewanCore.end)).toEqual(FAKE_NOW);
+      expect(parseMonthYear(fr.exp.sewan.end)).toEqual(FAKE_NOW);
     });
   });
 
