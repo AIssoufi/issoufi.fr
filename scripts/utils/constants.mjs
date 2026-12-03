@@ -35,8 +35,11 @@ export const TRANSLATION_MODULES = {
 /** Text of the logo of the header (`LOGO_TEXT` of `src/App/Header/Logo/constants.ts`). */
 export const LOGO_TEXT = 'AI';
 
-/** Design skills in bold in the line under the job title, as on the home page (`Home.tsx`). */
-export const DESIGN_SKILLS = ['UX', 'UI'];
+/**
+ * Technologies of the line under the job title, in order, as on the home page
+ * (`HERO_TECHNOLOGIES` of `src/pages/Home/constants.ts`).
+ */
+export const HERO_TECHNOLOGIES = ['Node.js', 'TypeScript', 'React'];
 
 /** Text between the author's name and the job title in the title of the home page. */
 export const PAGE_TITLE_SEPARATOR = ' - ';

@@ -4,32 +4,31 @@ import type { AppTranslations } from '../types.ts';
 export const enApp = {
   meta: {
     home: {
-      title: 'ADAM Issoufi - Full-stack JavaScript Developer',
+      title: 'ADAM Issoufi - Fullstack Developer',
       description:
-        'Full-stack JavaScript developer with {{years}} years of experience, specializing in React.',
+        'Fullstack Node.js, TypeScript and React developer with {{years}} years of experience.',
     },
     projects: {
       title: 'Projects - ADAM Issoufi',
-      description:
-        'Personal and freelance projects by ADAM Issoufi, full-stack JavaScript developer.',
+      description: 'Personal and freelance projects by ADAM Issoufi, fullstack developer.',
     },
     experiences: {
       title: 'Experience - ADAM Issoufi',
       description:
-        'Professional background of ADAM Issoufi, full-stack JavaScript developer: Sewan, Wibilong, Supralog and Beepeers.',
+        'Professional background of ADAM Issoufi, fullstack developer: Sewan, Wibilong, Supralog and Beepeers.',
     },
     notFound: {
       title: 'Page not found - ADAM Issoufi',
       description: 'This page does not exist.',
     },
-    ogImageAlt: 'ADAM Issoufi, full-stack JavaScript developer with a passion for UX and UI Design',
+    ogImageAlt: 'ADAM Issoufi, fullstack Node.js, TypeScript and React developer',
     siteName: 'ADAM Issoufi',
     ownerName: 'ADAM Issoufi',
     webApp: {
-      name: 'ADAM Issoufi - Full-stack JavaScript Developer',
+      name: 'ADAM Issoufi - Fullstack Developer',
       shortName: 'ADAM Issoufi',
       description:
-        'Full-stack JavaScript developer with {{years}} years of experience, specializing in React.',
+        'Fullstack Node.js, TypeScript and React developer with {{years}} years of experience.',
     },
   },
   errors: {
@@ -77,11 +76,8 @@ export const enApp = {
     notice: '(opens in a new tab)',
   },
   home: {
-    title1: 'Full-stack JavaScript Developer',
-    title2Pre: 'passionate about ',
-    title2Mid: ' and ',
-    title2Post: '\u00a0Design',
-    subtitle: 'I help you build web\u00a0applications',
+    title1: 'Fullstack Developer',
+    subtitle: 'SaaS, e-commerce, showcase sites and design\u00a0systems',
     cta: 'View my projects',
     secondary: 'Professional experience',
   },

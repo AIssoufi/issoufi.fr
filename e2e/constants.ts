@@ -700,9 +700,10 @@ export const MAX_WORD_SHIFT_PX = 2;
 
 /**
  * Animated words of the home title, inside its heading: the innermost spans, within the blocks of
- * its lines and the groups that hold a word to an animated one ("l’UX").
+ * its lines and the groups that hold a technology to the dot after it, but not those dots, which
+ * no pointer moves.
  */
-export const HERO_WORD_SELECTOR = 'span:not(:has(span))';
+export const HERO_WORD_SELECTOR = 'span:not(:has(span)):not([aria-hidden])';
 
 /**
  * Number of animation frames that the pointer rests at a point, each of which measures the words
@@ -724,12 +725,12 @@ export const POINTER_REST_FRAME_COUNT = 4;
 export const MAX_JOB_TITLE_LINE_HEIGHT_RATIO = 1.25;
 
 /**
- * Largest height of the line of the big "UX" and "UI" of the home title, as a share of their font
- * size: the 1.2 of a heading, plus the room that the running text around them keeps under its
- * baseline on a phone, where it is almost as large as they are (1.31 at 320 px). They once took
- * the 1.7 of that running text, and made the line far taller than they need.
+ * Largest height of a line of the technologies of the home title, as a share of the font size of
+ * their words: the 1.2 of a heading, with room for the rounding of the boxes. Their dots and spaces
+ * take the size of the words, so that the smaller running text of the title, whose 1.7 sets the
+ * least height of a line, never makes one taller than the words need.
  */
-export const MAX_PASSION_LINE_HEIGHT_RATIO = 1.35;
+export const MAX_STACK_LINE_HEIGHT_RATIO = 1.25;
 
 /**
  * Screen widths, in pixels, at which axe-core checks every page with {@link PAGE_AXE_RULES}: a
@@ -865,27 +866,27 @@ export const SIZES_MAX_FUNCTION = 'max(';
 export const UNKNOWN_SIZES_FUNCTION = 'unknown-function(';
 
 /**
- * Screen widths, in pixels, at which no line of the passion or the subtitle of the home page may
- * hold a single word, and no department of the Experiences page may wrap away from its city: the
- * narrowest phones (320), then common phone widths (360, 375, 390 and 414), where those lines once
- * broke badly.
+ * Screen widths, in pixels, at which no line of the technologies or the subtitle of the home page
+ * may hold a single word, and no department of the Experiences page may wrap away from its city:
+ * the narrowest phones (320), then common phone widths (360, 375, 390 and 414), where those lines
+ * once broke badly.
  */
 export const LINE_BREAK_SCREEN_WIDTHS_PX = [320, 360, 375, 390, 414] as const;
 
 /** Start of a line that begins with the number of a French department in brackets, as "(06)". */
 export const DEPARTMENT_LINE_START_PATTERN = /^\(\d{2}\)/u;
 
-/** Title of the home page: the job title, then the passion for UX and UI design. */
+/** Title of the home page: the job title, then its main technologies. */
 const HERO_TITLE_SELECTOR = `${PAGE_SELECTOR} h1`;
 
-/** First line of the home title, the job title, "Développeur full-stack JavaScript". */
+/** First line of the home title, the job title, "Développeur Fullstack". */
 export const HERO_JOB_TITLE_SELECTOR = `${HERO_TITLE_SELECTOR} > :first-child`;
 
 /**
- * Second line of the home title, "passionné par l’UX et l’UI Design", a block of its own after the
- * job title, whose three long words leave one of them alone on a line on a phone whatever the wrap.
+ * Second line of the home title, "Node.js · TypeScript · React", a block of its own after the job
+ * title, which may wrap after a dot on a phone.
  */
-export const HERO_PASSION_SELECTOR = `${HERO_TITLE_SELECTOR} > :last-child`;
+export const HERO_STACK_SELECTOR = `${HERO_TITLE_SELECTOR} > :last-child`;
 
 /** Subtitle of the home page, right after its title. */
 export const HERO_SUBTITLE_SELECTOR = `${HERO_TITLE_SELECTOR} + p`;

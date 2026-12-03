@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.10.0...v1.11.0) (2026-12-03)
+
+
+### Features
+
+* present a fullstack developer on the home page ([ae353cb](https://github.com/AIssoufi/issoufi.fr/commit/ae353cb31ee724bc7ebdd1ea5d9332beb35aa5d7))
+
 ## [1.10.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.9.0...v1.10.0) (2026-12-03)
 
 

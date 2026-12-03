@@ -6,12 +6,12 @@ import { HOME_PAGE } from '../src/utils/pages.ts';
 import { recordLargestShift, waitForEndingAnimations } from './animations.ts';
 import {
   HERO_JOB_TITLE_SELECTOR,
-  HERO_PASSION_SELECTOR,
   HERO_POINTER_SCREENS,
   HERO_SCREENS,
+  HERO_STACK_SELECTOR,
   HERO_WORD_SELECTOR,
   MAX_JOB_TITLE_LINE_HEIGHT_RATIO,
-  MAX_PASSION_LINE_HEIGHT_RATIO,
+  MAX_STACK_LINE_HEIGHT_RATIO,
   MAX_WORD_SHIFT_PX,
   PAGE_SELECTOR,
   POINTER_REST_FRAME_COUNT,
@@ -88,26 +88,24 @@ for (const language of LANGUAGES) {
         const jobTitle = await page
           .locator(HERO_JOB_TITLE_SELECTOR)
           .evaluate(measureWordBlock, options);
-        const passion = await page
-          .locator(HERO_PASSION_SELECTOR)
-          .evaluate(measureWordBlock, options);
+        const stack = await page.locator(HERO_STACK_SELECTOR).evaluate(measureWordBlock, options);
         const jobTitleRatios = measureWordLineHeights(jobTitle);
-        const passionRatios = measureWordLineHeights(passion);
+        const stackRatios = measureWordLineHeights(stack);
 
         // Without any word, no line would be too tall, and the checks would pass
         expect(jobTitleRatios.length, 'lines of the job title').toBeGreaterThan(0);
-        expect(passionRatios.length, 'lines of "UX" and "UI"').toBeGreaterThan(0);
+        expect(stackRatios.length, 'lines of the technologies').toBeGreaterThan(0);
         for (const ratio of jobTitleRatios) {
           expect(
             ratio,
             'height of a line of the job title, as a share of its font size',
           ).toBeLessThanOrEqual(MAX_JOB_TITLE_LINE_HEIGHT_RATIO);
         }
-        for (const ratio of passionRatios) {
+        for (const ratio of stackRatios) {
           expect(
             ratio,
-            'height of the line of "UX" and "UI", as a share of their font size',
-          ).toBeLessThanOrEqual(MAX_PASSION_LINE_HEIGHT_RATIO);
+            'height of a line of the technologies, as a share of their font size',
+          ).toBeLessThanOrEqual(MAX_STACK_LINE_HEIGHT_RATIO);
         }
       });
     });

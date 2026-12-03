@@ -118,8 +118,8 @@ export const QUOTED_TEXT_LENGTH = 60;
 
 /**
  * Separator of the company details, of the technologies and of the names of the projects, the dot
- * of the Experiences page. Its no-break space keeps the dot at the end of a line, never at the
- * start of the next.
+ * of the Experiences page, which also follows the job title of the header. Its no-break space
+ * keeps the dot at the end of a line, never at the start of the next.
  */
 export const DETAILS_SEPARATOR = '\u00a0· ';
 
@@ -153,7 +153,7 @@ export const CV_LAYOUT = {
   bodyFontSize: '9.5pt',
   /** Font size of the author's name. */
   nameFontSize: '22pt',
-  /** Font size of the job title and of the line about design that follows it. */
+  /** Font size of the job title and of the technologies that follow it. */
   jobTitleFontSize: '13pt',
   /** Font size of the contact details. */
   contactFontSize: '9pt',

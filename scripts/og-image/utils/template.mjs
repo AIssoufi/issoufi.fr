@@ -5,6 +5,7 @@ import {
   OG_LAYOUT,
   SHIMMER_OFF_WORD_POSITION,
   SHIMMER_POSITIONS,
+  TECHNOLOGY_SEPARATOR,
 } from '../constants.mjs';
 import { escapeHtml } from '../../utils/html.mjs';
 
@@ -36,6 +37,18 @@ const renderJobTitleWords = jobTitle =>
       return `<span class="word" style="background-position-x: ${position}">${escapeHtml(word)}</span>`;
     })
     .join(' ');
+
+/**
+ * Renders the technologies under the job title, separated by a dot that screen readers skip, as
+ * on the home page.
+ * @param {string[]} technologies - Names of the technologies, in their order. A value that is not
+ * an array renders nothing.
+ * @returns {string} One `<span>` per technology, a separator after each but the last.
+ */
+const renderTechnologies = technologies =>
+  (Array.isArray(technologies) ? technologies : [])
+    .map(technology => `<span class="technology">${escapeHtml(technology)}</span>`)
+    .join(`<span class="separator" aria-hidden="true">${TECHNOLOGY_SEPARATOR}</span> `);
 
 /**
  * Builds the style sheet of the page of the image from the design tokens of the site and the
@@ -118,16 +131,15 @@ export const renderOgImageStyles = theme => {
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
       }
-      .passion {
-        margin: ${OG_LAYOUT.passionMarginTopPx}px 0 0;
-        font-size: ${OG_LAYOUT.passionFontSizePx}px;
-        font-weight: ${fontWeights.regular};
-        letter-spacing: ${letterSpacings[1]};
-      }
-      .passion strong {
-        font-size: ${OG_LAYOUT.skillFontSizePx}px;
+      .stack {
+        margin: ${OG_LAYOUT.stackMarginTopPx}px 0 0;
+        font-size: ${OG_LAYOUT.stackFontSizePx}px;
         font-weight: ${fontWeights.bold};
+        line-height: ${lineHeights[120]};
         letter-spacing: ${letterSpacings.tight};
+      }
+      .separator {
+        color: ${colors['foreground-secondary']};
       }
       .subtitle {
         margin: ${OG_LAYOUT.subtitleMarginTopPx}px 0 0;
@@ -167,7 +179,7 @@ export const renderOgImageStyles = theme => {
 /**
  * Builds the HTML page that Chromium screenshots to make the link preview image: the darkened
  * photo and the particles of the home page, the logo, the author's name, the job title with its
- * shimmer, the line about design, the subtitle, and the domain in a button, in the fonts and
+ * shimmer, its main technologies, the subtitle, and the domain in a button, in the fonts and
  * colors of the site.
  * @param {RenderOgImageHtmlParams} params
  * @returns {string} A complete HTML document, sized to the image.
@@ -192,11 +204,6 @@ export const renderOgImageHtml = ({
   particlesSvg,
 }) => {
   const fontStyles = typeof fontFaceStyles === 'string' ? fontFaceStyles : '';
-  const passion = texts.passion
-    .map(({ text, isHighlighted }) =>
-      isHighlighted ? `<strong>${escapeHtml(text)}</strong>` : escapeHtml(text),
-    )
-    .join('');
 
   return `<!doctype html>
 <html lang="${escapeHtml(language)}">
@@ -212,7 +219,7 @@ export const renderOgImageHtml = ({
     <main class="layer">
       <p class="name">${escapeHtml(texts.name)}</p>
       <h1>${renderJobTitleWords(texts.jobTitle)}</h1>
-      <p class="passion">${passion}</p>
+      <p class="stack">${renderTechnologies(texts.stack)}</p>
       <p class="subtitle">${escapeHtml(texts.subtitle)}</p>
       <div class="site">${escapeHtml(texts.site)}</div>
     </main>

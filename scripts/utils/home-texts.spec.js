@@ -1,16 +1,21 @@
 import { LANGUAGES } from '../../src/i18n/constants.ts';
 import { en } from '../../src/i18n/en.ts';
 import { fr } from '../../src/i18n/fr.ts';
+import { NON_BREAKING_SPACE } from '../../src/pages/Home/SplitWords/constants.ts';
+import { HERO_TECHNOLOGIES as HOME_HERO_TECHNOLOGIES } from '../../src/pages/Home/constants.ts';
 import { SITE_URL } from '../../src/utils/pages.ts';
-import { TRANSLATION_MODULES } from './constants.mjs';
+import { HERO_TECHNOLOGIES, TRANSLATION_MODULES } from './constants.mjs';
 import { findMissingTexts, getAuthorName, getHomeTexts } from './home-texts.mjs';
+
+/** Technologies under the job title of the home page, in order. */
+const STACK = ['Node.js', 'TypeScript', 'React'];
 
 describe('getAuthorName', () => {
   it('reads the name before the job title', () => {
     expect(
       getAuthorName({
-        pageTitle: 'ADAM Issoufi - Développeur full-stack JavaScript',
-        jobTitle: 'Développeur full-stack JavaScript',
+        pageTitle: 'ADAM Issoufi - Développeur Fullstack',
+        jobTitle: 'Développeur Fullstack',
       }),
     ).toBe('ADAM Issoufi');
   });
@@ -59,15 +64,9 @@ describe('getHomeTexts', () => {
     expect(getHomeTexts({ translations: fr, siteUrl: SITE_URL })).toEqual({
       logo: 'AI',
       name: 'ADAM Issoufi',
-      jobTitle: 'Développeur full-stack JavaScript',
-      passion: [
-        { text: 'passionné par l’', isHighlighted: false },
-        { text: 'UX', isHighlighted: true },
-        { text: ' et l’', isHighlighted: false },
-        { text: 'UI', isHighlighted: true },
-        { text: '\u00a0Design', isHighlighted: false },
-      ],
-      subtitle: 'Je vous aide à développer vos applications\u00a0web',
+      jobTitle: 'Développeur Fullstack',
+      stack: STACK,
+      subtitle: `SaaS, e-commerce, vitrine et design${NON_BREAKING_SPACE}system`,
       site: 'issoufi.fr',
     });
   });
@@ -76,15 +75,9 @@ describe('getHomeTexts', () => {
     expect(getHomeTexts({ translations: en, siteUrl: SITE_URL })).toEqual({
       logo: 'AI',
       name: 'ADAM Issoufi',
-      jobTitle: 'Full-stack JavaScript Developer',
-      passion: [
-        { text: 'passionate about ', isHighlighted: false },
-        { text: 'UX', isHighlighted: true },
-        { text: ' and ', isHighlighted: false },
-        { text: 'UI', isHighlighted: true },
-        { text: '\u00a0Design', isHighlighted: false },
-      ],
-      subtitle: 'I help you build web\u00a0applications',
+      jobTitle: 'Fullstack Developer',
+      stack: STACK,
+      subtitle: `SaaS, e-commerce, showcase sites and design${NON_BREAKING_SPACE}systems`,
       site: 'issoufi.fr',
     });
   });
@@ -102,21 +95,29 @@ describe('getHomeTexts', () => {
   });
 
   it.each([undefined, null, {}, 'fr', { home: null, meta: 42 }])(
-    'gives empty texts, but the logo and the skills, for the translations %j',
+    'gives empty texts, but the logo and the technologies, for the translations %j',
     translations => {
       const texts = getHomeTexts({ translations, siteUrl: SITE_URL });
 
       expect(texts).toMatchObject({ logo: 'AI', name: '', jobTitle: '', subtitle: '' });
-      expect(texts.passion.map(({ text }) => text)).toEqual(['', 'UX', '', 'UI', '']);
+      expect(texts.stack).toEqual(STACK);
     },
   );
 
   it('gives an empty text for a translation that is not a string', () => {
-    const translations = { ...fr, home: { ...fr.home, subtitle: 42, title2Mid: null } };
+    const translations = { ...fr, home: { ...fr.home, subtitle: 42, title1: null } };
     const texts = getHomeTexts({ translations, siteUrl: SITE_URL });
 
     expect(texts.subtitle).toBe('');
-    expect(texts.passion[2].text).toBe('');
+    expect(texts.jobTitle).toBe('');
+  });
+
+  it('gives a copy of the technologies, which a change leaves the shared list as it was', () => {
+    const texts = getHomeTexts({ translations: fr, siteUrl: SITE_URL });
+
+    texts.stack.push('Vue');
+
+    expect(HERO_TECHNOLOGIES).toEqual(STACK);
   });
 });
 
@@ -141,29 +142,29 @@ describe('findMissingTexts', () => {
     expect(findMissingTexts({ ...texts, name: '', site: '' })).toEqual(['name', 'site']);
   });
 
-  it('reports the line about design when one of its pieces is empty', () => {
-    const passion = texts.passion.map((segment, index) =>
-      index === 4 ? { ...segment, text: '' } : segment,
-    );
-
-    expect(findMissingTexts({ ...texts, passion })).toEqual(['passion']);
+  it('reports the technologies when there are none', () => {
+    expect(findMissingTexts({ ...texts, stack: [] })).toEqual(['stack']);
   });
 
-  it('keeps the spaces that start a piece of the line about design', () => {
-    expect(texts.passion[2].text).toBe(' et l’');
-    expect(findMissingTexts(texts)).not.toContain('passion');
+  it.each([
+    ['empty', ''],
+    ['blank', '   '],
+  ])('reports the technologies when one of them is %s', (_, technology) => {
+    expect(findMissingTexts({ ...texts, stack: ['Node.js', technology, 'React'] })).toEqual([
+      'stack',
+    ]);
   });
 
-  it('reports every text of empty translations', () => {
+  it('reports every text of empty translations, but the technologies', () => {
     const emptyTexts = getHomeTexts({ translations: {}, siteUrl: '' });
 
-    expect(findMissingTexts(emptyTexts)).toEqual([
-      'name',
-      'jobTitle',
-      'subtitle',
-      'site',
-      'passion',
-    ]);
+    expect(findMissingTexts(emptyTexts)).toEqual(['name', 'jobTitle', 'subtitle', 'site']);
+  });
+});
+
+describe('HERO_TECHNOLOGIES', () => {
+  it('lists the technologies of the home page, in order', () => {
+    expect(HERO_TECHNOLOGIES).toEqual([...HOME_HERO_TECHNOLOGIES]);
   });
 });
 

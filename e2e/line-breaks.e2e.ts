@@ -4,7 +4,7 @@ import { LANGUAGES } from '../src/i18n/constants.ts';
 import { localizePath } from '../src/i18n/utils.ts';
 import { HOME_PAGE } from '../src/utils/pages.ts';
 import {
-  HERO_PASSION_SELECTOR,
+  HERO_STACK_SELECTOR,
   HERO_SUBTITLE_SELECTOR,
   LINE_BREAK_SCREEN_WIDTHS_PX,
   PAGE_SELECTOR,
@@ -31,7 +31,7 @@ for (const language of LANGUAGES) {
     test.describe(`in ${language}, on a ${width} px wide screen`, () => {
       test.use({ viewport: { width, height: SCREEN_HEIGHT_PX }, reducedMotion: 'reduce' });
 
-      test('no line of the passion or the subtitle of the home page holds a single word', async ({
+      test('no line of the technologies or the subtitle of the home page holds a single word', async ({
         page,
       }) => {
         await page.goto(localizePath({ path: HOME_PAGE.path, language }));
@@ -40,13 +40,13 @@ for (const language of LANGUAGES) {
         // The lines wrap where the web font puts them, once it is loaded
         await page.evaluate(() => document.fonts.ready);
 
-        const passionCharacters = await page
-          .locator(HERO_PASSION_SELECTOR)
+        const stackCharacters = await page
+          .locator(HERO_STACK_SELECTOR)
           .evaluate(listDrawnCharacters);
         const subtitleCharacters = await page
           .locator(HERO_SUBTITLE_SELECTOR)
           .evaluate(listDrawnCharacters);
-        const lines = [...groupLines(passionCharacters), ...groupLines(subtitleCharacters)];
+        const lines = [...groupLines(stackCharacters), ...groupLines(subtitleCharacters)];
 
         // Empty texts would hold no word alone either
         expect(lines.length).toBeGreaterThanOrEqual(2);

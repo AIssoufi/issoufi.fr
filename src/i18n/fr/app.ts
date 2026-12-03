@@ -2,25 +2,24 @@
 export const frApp = {
   meta: {
     home: {
-      title: 'ADAM Issoufi - Développeur full-stack JavaScript',
+      title: 'ADAM Issoufi - Développeur Fullstack',
       description:
-        'Développeur full-stack JavaScript avec {{years}} ans d’expérience, spécialisé React.',
+        'Développeur fullstack Node.js, TypeScript et React avec {{years}} ans d’expérience.',
     },
     projects: {
       title: 'Projets - ADAM Issoufi',
-      description:
-        'Projets personnels et freelance d’ADAM Issoufi, développeur full-stack JavaScript.',
+      description: 'Projets personnels et freelance d’ADAM Issoufi, développeur fullstack.',
     },
     experiences: {
       title: 'Expériences - ADAM Issoufi',
       description:
-        'Parcours professionnel d’ADAM Issoufi, développeur full-stack JavaScript\u00a0: Sewan, Wibilong, Supralog et Beepeers.',
+        'Parcours professionnel d’ADAM Issoufi, développeur fullstack\u00a0: Sewan, Wibilong, Supralog et Beepeers.',
     },
     notFound: {
       title: 'Page introuvable - ADAM Issoufi',
       description: 'Cette page n’existe pas.',
     },
-    ogImageAlt: 'ADAM Issoufi, développeur full-stack JavaScript passionné par l’UX et l’UI Design',
+    ogImageAlt: 'ADAM Issoufi, développeur fullstack Node.js, TypeScript et React',
     // The names of the site and of its owner, which link previews (og:site_name) and search
     // engines (the structured data of the pages) show: the same for now, kept apart so that
     // either can change alone
@@ -29,10 +28,10 @@ export const frApp = {
     // The texts of the installed app (its web app manifest): the title and the description of the
     // home page for now, kept apart so that either can change alone
     webApp: {
-      name: 'ADAM Issoufi - Développeur full-stack JavaScript',
+      name: 'ADAM Issoufi - Développeur Fullstack',
       shortName: 'ADAM Issoufi',
       description:
-        'Développeur full-stack JavaScript avec {{years}} ans d’expérience, spécialisé React.',
+        'Développeur fullstack Node.js, TypeScript et React avec {{years}} ans d’expérience.',
     },
   },
   errors: {
@@ -83,11 +82,8 @@ export const frApp = {
     notice: '(nouvel onglet)',
   },
   home: {
-    title1: 'Développeur full-stack JavaScript',
-    title2Pre: 'passionné par l’',
-    title2Mid: ' et l’',
-    title2Post: '\u00a0Design',
-    subtitle: 'Je vous aide à développer vos applications\u00a0web',
+    title1: 'Développeur Fullstack',
+    subtitle: 'SaaS, e-commerce, vitrine et design\u00a0system',
     cta: 'Voir mes projets',
     secondary: 'Expériences professionnelles',
   },

@@ -1,11 +1,12 @@
 import { en } from '../../../src/i18n/en.ts';
 import { fr } from '../../../src/i18n/fr.ts';
+import { NON_BREAKING_SPACE } from '../../../src/pages/Home/SplitWords/constants.ts';
 import { theme } from '../../../src/theme/theme.ts';
 import { SITE_URL } from '../../../src/utils/pages.ts';
 import { listFontsInUse } from '../../utils/fonts.mjs';
 import { getHomeTexts } from '../../utils/home-texts.mjs';
 import { hasUnresolvedValue } from '../../utils/html.mjs';
-import { FONTS_IN_USE } from '../constants.mjs';
+import { FONTS_IN_USE, TECHNOLOGY_SEPARATOR } from '../constants.mjs';
 import { renderOgImageHtml, renderOgImageStyles } from './template.mjs';
 
 const texts = getHomeTexts({ translations: fr, siteUrl: SITE_URL });
@@ -91,12 +92,12 @@ describe('renderOgImageHtml', () => {
 
     expect(page.querySelector('.logo').textContent).toBe('AI');
     expect(page.querySelector('.name').textContent).toBe('ADAM Issoufi');
-    expect(page.querySelector('h1').textContent).toBe('Développeur full-stack JavaScript');
-    expect(page.querySelector('.passion').textContent).toBe(
-      'passionné par l’UX et l’UI\u00a0Design',
+    expect(page.querySelector('h1').textContent).toBe('Développeur Fullstack');
+    expect(page.querySelector('.stack').textContent).toBe(
+      `Node.js${TECHNOLOGY_SEPARATOR} TypeScript${TECHNOLOGY_SEPARATOR} React`,
     );
     expect(page.querySelector('.subtitle').textContent).toBe(
-      'Je vous aide à développer vos applications\u00a0web',
+      `SaaS, e-commerce, vitrine et design${NON_BREAKING_SPACE}system`,
     );
     expect(page.querySelector('.site').textContent).toBe('issoufi.fr');
   });
@@ -108,12 +109,9 @@ describe('renderOgImageHtml', () => {
     });
 
     expect(page.querySelector('.name').textContent).toBe('ADAM Issoufi');
-    expect(page.querySelector('h1').textContent).toBe('Full-stack JavaScript Developer');
-    expect(page.querySelector('.passion').textContent).toBe(
-      'passionate about UX and UI\u00a0Design',
-    );
+    expect(page.querySelector('h1').textContent).toBe('Fullstack Developer');
     expect(page.querySelector('.subtitle').textContent).toBe(
-      'I help you build web\u00a0applications',
+      `SaaS, e-commerce, showcase sites and design${NON_BREAKING_SPACE}systems`,
     );
   });
 
@@ -137,30 +135,56 @@ describe('renderOgImageHtml', () => {
     expect(page.querySelector('script')).toBeNull();
   });
 
-  it('puts the design skills in bold', () => {
-    const skills = [...renderDocument().querySelectorAll('.passion strong')];
+  it('writes each technology under the job title, in the order of the home page', () => {
+    const technologies = [...renderDocument().querySelectorAll('.stack .technology')];
 
-    expect(skills.map(({ textContent }) => textContent)).toEqual(['UX', 'UI']);
+    expect(technologies.map(({ textContent }) => textContent)).toEqual([
+      'Node.js',
+      'TypeScript',
+      'React',
+    ]);
   });
+
+  it('separates the technologies with dots that screen readers skip', () => {
+    const separators = [...renderDocument().querySelectorAll('.stack .separator')];
+
+    expect(separators).toHaveLength(2);
+    separators.forEach(separator => {
+      expect(separator.textContent).toBe(TECHNOLOGY_SEPARATOR);
+      expect(separator.getAttribute('aria-hidden')).toBe('true');
+    });
+  });
+
+  it('writes a single technology without separator', () => {
+    const page = renderDocument({ texts: { ...texts, stack: ['React'] } });
+
+    expect(page.querySelector('.stack').textContent).toBe('React');
+    expect(page.querySelector('.separator')).toBeNull();
+  });
+
+  it.each([[[]], [undefined], [null], ['React'], [{}]])(
+    'leaves the line of technologies empty when they are %j',
+    stack => {
+      const page = renderDocument({ texts: { ...texts, stack } });
+
+      expect(page.querySelector('.stack').textContent).toBe('');
+    },
+  );
 
   it('freezes the shimmer of each word of the job title where the first image had it', () => {
     const words = [...renderDocument().querySelectorAll('h1 .word')];
 
-    expect(words.map(({ textContent }) => textContent)).toEqual([
-      'Développeur',
-      'full-stack',
-      'JavaScript',
-    ]);
-    expect(words.map(word => word.style.backgroundPositionX)).toEqual(['-25%', '52%', '20%']);
+    expect(words.map(({ textContent }) => textContent)).toEqual(['Développeur', 'Fullstack']);
+    expect(words.map(word => word.style.backgroundPositionX)).toEqual(['-25%', '52%']);
   });
 
-  it('keeps the shimmer away from the words after the third one', () => {
-    const page = renderDocument({ texts: { ...texts, jobTitle: 'One Two Three Four Five' } });
+  it('keeps the shimmer away from the words after the second one', () => {
+    const page = renderDocument({ texts: { ...texts, jobTitle: 'One Two Three Four' } });
     const positions = [...page.querySelectorAll('h1 .word')].map(
       word => word.style.backgroundPositionX,
     );
 
-    expect(positions.slice(3)).toEqual(['-25%', '-25%']);
+    expect(positions.slice(2)).toEqual(['-25%', '-25%']);
   });
 
   it.each([undefined, null, 42, {}])(
@@ -187,12 +211,21 @@ describe('renderOgImageHtml', () => {
 
   it('escapes the texts, so a translation cannot break the page', () => {
     const page = renderDocument({
-      texts: { ...texts, subtitle: '<img src=x onerror=alert(1)> & co', name: 'A "quoted" name' },
+      texts: {
+        ...texts,
+        subtitle: '<img src=x onerror=alert(1)> & co',
+        name: 'A "quoted" name',
+        stack: ['<b>Node.js</b>', 'C & C++'],
+      },
     });
 
     expect(page.querySelector('.subtitle').textContent).toBe('<img src=x onerror=alert(1)> & co');
     expect(page.querySelector('.subtitle img')).toBeNull();
     expect(page.querySelector('.name').textContent).toBe('A "quoted" name');
+    expect(
+      [...page.querySelectorAll('.stack .technology')].map(({ textContent }) => textContent),
+    ).toEqual(['<b>Node.js</b>', 'C & C++']);
+    expect(page.querySelector('.stack b')).toBeNull();
   });
 
   it('escapes the URL of the background photo', () => {

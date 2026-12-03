@@ -2,7 +2,6 @@
 // Types of the content of the CV, shared by its helpers.
 
 /** @typedef {import('../../utils/home-texts.mjs').HomeTexts} HomeTexts */
-/** @typedef {import('../../utils/home-texts.mjs').TextSegment} TextSegment */
 
 /**
  * Translates a key of the JSON data in the language of the CV.
@@ -118,9 +117,9 @@
  * @property {string} name - Name of the site's author.
  * @property {string} jobTitle - Job title, from the data of the CV: more senior than the one of
  * the home page.
- * @property {TextSegment[]} passion - Line about UX and UI design, as on the home page, which
- * follows the job title on its line. The CV leaves out the line under it, which offers the
- * services of a freelancer to clients.
+ * @property {string[]} stack - Technologies under the job title of the home page, in order,
+ * which follow the job title on its line. The CV leaves out the line under them, which lists
+ * the kinds of projects of a freelancer.
  * @property {CvLink[]} contacts - Contact details, links or not: email, phone and city.
  * @property {CvLink[]} profiles - Links to the site and the LinkedIn profile of its owner, after
  * the contact details on their line.

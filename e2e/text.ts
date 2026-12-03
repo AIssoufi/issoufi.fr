@@ -205,14 +205,14 @@ const toLineList = (lines?: readonly string[] | null): string[] =>
 /**
  * Lists the lines that hold a single word, such as a word left alone after a wrap. A no-break space
  * keeps the words it joins on one line, and counts here as the space between two words, so a line
- * of words joined by one, such as "UI Design", holds two of them.
+ * of words joined by one, such as "design system", holds two of them.
  *
  * @param lines - Lines of text, as {@link groupLines} rebuilds them.
  * @returns The lines of a single word, in the order of the lines; empty when the lines are not an
  * array. Entries that are not strings, and lines with no word, are skipped.
  *
  * @example
- * findSingleWordLines(['Je vous aide à développer vos applications', 'web']); // ['web']
+ * findSingleWordLines(['SaaS, e-commerce, vitrine et design', 'system']); // ['system']
  */
 export const findSingleWordLines = (lines?: readonly string[] | null): string[] => {
   const lineList = toLineList(lines);
