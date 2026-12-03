@@ -118,16 +118,12 @@
       "contractKey": "exp.beepeers.contract",
       "cityKey": "exp.beepeers.city",
       "logoUrl": "/beepeers.webp",
+      "cvHidden": true,
       "roles": [
         {
           "titleKey": "exp.beepeers.title",
           "startKey": "exp.beepeers.start",
           "endKey": "exp.beepeers.end",
-          "cvIntro": [
-            {
-              "key": "exp.beepeers.cvIntro"
-            }
-          ],
           "projects": [
             {
               "titleKey": "exp.beepeers.proj1Title",
@@ -144,8 +140,7 @@
               ],
               "technologies": ["React.js", "Redux.js", "AngularJS"]
             }
-          ],
-          "cvProjects": []
+          ]
         }
       ]
     }

@@ -1,10 +1,9 @@
 // @ts-check
 import { PAGE_TITLE_SEPARATOR } from '../../utils/constants.mjs';
-import { DETAILS_SEPARATOR } from '../constants.mjs';
 import { EMAIL_PATTERN, LANGUAGE_CODE_PATTERN, MAILTO_PREFIX } from './constants.mjs';
 import { isEntry, isFilled, toEntries, toText, toTexts } from './data.mjs';
 import { toLinkText, toLinkUrl } from './links.mjs';
-import { buildProfile, buildSkillGroups } from './profile.mjs';
+import { buildProfile, buildSkillGroups, buildSpokenLanguages } from './profile.mjs';
 
 /** @typedef {import('./types.mjs').CvContent} CvContent */
 /** @typedef {import('./types.mjs').CvDegree} CvDegree */
@@ -59,88 +58,106 @@ const translateTexts = ({ translate, keys }) =>
   (Array.isArray(keys) ? keys : []).map(key => translate(key)).filter(isFilled);
 
 /**
- * Parameters of {@link pickCvList}.
- * @typedef {object} PickCvListParams
- * @property {unknown} siteList - List that the site shows, e.g. the `bulletKeys` of a role.
- * @property {unknown} cvList - Its version for the CV, e.g. the `cvBulletKeys` of the role.
+ * Parameters of {@link buildProjectBullet}.
+ * @typedef {object} BuildProjectBulletParams
+ * @property {Translate} translate - Translates a key in the language of the CV.
+ * @property {Record<string, any>} project - Project of a role of `.data/experiences.json`.
+ * @property {string} labelSeparator - What separates the name of the project from its
+ * description, e.g. the no-break space, the colon and the space of French.
  */
 
 /**
- * Picks the list that the CV writes for a field of a role or a project: its `cv` version when
- * the data gives one, so that the CV, which a recruiter reads in a few seconds, says less than the
- * site, with fewer or shorter texts, and the site's list otherwise.
- * @param {PickCvListParams} params
- * @returns {unknown} `cvList` when it is a list, even an empty one, which leaves the field out of
- * the CV; `siteList` otherwise.
+ * Writes a project as a bullet point of its role: its name in bold, then its description. The CV
+ * leaves out its status badge, its bullet points and its technologies, which the site shows, so
+ * that it fits on one page.
+ * @param {BuildProjectBulletParams} params
+ * @returns {CvTextSegment[]} The pieces of the bullet point: the description alone when the
+ * project has no name, the name alone when it has no description.
  * @example
- * pickCvList({ siteList: ['exp.acme.b1', 'exp.acme.b2'], cvList: ['exp.acme.cvB1'] });
- * // ['exp.acme.cvB1']
+ * buildProjectBullet({ translate, project, labelSeparator: ' : ' });
+ * // [{ text: 'Eurovent Certita Certification', isStrong: true }, { text: ' : ', isStrong: false },
+ * //  { text: 'Dans une équipe de sept ingénieurs…', isStrong: false }]
  */
-const pickCvList = ({ siteList, cvList }) => (Array.isArray(cvList) ? cvList : siteList);
+const buildProjectBullet = ({ translate, project, labelSeparator }) => {
+  const title = translate(project.titleKey);
+  const description = translateSegments({ translate, segments: project.description });
+  const hasTitle = isFilled(title);
+  const hasBoth = hasTitle && description.length > 0;
+
+  if (!hasTitle) return description;
+  if (!hasBoth) return [{ text: title, isStrong: true }];
+  return [
+    { text: title, isStrong: true },
+    { text: labelSeparator, isStrong: false },
+    ...description,
+  ];
+};
 
 /**
  * Parameters of {@link buildRole}.
  * @typedef {object} BuildRoleParams
  * @property {Translate} translate - Translates a key in the language of the CV.
  * @property {Record<string, any>} role - Role of `.data/experiences.json`.
+ * @property {string} labelSeparator - What separates the name of a project from its description.
  */
 
 /**
- * Translates a role and its projects, with the `cv` version of a field when the role gives one:
- * `cvIntro`, `cvBulletKeys`, `cvProjects` and `cvTechnologies` for a role, `cvBulletKeys` for a
- * project.
+ * Translates a role: its title, its period, its introduction, its bullet points, then one bullet
+ * point per project, and its technologies.
  * @param {BuildRoleParams} params
  * @returns {CvRole} The role, as the CV writes it.
  */
-const buildRole = ({ translate, role }) => ({
-  title: translate(role.titleKey),
-  titleLanguage: toLanguageCode(role.titleLanguage),
-  start: translate(role.startKey),
-  end: translate(role.endKey),
-  intro: translateSegments({
-    translate,
-    segments: pickCvList({ siteList: role.intro, cvList: role.cvIntro }),
-  }),
-  bullets: translateTexts({
-    translate,
-    keys: pickCvList({ siteList: role.bulletKeys, cvList: role.cvBulletKeys }),
-  }),
-  projects: toEntries(pickCvList({ siteList: role.projects, cvList: role.cvProjects })).map(
-    project => ({
-      title: translate(project.titleKey),
-      state: translate(project.stateKey),
-      description: translateSegments({ translate, segments: project.description }),
-      bullets: translateTexts({
-        translate,
-        keys: pickCvList({ siteList: project.bulletKeys, cvList: project.cvBulletKeys }),
-      }),
-      technologies: toTexts(project.technologies),
-    }),
-  ),
-  technologies: toTexts(pickCvList({ siteList: role.technologies, cvList: role.cvTechnologies })),
-});
+const buildRole = ({ translate, role, labelSeparator }) => {
+  const bullets = translateTexts({ translate, keys: role.bulletKeys }).map(text => [
+    { text, isStrong: false },
+  ]);
+  const projectBullets = toEntries(role.projects)
+    .map(project => buildProjectBullet({ translate, project, labelSeparator }))
+    .filter(segments => segments.length > 0);
+
+  return {
+    title: translate(role.titleKey),
+    titleLanguage: toLanguageCode(role.titleLanguage),
+    start: translate(role.startKey),
+    end: translate(role.endKey),
+    intro: translateSegments({ translate, segments: role.intro }),
+    bullets: [...bullets, ...projectBullets],
+    technologies: toTexts(role.technologies),
+  };
+};
+
+/**
+ * Tells whether the CV writes a company of the Experiences page.
+ * @param {Record<string, any>} experience - Company of `.data/experiences.json`.
+ * @returns {boolean} False for a company marked `cvHidden`, which the page shows alone.
+ */
+const isOnCv = experience => experience.cvHidden !== true;
 
 /**
  * Parameters of {@link buildExperiences}.
  * @typedef {object} BuildExperiencesParams
  * @property {Translate} translate - Translates a key in the language of the CV.
  * @property {unknown} experiences - Companies of `src/pages/Experiences/.data/experiences.json`.
+ * @property {string} [labelSeparator] - What separates the name of a project from its
+ * description.
+ * @default ': '
  */
 
 /**
- * Translates the experiences of the Experiences page, so the CV lists the same companies, roles,
- * projects and technologies, in the same order.
+ * Translates the experiences of the Experiences page, so the CV lists the same companies, roles
+ * and technologies, in the same order, but the companies marked `cvHidden`.
  * @param {BuildExperiencesParams} params
  * @returns {CvExperience[]} The companies, none when `experiences` is not a list.
  */
-export const buildExperiences = ({ translate, experiences }) =>
-  toEntries(experiences).map(experience => ({
-    company: translate(experience.nameKey),
-    details: [translate(experience.contractKey), translate(experience.cityKey)]
-      .filter(isFilled)
-      .join(DETAILS_SEPARATOR),
-    roles: toEntries(experience.roles).map(role => buildRole({ translate, role })),
-  }));
+export const buildExperiences = ({ translate, experiences, labelSeparator = ': ' }) =>
+  toEntries(experiences)
+    .filter(isOnCv)
+    .map(experience => ({
+      company: translate(experience.nameKey),
+      roles: toEntries(experience.roles).map(role =>
+        buildRole({ translate, role, labelSeparator }),
+      ),
+    }));
 
 /**
  * Turns the degrees of the data of the CV into entries.
@@ -193,8 +210,7 @@ const buildContacts = ({ contact, texts }) => {
 
 /**
  * Lists the links of the header to the site and the LinkedIn profile of its owner, each with its
- * icon. The CV leaves out the GitHub profile: the repository of the site, which its proof of
- * practice links to, shows the work better.
+ * icon. The CV leaves out the GitHub profile, to keep its header on one line.
  * @param {BuildProfilesParams} params
  * @returns {CvLink[]} The links whose text is filled, in that order.
  */
@@ -219,14 +235,16 @@ const buildProfiles = ({ siteUrl, siteDomain, linkedInUrl }) => {
  * @property {unknown} experiences - Companies of `src/pages/Experiences/.data/experiences.json`.
  * @property {string} siteUrl - URL of the home page of the site in that language.
  * @property {unknown} linkedInUrl - LinkedIn profile of the site owner.
+ * @property {number} years - Years of experience of the author, from `getYearsOfExperience`
+ * (`src/utils/career.ts`), which the profile writes.
  */
 
 /**
  * Gathers everything the CV of one language writes: the name and the technologies of the
- * home page, the contact details and the links to the site and the profiles of its owner, the
- * experiences of the Experiences page, and the job title, the skills and the education of the
- * data of the CV, which the site does not show, with the subject and the keywords that its
- * document information gives.
+ * home page, the contact details and the links to the site and the LinkedIn profile of its owner,
+ * the experiences of the Experiences page, and the job title, the profile, the skills, the
+ * education and the spoken languages of the data of the CV, which the site does not show, with
+ * the subject and the keywords that its document information gives.
  * @param {BuildCvContentParams} params
  * @returns {CvContent} The content, with empty texts where the data or a translation lacks one.
  * @example
@@ -241,30 +259,37 @@ export const buildCvContent = ({
   experiences,
   siteUrl,
   linkedInUrl,
+  years,
 }) => {
   const texts = isEntry(cvData?.languages?.[language]) ? cvData.languages[language] : {};
   const contact = isEntry(cvData?.contact) ? cvData.contact : {};
   const documentName = translate('cvLink.documentName');
   // The CV gives its own job title, more senior than the one of the home page
   const jobTitle = toText(texts.jobTitle);
+  const labelSeparator = toText(texts.labelSeparator);
 
   return {
     language,
     title: [documentName, homeTexts.name, jobTitle].filter(isFilled).join(PAGE_TITLE_SEPARATOR),
     subject: toText(texts.subject),
     keywords: toTexts(texts.keywords),
-    labelSeparator: toText(texts.labelSeparator),
+    labelSeparator,
+    conjunction: toText(texts.conjunction),
     name: homeTexts.name,
     jobTitle,
     stack: homeTexts.stack,
     contacts: buildContacts({ contact, texts }),
     profiles: buildProfiles({ siteUrl, siteDomain: homeTexts.site, linkedInUrl }),
-    profile: buildProfile(texts),
-    skills: { title: toText(texts.skillsTitle), items: buildSkillGroups(texts.skills) },
+    profile: buildProfile({ texts, years }),
     experiences: {
       title: translate('exp.pageTitle'),
-      items: buildExperiences({ translate, experiences }),
+      items: buildExperiences({ translate, experiences, labelSeparator }),
     },
+    skills: { title: toText(texts.skillsTitle), items: buildSkillGroups(texts.skills) },
     education: { title: toText(texts.educationTitle), items: buildDegrees(texts.education) },
+    spokenLanguages: {
+      title: toText(texts.languagesTitle),
+      items: buildSpokenLanguages(texts.spokenLanguages),
+    },
   };
 };

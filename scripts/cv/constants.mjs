@@ -6,8 +6,11 @@
  */
 export const CV_MAX_BYTES = 500_000;
 
-/** Most pages of each CV: recruiters read one or two. */
-export const CV_MAX_PAGES = 2;
+/**
+ * Most pages of each CV: one, as the layout of the site owner draws it, which a recruiter reads
+ * at a glance.
+ */
+export const CV_MAX_PAGES = 1;
 
 /** Paper format of the CV, as Playwright's `page.pdf()` names it. */
 export const CV_PAPER_FORMAT = 'A4';
@@ -32,8 +35,8 @@ export const FINGERPRINT_ALGORITHM = 'sha256';
  * Modules of the site read by the script through Vite (`loadSiteModules`), with the translations
  * of `TRANSLATION_MODULES` (`scripts/utils/constants.mjs`): the design tokens, the origin and the
  * URLs of the site, the default language, the helper that translates the keys of the JSON data,
- * the URL of the CV of each language and the LinkedIn profile. Paths are relative to the project
- * root.
+ * the URL of the CV of each language, the LinkedIn profile and the years of experience of the
+ * author, which the profile writes. Paths are relative to the project root.
  */
 export const SOURCE_MODULES = {
   theme: '/src/theme/theme.ts',
@@ -42,6 +45,7 @@ export const SOURCE_MODULES = {
   i18nUtils: '/src/i18n/utils.ts',
   cvLink: '/src/App/Header/NavMenu/CvLink/constants.ts',
   profiles: '/src/constants/profiles.ts',
+  career: '/src/utils/career.ts',
 };
 
 /**
@@ -117,9 +121,10 @@ export const NON_WORD_CHARACTERS_PATTERN = /[^\p{L}\p{N}]+/gu;
 export const QUOTED_TEXT_LENGTH = 60;
 
 /**
- * Separator of the company details, of the technologies and of the names of the projects, the dot
- * of the Experiences page, which also follows the job title of the header. Its no-break space
- * keeps the dot at the end of a line, never at the start of the next.
+ * Separator of the name of a company and the title of its role, of the technologies, and of the
+ * years and the school of a degree: the dot of the Experiences page, which also follows the job
+ * title of the header. Its no-break space keeps the dot at the end of a line, never at the start
+ * of the next.
  */
 export const DETAILS_SEPARATOR = '\u00a0· ';
 
@@ -142,78 +147,57 @@ export const PERIOD_SEPARATOR = ' – ';
 export const EM_DASH = '\u2014';
 
 /**
- * Sizes and spacing of the printed CV. They are drawn for an A4 page read on paper, so they are
- * not tokens of the site, which sizes its screens in pixels: the colors, fonts, weights, line
- * heights and letter spacings come from the theme.
+ * Sizes and spacing of the printed CV, on one A4 page as the layout of the site owner draws it.
+ * They are drawn for paper, so they are not tokens of the site, which sizes its screens in pixels:
+ * the colors, fonts, weights, line heights and letter spacings come from the theme.
  */
 export const CV_LAYOUT = {
-  /** Margin of every page. */
-  pageMargin: '10mm',
+  /** Margin of the page. */
+  pageMargin: '10mm 11mm',
   /** Font size of the texts. */
-  bodyFontSize: '9.5pt',
+  bodyFontSize: '8.75pt',
   /** Font size of the author's name. */
-  nameFontSize: '22pt',
+  nameFontSize: '20pt',
   /** Font size of the job title and of the technologies that follow it. */
-  jobTitleFontSize: '13pt',
+  jobTitleFontSize: '11pt',
   /** Font size of the contact details. */
-  contactFontSize: '9pt',
+  contactFontSize: '8.5pt',
   /** Font size of the title of each section. */
-  sectionTitleFontSize: '10.5pt',
-  /** Font size of the name of a company. */
-  companyFontSize: '11pt',
-  /** Font size of the title of a role, and of a degree. */
-  roleFontSize: '10pt',
-  /** Font size of the dates, the technologies and the details. */
+  sectionTitleFontSize: '9.5pt',
+  /** Font size of the line that opens a role, the company and the title, and of a degree. */
+  roleFontSize: '9.5pt',
+  /** Font size of the periods, the technologies and the details of a degree. */
   detailsFontSize: '8.5pt',
+  /** Space between the name and the job title, on their line. */
+  nameGap: '4mm',
   /** Space between the header and the first section. */
-  headerMarginBottom: '3.5mm',
+  headerMarginBottom: '1mm',
   /** Space above each section. */
   sectionMarginTop: '3.5mm',
   /** Space under the title of each section. */
-  sectionTitleMarginBottom: '2mm',
-  /** Thickness of the line under each section title. */
+  sectionTitleMarginBottom: '1.5mm',
+  /** Space between the title of a section and the rule that ends its line. */
+  sectionRuleGap: '3mm',
+  /** Thickness of the rule after each section title. */
   ruleWidth: '0.6pt',
-  /** Space between two companies. */
-  companyGap: '5mm',
-  /** Space around the name of a company, inside its tinted band: above and below, then aside. */
-  companyBandPadding: '0.8mm 2mm',
-  /** Thickness of the line on the left of the band of a company. */
-  companyBandRuleWidth: '2pt',
-  /**
-   * Space between two projects or two degrees, above the first role of a company, and above the
-   * contact details.
-   */
+  /** Space between two paragraphs, two degrees, and above the contact details. */
   itemGap: '1.5mm',
-  /** Space between two roles of a company, along their timeline. */
+  /** Space between two roles. */
   roleGap: '3mm',
-  /** Indent of a role past the timeline of its company. */
-  roleIndent: '4mm',
-  /** Thickness of the timeline that links the roles of a company, like the one of the site. */
-  roleLineWidth: '1.2pt',
-  /** Diameter of the dot that marks a role on the timeline of its company. */
-  roleDotSize: '2.4mm',
-  /** Thickness of the paper ring that parts the dot of a role from the timeline it sits on. */
-  roleDotRingWidth: '0.8pt',
-  /** Space between the title of a block and its text. */
-  blockGap: '0.6mm',
-  /** Indent of a project under its role, past its line. */
-  projectIndent: '3mm',
-  /** Thickness of the line on the left of a project. */
-  projectRuleWidth: '1.2pt',
-  /** Indent of a bullet point, past its mark. */
+  /** Space between the lines of a role: its header, its text, its bullet points. */
+  blockGap: '0.8mm',
+  /** Indent of a bullet point, past its dot. */
   bulletIndent: '3mm',
-  /**
-   * Side of the square whose two borders draw the mark of a bullet point, a chevron like the "›"
-   * of the Experiences page (`BulletItem`, in
-   * `src/pages/Experiences/CompanyEntry/RoleDescription/BulletPoints/BulletPoints.styled.ts`).
-   */
-  bulletMarkSize: '1.2mm',
-  /** Thickness of the strokes of the mark of a bullet point. */
-  bulletMarkWidth: '0.9pt',
-  /** Height of the bottom of the mark of a bullet point above the baseline of its text. */
-  bulletMarkRaise: '0.12em',
+  /** Diameter of the dot of a bullet point. */
+  bulletDotSize: '1.2mm',
+  /** Height of the bottom of the dot of a bullet point above the baseline of its text. */
+  bulletDotRaise: '0.2em',
+  /** Width of the column of the categories of the skills. */
+  skillCategoryWidth: '29%',
+  /** Space between the education and the languages, on the last row. */
+  bottomRowGap: '8mm',
   /** Space between two contact details. */
-  contactGap: '3.5mm',
+  contactGap: '6mm',
   /** Side of the icon before a contact detail. */
   contactIconSize: '1.1em',
   /** Space between the icon of a contact detail and its text. */

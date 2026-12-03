@@ -15,7 +15,27 @@ describe('buildCvContents', () => {
     expect(english.jobTitle).toBe('Senior Fullstack Developer');
     expect(french.experiences.title).toBe('Expériences');
     expect(english.experiences.title).toBe('Experience');
-    expect(english.experiences.items[0].details).toBe('Permanent\u00a0· Paris\u00a0(75)');
+    expect(french.spokenLanguages.title).toBe('Langues');
+    expect(english.spokenLanguages.title).toBe('Languages');
+  });
+
+  it('writes the years of experience in words, in the language of each CV', async () => {
+    const [french, english] = await buildCvContents({ ...CV_SOURCES, years: 8 });
+
+    expect(french.profile.paragraphs[0]).toContain('avec huit ans d’expérience.');
+    expect(english.profile.paragraphs[0]).toContain('with eight years of experience.');
+  });
+
+  it('leaves out of each CV the companies that the Experiences page shows alone', async () => {
+    const [french, english] = await buildCvContents(CV_SOURCES);
+    const companies = CV_SOURCES.experiences.experiences;
+    const shownCompanies = companies.filter(({ cvHidden }) => cvHidden !== true);
+
+    expect(shownCompanies.length).toBeLessThan(companies.length);
+    [french, english].forEach(({ experiences }) => {
+      expect(experiences.items).toHaveLength(shownCompanies.length);
+      expect(experiences.items.map(({ company }) => company)).not.toContain('Beepeers');
+    });
   });
 
   it('links each CV to the home page of its language', async () => {

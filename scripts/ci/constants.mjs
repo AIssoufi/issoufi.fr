@@ -216,7 +216,7 @@ export const MAX_REDIRECT_HOPS = 5;
 
 /**
  * File of the build, copied from `public/`, whose redirects Cloudflare Pages serves, such as the
- * short links of the CVs: the smoke test checks each one on the deployed site.
+ * short links of the earlier CVs: the smoke test checks each one on the deployed site.
  * @see https://developers.cloudflare.com/pages/configuration/redirects/
  */
 export const REDIRECTS_FILE = '_redirects';

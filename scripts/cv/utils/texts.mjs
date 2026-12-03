@@ -27,7 +27,7 @@ const isBlank = text => text.trim() === '';
  * listCvTexts(content).includes('Sewan Groupe'); // true
  */
 export const listCvTexts = content => {
-  const { profile, skills, experiences, education } = content;
+  const { profile, experiences, skills, education, spokenLanguages } = content;
   const texts = [
     content.name,
     content.jobTitle,
@@ -35,47 +35,38 @@ export const listCvTexts = content => {
     ...content.contacts.map(({ text }) => text),
     ...content.profiles.map(({ text }) => text),
     profile.title,
-    profile.summary,
-    profile.proof,
-    ...profile.proofLinks.flatMap(({ label, text }) => [label, text]),
-    skills.title,
-    ...skills.items.flatMap(({ category, items }) => [category, ...items]),
+    ...profile.paragraphs,
     experiences.title,
-    ...experiences.items.flatMap(({ company, details, roles }) => [
-      company,
-      details,
-      ...roles.flatMap(role => [
+    // Each role writes the name of its company before its title
+    ...experiences.items.flatMap(({ company, roles }) =>
+      roles.flatMap(role => [
+        company,
         role.title,
         role.start,
         role.end,
         joinSegments(role.intro),
-        ...role.bullets,
-        ...role.projects.flatMap(project => [
-          project.title,
-          project.state,
-          joinSegments(project.description),
-          ...project.bullets,
-          ...project.technologies,
-        ]),
+        ...role.bullets.map(joinSegments),
         ...role.technologies,
       ]),
-    ]),
+    ),
+    skills.title,
+    ...skills.items.flatMap(({ category, items }) => [category, ...items]),
     education.title,
     ...education.items.flatMap(({ degree, period, school }) => [degree, period, school]),
+    spokenLanguages.title,
+    ...spokenLanguages.items.flatMap(({ language, level }) => [language, level]),
   ];
   return texts.filter(text => !isBlank(text));
 };
 
 /**
- * Lists every link of the CV: the contact details that are links, the site and the profiles of
- * its owner and the proof of its profile.
+ * Lists every link of the CV: the contact details that are links, then the site and the LinkedIn
+ * profile of its owner.
  * @param {CvContent} content - Content of the CV, from `buildCvContent`.
  * @returns {string[]} The URLs, in the order of the page.
  */
 export const listCvLinks = content =>
-  [...content.contacts, ...content.profiles, ...content.profile.proofLinks]
-    .map(({ url }) => url)
-    .filter(Boolean);
+  [...content.contacts, ...content.profiles].map(({ url }) => url).filter(Boolean);
 
 /**
  * Lists the texts that the CV cannot do without, each with its path in the content.
@@ -83,7 +74,7 @@ export const listCvLinks = content =>
  * @returns {[string, string][]} The path and the text of each one, in the order of the page.
  */
 const listRequiredTexts = content => {
-  const { profile, skills, experiences, education } = content;
+  const { profile, experiences, skills, education, spokenLanguages } = content;
   /** @type {[string, string][]} */
   const texts = [
     ['title', content.title],
@@ -91,28 +82,27 @@ const listRequiredTexts = content => {
     ['name', content.name],
     ['jobTitle', content.jobTitle],
     ['labelSeparator', content.labelSeparator],
+    ['conjunction', content.conjunction],
     ['profile.title', profile.title],
-    ['profile.summary', profile.summary],
-    ['profile.proof', profile.proof],
-    ['skills.title', skills.title],
     ['experiences.title', experiences.title],
   ];
   experiences.items.forEach(({ company, roles }, index) => {
     const path = `experiences.items[${index}]`;
     texts.push([`${path}.company`, company]);
-    roles.forEach(({ title, start, end, projects: roleProjects }, roleIndex) => {
+    roles.forEach(({ title, start, end }, roleIndex) => {
       const rolePath = `${path}.roles[${roleIndex}]`;
       texts.push(
         [`${rolePath}.title`, title],
         [`${rolePath}.start`, start],
         [`${rolePath}.end`, end],
       );
-      roleProjects.forEach(({ title: projectTitle }, projectIndex) => {
-        texts.push([`${rolePath}.projects[${projectIndex}].title`, projectTitle]);
-      });
     });
   });
-  texts.push(['education.title', education.title]);
+  texts.push(
+    ['skills.title', skills.title],
+    ['education.title', education.title],
+    ['spokenLanguages.title', spokenLanguages.title],
+  );
   return texts;
 };
 
@@ -163,10 +153,11 @@ export const findMissingCvTexts = content => {
     ['keywords', content.keywords],
     ['contacts', content.contacts],
     ['profiles', content.profiles],
-    ['profile.proofLinks', content.profile.proofLinks],
-    ['skills.items', content.skills.items],
+    ['profile.paragraphs', content.profile.paragraphs],
     ['experiences.items', content.experiences.items],
+    ['skills.items', content.skills.items],
     ['education.items', content.education.items],
+    ['spokenLanguages.items', content.spokenLanguages.items],
   ];
   const emptyLists = requiredLists.filter(([, items]) => items.length === 0).map(([path]) => path);
   const isStackIncomplete = content.stack.length === 0 || content.stack.some(isBlank);
