@@ -1,45 +1,96 @@
 // @ts-check
-import { isFilled, toEntries, toText, toTexts } from './data.mjs';
-import { toLinkText, toLinkUrl } from './links.mjs';
+import { SKILLS_SEPARATOR } from '../constants.mjs';
+import { YEARS_PLACEHOLDER } from './constants.mjs';
+import { isEntry, isFilled, toEntries, toText, toTexts } from './data.mjs';
 
-/** @typedef {import('./types.mjs').CvLabeledLink} CvLabeledLink */
 /** @typedef {import('./types.mjs').CvProfile} CvProfile */
 /** @typedef {import('./types.mjs').CvSkillGroup} CvSkillGroup */
+/** @typedef {import('./types.mjs').CvSpokenLanguage} CvSpokenLanguage */
 
 /**
- * Tells whether a link of the proof can be written: it has a label and a web address.
- * @param {CvLabeledLink} link - Link to check.
- * @returns {boolean} False when its label or its text is empty.
+ * Parameters of {@link writeYears}.
+ * @typedef {object} WriteYearsParams
+ * @property {number} years - Years of experience of the author.
+ * @property {unknown} numberWords - `numberWords` of `scripts/cv/.data/cv.json` in one language:
+ * each number as a word, keyed by its digits.
  */
-const isCompleteLink = ({ label, text }) => isFilled(label) && isFilled(text);
 
 /**
- * Turns the links to the proof of the profile into labeled links, written without their scheme.
- * @param {unknown} links - `proofLinks` of `scripts/cv/.data/cv.json` in one language, each with
- * its `label` and its `url`.
- * @returns {CvLabeledLink[]} The links that have a label and a web address, in order, none when
- * `links` is not a list.
- */
-const buildProofLinks = links =>
-  toEntries(links)
-    .map(({ label, url }) => ({ label: toText(label), text: toLinkText(url), url: toLinkUrl(url) }))
-    .filter(isCompleteLink);
-
-/**
- * Reads the profile that opens the CV: a summary of the role, the scope and the practice of its
- * author, then where to check that practice.
- * @param {Record<string, any>} texts - Texts of the data of the CV in the language.
- * @returns {CvProfile} The profile, with empty texts where the data lacks one.
+ * Writes the years of experience in words, as a CV writes a small number in a sentence.
+ * @param {WriteYearsParams} params
+ * @returns {string} The word of the number, or its digits when the data has no word for it, so
+ * that a later year never leaves a gap in the profile.
  * @example
- * buildProfile(cvData.languages.en).proofLinks[0];
- * // { label: 'Code', text: 'github.com/AIssoufi/issoufi.fr', url: 'https://github.com/…' }
+ * writeYears({ years: 8, numberWords: { 8: 'huit' } }); // 'huit'
+ * writeYears({ years: 21, numberWords: { 8: 'huit' } }); // '21'
  */
-export const buildProfile = texts => ({
-  title: toText(texts.profileTitle),
-  summary: toText(texts.summary),
-  proof: toText(texts.proof),
-  proofLinks: buildProofLinks(texts.proofLinks),
-});
+const writeYears = ({ years, numberWords }) => {
+  const digits = String(years);
+  const word = isEntry(numberWords) ? toText(numberWords[digits]) : '';
+  return isFilled(word) ? word : digits;
+};
+
+/**
+ * Parameters of {@link buildProfile}.
+ * @typedef {object} BuildProfileParams
+ * @property {Record<string, any>} texts - Texts of the data of the CV in the language.
+ * @property {number} years - Years of experience of the author, from `getYearsOfExperience`
+ * (`src/utils/career.ts`), which the summary writes in place of `{years}`.
+ */
+
+/**
+ * Reads the profile that opens the CV: the role, the scope, the practice and the skills of its
+ * author, one short paragraph each, with the years of experience written in words.
+ * @param {BuildProfileParams} params
+ * @returns {CvProfile} The profile, with an empty title and no paragraph where the data lacks
+ * them.
+ * @example
+ * const texts = { profileTitle: 'Profil', summary: ['{years} ans.'], numberWords: { 8: 'huit' } };
+ * buildProfile({ texts, years: 8 }); // { title: 'Profil', paragraphs: ['huit ans.'] }
+ */
+export const buildProfile = ({ texts, years }) => {
+  const yearsText = writeYears({ years, numberWords: texts.numberWords });
+  return {
+    title: toText(texts.profileTitle),
+    paragraphs: toTexts(texts.summary).map(paragraph =>
+      paragraph.replaceAll(YEARS_PLACEHOLDER, yearsText),
+    ),
+  };
+};
+
+/**
+ * Parameters of {@link joinAsSentence}.
+ * @typedef {object} JoinAsSentenceParams
+ * @property {unknown} items - Texts to join, in order.
+ * @property {string} conjunction - What joins the last two, with its spaces, e.g. " et ".
+ */
+
+/**
+ * Joins texts as a sentence writes a list: commas between them, the conjunction before the last.
+ * @param {JoinAsSentenceParams} params
+ * @returns {string} The sentence, `''` when `items` is not a list or holds no text.
+ * @example
+ * joinAsSentence({ items: ['Node.js', 'TypeScript', 'React'], conjunction: ' et ' });
+ * // 'Node.js, TypeScript et React'
+ */
+export const joinAsSentence = ({ items, conjunction }) => {
+  const texts = toTexts(items);
+  const isSingle = texts.length <= 1;
+  if (isSingle) return texts.join('');
+  return `${texts.slice(0, -1).join(SKILLS_SEPARATOR)}${conjunction}${texts.at(-1)}`;
+};
+
+/**
+ * Reads the languages that the author speaks, each with its level.
+ * @param {unknown} spokenLanguages - `spokenLanguages` of `scripts/cv/.data/cv.json` in one
+ * language, each with its `language` and its `level`.
+ * @returns {CvSpokenLanguage[]} The languages that have a name, in order, none when
+ * `spokenLanguages` is not a list.
+ */
+export const buildSpokenLanguages = spokenLanguages =>
+  toEntries(spokenLanguages)
+    .map(({ language, level }) => ({ language: toText(language), level: toText(level) }))
+    .filter(({ language }) => isFilled(language));
 
 /**
  * Tells whether a group of skills can be written: it has a category and a skill.

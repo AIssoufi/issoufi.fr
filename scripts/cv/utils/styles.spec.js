@@ -17,21 +17,42 @@ describe('renderCvStyles', () => {
     expect(styles).toContain(`color: ${theme.colors.accent};`);
   });
 
-  it('draws the mark of the bullet points, which adds no character to the text of the PDF', () => {
-    expect(styles).toMatch(/\.bullets \{\s*list-style: none;/);
-    expect(styles).toMatch(/\.bullets li::before \{\s*content: '';/);
+  it('draws the dot of the bullet points, which adds no character to the text of the PDF', () => {
+    const [dotRule] = styles.match(/\.bullets li::before \{[^}]*\}/);
+
+    expect(styles).toMatch(/\.bullets,\s*\.skills,\s*\.spoken-languages \{\s*list-style: none;/);
+    expect(dotRule).toContain("content: '';");
+    expect(dotRule).toContain(`background-color: ${theme.colors.accent};`);
+  });
+
+  it('draws the rule after each section title, which adds no character to the text either', () => {
+    const [ruleRule] = styles.match(/\.section-title::after \{[^}]*\}/);
+
+    expect(ruleRule).toContain("content: '';");
+    expect(ruleRule).toContain(
+      `border-top: ${CV_LAYOUT.ruleWidth} solid ${theme.colors['accent-soft']};`,
+    );
   });
 
   it('positions no element, which Chromium would paint, so read, after the rest of its page', () => {
     expect(styles).not.toMatch(/position:/);
   });
 
-  it('keeps a role on one page, so that its bullet points never leave its title', () => {
+  it('keeps a role, a bullet point, a skill and a degree on one page each', () => {
     expect(styles).toMatch(/\.role \{[^}]*break-inside: avoid;/);
+    expect(styles).toMatch(/\.bullets li \{[^}]*break-inside: avoid;/);
+    expect(styles).toMatch(/\.skills li \{[^}]*break-inside: avoid;/);
+    expect(styles).toMatch(/\.degree-entry \{[^}]*break-inside: avoid;/);
   });
 
-  it('spreads the contact details over the full width of the header', () => {
-    expect(styles).toMatch(/\.contacts \{[^}]*justify-content: space-between;/);
+  it('never leaves a heading or the header of a role at the foot of a page', () => {
+    expect(styles).toMatch(/h1,\s*h2,\s*h3 \{\s*break-after: avoid;/);
+    expect(styles).toMatch(/\.role-header \{[^}]*break-after: avoid;/);
+  });
+
+  it('writes the job title on the line of the name, and the contact details on one line', () => {
+    expect(styles).toMatch(/\.header-title \{[^}]*align-items: baseline;/);
+    expect(styles).toMatch(/\.contacts \{[^}]*display: flex;/);
   });
 
   it('draws no line under the header, since the title of the first section has its own', () => {
@@ -40,42 +61,32 @@ describe('renderCvStyles', () => {
     expect(headerRule).not.toContain('border');
   });
 
-  it('links the roles of a company on a timeline, with a drawn dot before each title', () => {
-    const [roleRule] = styles.match(/\.role \{[^}]*\}/);
-    const [nextRoleRule] = styles.match(/\.role \+ \.role \{[^}]*\}/);
-    const [dotRule] = styles.match(/\.role-title::before \{[^}]*\}/);
-
-    expect(roleRule).toContain(
-      `border-left: ${CV_LAYOUT.roleLineWidth} solid ${theme.colors['accent-a30']};`,
+  it('writes the technologies of the header and the companies in the accent color', () => {
+    expect(styles).toMatch(
+      new RegExp(`\\.stack-item,\\s*\\.company-name \\{\\s*color: ${theme.colors.accent};`),
     );
-    expect(nextRoleRule).toContain('margin-top: 0;');
-    expect(nextRoleRule).toContain(`padding-top: ${CV_LAYOUT.roleGap};`);
-    expect(dotRule).toContain("content: '';");
-    // Its size holds its ring, so that the title starts where the text of its role does
-    expect(dotRule).toContain('box-sizing: border-box;');
   });
 
-  it('opens each company with a tinted band, which a page break never leaves alone', () => {
-    const [companyNameRule] = styles.match(/\.company-name \{[^}]*\}/);
+  it('writes the period of a role on the right of its title', () => {
+    expect(styles).toMatch(/\.role-header \{[^}]*justify-content: space-between;/);
+  });
 
-    expect(companyNameRule).toContain(`background-color: ${theme.colors['accent-a10']};`);
-    expect(styles).not.toMatch(/\.company \+ \.company \{[^}]*border/);
+  it('writes the skills beside their category, and the languages beside the education', () => {
+    expect(styles).toMatch(
+      new RegExp(
+        `\\.skills li \\{[^}]*grid-template-columns: ${CV_LAYOUT.skillCategoryWidth} 1fr;`,
+      ),
+    );
+    expect(styles).toMatch(/\.bottom-row \{[^}]*grid-template-columns: 2fr 1fr;/);
   });
 
   it('keeps the last word of a paragraph off a line of its own', () => {
     expect(styles).toContain('text-wrap: pretty;');
   });
 
-  it('justifies the profile and the skills, and never hyphenates a word', () => {
-    expect(styles).toMatch(
-      /\.summary,\s*\.summary \+ \.text,\s*\.skills li \{[^}]*text-align: justify;/,
-    );
+  it('aligns every text on the left, and never hyphenates a word', () => {
+    expect(styles).not.toContain('text-align');
     expect(styles).not.toContain('hyphens');
-  });
-
-  it('leaves the paragraphs and the bullet points of the experiences aligned on the left', () => {
-    // The rule of the profile and the skills is the only one that justifies
-    expect(styles.match(/text-align: justify;/g)).toHaveLength(1);
   });
 
   it('prints on A4 paper', () => {

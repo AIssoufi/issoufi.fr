@@ -25,18 +25,28 @@
       "phone": "06 95 75 86 32",
       "location": "Paris",
       "profileTitle": "Profil",
-      "summary": "Développeur fullstack depuis 2018, spécialisé en Node.js, TypeScript et React chez Sewan Groupe. Dans l’équipe core, j’ai modernisé la plateforme SaaS B2B de Sewan (architecture et socle applicatif commun) et je traite aujourd’hui différents sujets produit et techniques. Mes compétences\u00a0: front, back, CI/CD, bases de données, architecture et tests automatisés.",
-      "proof": "Depuis 2023, mon équipe et moi développons avec l’IA\u00a0: GitHub Copilot, puis Cursor, et enfin Claude Code pour le développement agentique. Mon site issoufi.fr est développé par une flotte d’agents Claude Code que je dirige.",
-      "proofLinks": [
-        {
-          "label": "Code",
-          "url": "https://issoufi.fr/code"
-        },
-        {
-          "label": "Méthode",
-          "url": "https://issoufi.fr/method"
-        }
+      "summary": [
+        "Développeur fullstack spécialisé en Node.js, TypeScript et React chez Sewan Groupe avec {years} ans d’expérience.",
+        "Au sein de l’équipe core, j’ai modernisé la plateforme SaaS B2B de Sewan (architecture et socle applicatif commun) et aujourd’hui je traite différents sujets produit et techniques.",
+        "Depuis 2023, mon équipe et moi utilisons l’IA dans nos processus de développement. J’ai commencé par GitHub Copilot puis Cursor et enfin Claude Code pour le développement agentique.",
+        "Mes compétences\u00a0: front, back, CI/CD, bases de données, architecture et tests automatisés."
       ],
+      "numberWords": {
+        "8": "huit",
+        "9": "neuf",
+        "10": "dix",
+        "11": "onze",
+        "12": "douze",
+        "13": "treize",
+        "14": "quatorze",
+        "15": "quinze",
+        "16": "seize",
+        "17": "dix-sept",
+        "18": "dix-huit",
+        "19": "dix-neuf",
+        "20": "vingt"
+      },
+      "conjunction": " et ",
       "skillsTitle": "Compétences",
       "skills": [
         {
@@ -57,14 +67,14 @@
           "category": "Front-end",
           "items": [
             "React avec TypeScript",
-            "gestion d’état (Redux, Pullstate)",
+            "gestion d’état (Redux, Pullstate, etc.)",
             "CSS-in-JS (styled-components)",
-            "intégration de design system (Storybook, paquets versionnés)"
+            "intégration de design system (Storybook, paquets versionnés, etc.)"
           ]
         },
         {
           "category": "Qualité",
-          "items": ["TDD (Vitest, Jest)", "GitLab CI/CD"]
+          "items": ["TDD (Vitest, Jest, etc.)", "GitLab CI/CD"]
         },
         {
           "category": "Cloud",
@@ -94,6 +104,11 @@
           "period": "2014 – 2016",
           "school": "IUT de Nice"
         }
+      ],
+      "languagesTitle": "Langues",
+      "spokenLanguages": [
+        { "language": "Français", "level": "langue maternelle" },
+        { "language": "Anglais", "level": "intermédiaire" }
       ]
     },
     "en": {
@@ -117,18 +132,28 @@
       "phone": "+33 6 95 75 86 32",
       "location": "Paris, France",
       "profileTitle": "Summary",
-      "summary": "Fullstack developer since 2018, specialized in Node.js, TypeScript and React at Sewan Groupe. In the core team, I modernized Sewan's B2B SaaS platform (architecture and shared application foundation) and now handle various product and technical topics. My skills: frontend, backend, CI/CD, databases, architecture and automated testing.",
-      "proof": "Since 2023, my team and I have developed with AI: GitHub Copilot, then Cursor, and finally Claude Code for agentic development. My site issoufi.fr is built by a fleet of Claude Code agents that I direct.",
-      "proofLinks": [
-        {
-          "label": "Code",
-          "url": "https://issoufi.fr/code"
-        },
-        {
-          "label": "Method",
-          "url": "https://issoufi.fr/method"
-        }
+      "summary": [
+        "Fullstack developer specialized in Node.js, TypeScript and React at Sewan Groupe with {years} years of experience.",
+        "In the core team, I modernized Sewan's B2B SaaS platform (architecture and shared application foundation) and now handle various product and technical topics.",
+        "Since 2023, my team and I have used AI in our development processes. I started with GitHub Copilot, then Cursor, and finally Claude Code for agentic development.",
+        "My skills: frontend, backend, CI/CD, databases, architecture and automated testing."
       ],
+      "numberWords": {
+        "8": "eight",
+        "9": "nine",
+        "10": "ten",
+        "11": "eleven",
+        "12": "twelve",
+        "13": "thirteen",
+        "14": "fourteen",
+        "15": "fifteen",
+        "16": "sixteen",
+        "17": "seventeen",
+        "18": "eighteen",
+        "19": "nineteen",
+        "20": "twenty"
+      },
+      "conjunction": " and ",
       "skillsTitle": "Skills",
       "skills": [
         {
@@ -149,14 +174,14 @@
           "category": "Frontend",
           "items": [
             "React with TypeScript",
-            "state management (Redux, Pullstate)",
+            "state management (Redux, Pullstate, etc.)",
             "CSS-in-JS (styled-components)",
-            "design system integration (Storybook, versioned packages)"
+            "design system integration (Storybook, versioned packages, etc.)"
           ]
         },
         {
           "category": "Quality",
-          "items": ["TDD (Vitest, Jest)", "GitLab CI/CD"]
+          "items": ["TDD (Vitest, Jest, etc.)", "GitLab CI/CD"]
         },
         {
           "category": "Cloud",
@@ -186,6 +211,11 @@
           "period": "2014 – 2016",
           "school": "IUT de Nice"
         }
+      ],
+      "languagesTitle": "Languages",
+      "spokenLanguages": [
+        { "language": "French", "level": "native" },
+        { "language": "English", "level": "intermediate" }
       ]
     }
   }

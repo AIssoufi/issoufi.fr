@@ -1,47 +1,118 @@
-import { buildProfile, buildSkillGroups } from './profile.mjs';
+import {
+  buildProfile,
+  buildSkillGroups,
+  buildSpokenLanguages,
+  joinAsSentence,
+} from './profile.mjs';
 
-const CODE_URL = 'https://github.com/AIssoufi/issoufi.fr';
+const NUMBER_WORDS = { 8: 'eight', 9: 'nine' };
 
 describe('buildProfile', () => {
-  it('reads the title, the summary, the proof and its links, written without their scheme', () => {
+  it('reads the title and the paragraphs, the years written in words', () => {
     const texts = {
       profileTitle: 'Summary',
-      summary: 'Senior Frontend Engineer',
-      proof: 'My site is built by agents',
-      proofLinks: [{ label: 'Code', url: CODE_URL }],
+      summary: ['Developer with {years} years of experience.', 'I lead the core team.'],
+      numberWords: NUMBER_WORDS,
     };
 
-    expect(buildProfile(texts)).toEqual({
+    expect(buildProfile({ texts, years: 8 })).toEqual({
       title: 'Summary',
-      summary: 'Senior Frontend Engineer',
-      proof: 'My site is built by agents',
-      proofLinks: [{ label: 'Code', text: 'github.com/AIssoufi/issoufi.fr', url: CODE_URL }],
+      paragraphs: ['Developer with eight years of experience.', 'I lead the core team.'],
     });
   });
 
-  it('gives empty texts and no link when the data has none', () => {
-    expect(buildProfile({})).toEqual({ title: '', summary: '', proof: '', proofLinks: [] });
-  });
+  it('writes the years in every place of a paragraph that asks for them', () => {
+    const texts = { summary: ['{years} years, {years} projects.'], numberWords: NUMBER_WORDS };
 
-  it('gives empty texts for values that are not texts', () => {
-    const texts = { profileTitle: 42, summary: ['Engineer'], proof: null, proofLinks: 'Code' };
-
-    expect(buildProfile(texts)).toEqual({ title: '', summary: '', proof: '', proofLinks: [] });
+    expect(buildProfile({ texts, years: 9 }).paragraphs).toEqual(['nine years, nine projects.']);
   });
 
   it.each([
-    ['without label', { url: CODE_URL }],
-    ['with a blank label', { label: '  ', url: CODE_URL }],
-    ['without URL', { label: 'Code' }],
-    ['with a URL that is not a web address', { label: 'Code', url: 'javascript:alert(1)' }],
-    ['with a URL that is not a text', { label: 'Code', url: 42 }],
-  ])('leaves out a link %s', (_case, link) => {
-    const proofLinks = [link, { label: 'Code', url: CODE_URL }, 'Code', null];
+    ['without a word for the number', NUMBER_WORDS, 21],
+    ['with a blank word', { 21: '  ' }, 21],
+    ['with a word that is not a text', { 21: 21 }, 21],
+    ['without words', undefined, 21],
+    ['with words that are not an object', ['eight'], 21],
+  ])('writes the years in digits %s', (_case, numberWords, years) => {
+    const texts = { summary: ['{years} years.'], numberWords };
 
-    expect(buildProfile({ proofLinks }).proofLinks).toEqual([
-      { label: 'Code', text: 'github.com/AIssoufi/issoufi.fr', url: CODE_URL },
+    expect(buildProfile({ texts, years }).paragraphs).toEqual(['21 years.']);
+  });
+
+  it('leaves out the paragraphs that are blank or not texts', () => {
+    const texts = { summary: ['First.', '', '  ', 42, null, 'Second.'] };
+
+    expect(buildProfile({ texts, years: 8 }).paragraphs).toEqual(['First.', 'Second.']);
+  });
+
+  it.each([{}, { profileTitle: 42, summary: 'Developer.' }, { summary: null }])(
+    'gives an empty title and no paragraph for %j',
+    texts => {
+      expect(buildProfile({ texts, years: 8 })).toEqual({ title: '', paragraphs: [] });
+    },
+  );
+});
+
+describe('joinAsSentence', () => {
+  it.each([
+    [[], ''],
+    [['Node.js'], 'Node.js'],
+    [['Node.js', 'React'], 'Node.js and React'],
+    [['Node.js', 'TypeScript', 'React'], 'Node.js, TypeScript and React'],
+  ])('joins %j as a sentence', (items, sentence) => {
+    expect(joinAsSentence({ items, conjunction: ' and ' })).toBe(sentence);
+  });
+
+  it('leaves out the items that are blank or not texts', () => {
+    const items = ['Node.js', '', ' ', 42, null, 'React'];
+
+    expect(joinAsSentence({ items, conjunction: ' et ' })).toBe('Node.js et React');
+  });
+
+  it.each([undefined, null, 'Node.js', { 0: 'Node.js' }])('gives an empty text for %j', items => {
+    expect(joinAsSentence({ items, conjunction: ' and ' })).toBe('');
+  });
+});
+
+describe('buildSpokenLanguages', () => {
+  it('reads each language with its level, in order', () => {
+    const spokenLanguages = [
+      { language: 'French', level: 'native' },
+      { language: 'English', level: 'intermediate' },
+    ];
+
+    expect(buildSpokenLanguages(spokenLanguages)).toEqual(spokenLanguages);
+  });
+
+  it('keeps a language without level, with an empty level', () => {
+    const spokenLanguages = [{ language: 'French' }, { language: 'English', level: 42 }];
+
+    expect(buildSpokenLanguages(spokenLanguages)).toEqual([
+      { language: 'French', level: '' },
+      { language: 'English', level: '' },
     ]);
   });
+
+  it.each([
+    ['without name', { level: 'native' }],
+    ['with a blank name', { language: '  ', level: 'native' }],
+    ['with a name that is not a text', { language: 42, level: 'native' }],
+    ['that is not an object', 'French'],
+    ['that is null', null],
+  ])('leaves out a language %s', (_case, entry) => {
+    const spokenLanguages = [entry, { language: 'English', level: 'intermediate' }];
+
+    expect(buildSpokenLanguages(spokenLanguages)).toEqual([
+      { language: 'English', level: 'intermediate' },
+    ]);
+  });
+
+  it.each([undefined, null, 42, 'French', { language: 'French' }])(
+    'gives no language for %j',
+    spokenLanguages => {
+      expect(buildSpokenLanguages(spokenLanguages)).toEqual([]);
+    },
+  );
 });
 
 describe('buildSkillGroups', () => {

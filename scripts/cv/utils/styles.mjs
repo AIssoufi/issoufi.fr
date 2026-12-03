@@ -13,10 +13,11 @@ import { CV_LAYOUT, CV_PAPER_FORMAT } from '../constants.mjs';
 
 /**
  * Builds the style sheet of the CV from the design tokens of the site and the print sizes of
- * {@link CV_LAYOUT}: a sober A4 layout, dark text on white paper with the plum of the site for the
- * name, the section titles, the bands of the companies, the icons of the contact details and the
- * links, in one column. Ligatures are turned off, so a search for "fi" finds the text in every PDF
- * reader. A missing token shows as `undefined` in it.
+ * {@link CV_LAYOUT}: the one-page A4 layout of the site owner, dark text on white paper with the
+ * plum of the site for the name, the technologies of the header, the section titles, the
+ * companies, the icons of the contact details and the dots of the bullet points, in one column
+ * that ends with the education beside the spoken languages. Ligatures are turned off, so a search
+ * for "fi" finds the text in every PDF reader. A missing token shows as `undefined` in it.
  * @param {CvTheme} theme - Design tokens of the site.
  * @returns {string} The CSS of the page.
  * @example
@@ -56,8 +57,6 @@ export const renderCvStyles = theme => {
       h1,
       h2,
       h3,
-      h4,
-      h5,
       p,
       ul {
         margin: 0;
@@ -65,20 +64,24 @@ export const renderCvStyles = theme => {
       }
       h1,
       h2,
-      h3,
-      h4,
-      h5 {
+      h3 {
         break-after: avoid;
       }
       a {
-        color: ${colors.accent};
+        color: inherit;
         text-decoration: none;
       }
       strong {
         color: ${ink};
         font-weight: ${fontWeights.bold};
       }
-      /* No line under the header: the title of the first section has its own. */
+      /* The name, then the job title and the technologies on the same baseline. */
+      .header-title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: ${CV_LAYOUT.nameGap};
+      }
       .header {
         padding-bottom: ${CV_LAYOUT.headerMarginBottom};
       }
@@ -92,18 +95,19 @@ export const renderCvStyles = theme => {
       .job-title {
         color: ${ink};
         font-size: ${CV_LAYOUT.jobTitleFontSize};
-        font-weight: ${fontWeights.medium};
+        font-weight: ${fontWeights.bold};
       }
-      /* The contact details spread over the full width of the header, on one line. */
+      .stack-item,
+      .company-name {
+        color: ${colors.accent};
+      }
       .contacts {
         display: flex;
         flex-wrap: wrap;
-        justify-content: space-between;
         column-gap: ${CV_LAYOUT.contactGap};
         margin-top: ${CV_LAYOUT.itemGap};
         list-style: none;
         font-size: ${CV_LAYOUT.contactFontSize};
-        font-weight: ${fontWeights.medium};
       }
       .contacts li {
         display: flex;
@@ -119,77 +123,35 @@ export const renderCvStyles = theme => {
       .section {
         margin-top: ${CV_LAYOUT.sectionMarginTop};
       }
+      /* A thin rule fills the rest of the line of each section title. It is drawn, so it adds no
+         character to the text of the PDF. */
       .section-title {
+        display: flex;
+        align-items: center;
+        column-gap: ${CV_LAYOUT.sectionRuleGap};
         margin-bottom: ${CV_LAYOUT.sectionTitleMarginBottom};
-        padding-bottom: ${CV_LAYOUT.blockGap};
-        border-bottom: ${CV_LAYOUT.ruleWidth} solid ${colors['accent-soft']};
         color: ${colors.accent};
         font-size: ${CV_LAYOUT.sectionTitleFontSize};
         font-weight: ${fontWeights.bold};
         letter-spacing: ${letterSpacings[8]};
         text-transform: uppercase;
       }
-      .company + .company {
-        margin-top: ${CV_LAYOUT.companyGap};
+      .section-title::after {
+        content: '';
+        flex: 1;
+        border-top: ${CV_LAYOUT.ruleWidth} solid ${colors['accent-soft']};
       }
-      .company-name,
-      .role-title,
-      .degree {
-        color: ${ink};
-        font-size: ${CV_LAYOUT.roleFontSize};
-        font-weight: ${fontWeights.bold};
-      }
-      /* A tinted band opens each company, so that the eye sees where the next one starts, even at
-         the top of a page, where a rule between two companies would hang alone. */
-      .company-name {
-        padding: ${CV_LAYOUT.companyBandPadding};
-        border-left: ${CV_LAYOUT.companyBandRuleWidth} solid ${colors.accent};
-        background-color: ${colors['accent-a10']};
-        color: ${colors.accent};
-        font-size: ${CV_LAYOUT.companyFontSize};
-      }
-      .details,
-      .period,
-      .technologies {
-        color: ${colors['shade-a65']};
-        font-size: ${CV_LAYOUT.detailsFontSize};
-        font-weight: ${fontWeights.medium};
+      .text + .text {
+        margin-top: ${CV_LAYOUT.itemGap};
       }
       /* A role that fits on a page stays on one, so that a parser that reads page by page never
-         parts its bullet points from its title. Its line sits half a dot inside the page, whose
-         margin Chromium does not print. */
+         parts its bullet points from its title. */
       .role {
-        margin-top: ${CV_LAYOUT.itemGap};
-        margin-left: calc(${CV_LAYOUT.roleDotSize} / 2 - ${CV_LAYOUT.roleLineWidth} / 2);
-        padding-left: ${CV_LAYOUT.roleIndent};
-        border-left: ${CV_LAYOUT.roleLineWidth} solid ${colors['accent-a30']};
         break-inside: avoid;
       }
-      /* The roles of a company are the steps of a timeline, as on the Experiences page: the space
-         between two of them is padding, so that the line runs on from one dot to the next. */
-      .role + .role {
-        margin-top: 0;
-        padding-top: ${CV_LAYOUT.roleGap};
-      }
-      /* The dot of a role, centered on the line, before its title. Its margins add up to no width,
-         so the title starts where its text would: its size holds its ring, since the reset of the
-         box sizing above does not reach pseudo-elements. */
-      .role-title::before {
-        content: '';
-        display: inline-block;
-        box-sizing: border-box;
-        width: ${CV_LAYOUT.roleDotSize};
-        height: ${CV_LAYOUT.roleDotSize};
-        margin-left: calc(
-          -${CV_LAYOUT.roleIndent} - ${CV_LAYOUT.roleLineWidth} / 2 - ${CV_LAYOUT.roleDotSize} / 2
-        );
-        margin-right: calc(
-          ${CV_LAYOUT.roleIndent} + ${CV_LAYOUT.roleLineWidth} / 2 - ${CV_LAYOUT.roleDotSize} / 2
-        );
-        border: ${CV_LAYOUT.roleDotRingWidth} solid ${paper};
-        border-radius: 50%;
-        background-color: ${colors.accent};
-        vertical-align: middle;
+      .role + .role,
+      .company + .company {
+        margin-top: ${CV_LAYOUT.roleGap};
       }
       .role-header {
         display: flex;
@@ -198,79 +160,69 @@ export const renderCvStyles = theme => {
         gap: ${CV_LAYOUT.contactGap};
         break-after: avoid;
       }
+      .role-title,
+      .degree {
+        color: ${ink};
+        font-size: ${CV_LAYOUT.roleFontSize};
+        font-weight: ${fontWeights.bold};
+      }
+      .details,
+      .period,
+      .technologies {
+        color: ${colors['shade-a65']};
+        font-size: ${CV_LAYOUT.detailsFontSize};
+      }
       .period {
         flex-shrink: 0;
       }
-      .text,
+      .role .text,
       .bullets,
       .technologies {
         margin-top: ${CV_LAYOUT.blockGap};
       }
-      .bullets {
+      .bullets,
+      .skills,
+      .spoken-languages {
         list-style: none;
       }
-      /* The long lines of the profile and the skills are justified. The shorter ones of the
-         experiences stay aligned on the left, since justifying them would stretch their spaces,
-         and a hyphenated word would reach the text of the PDF cut in two. */
-      .summary,
-      .summary + .text,
-      .skills li {
-        text-align: justify;
-      }
       /* No element that holds text is positioned: Chromium paints a positioned one after the rest
-         of its page, so the text of the PDF would read it there. The mark is drawn, so it adds no
+         of its page, so the text of the PDF would read it there. The dot is drawn, so it adds no
          character to that text either. */
       .bullets li {
         padding-left: ${CV_LAYOUT.bulletIndent};
         text-indent: -${CV_LAYOUT.bulletIndent};
+        break-inside: avoid;
       }
       .bullets li::before {
         content: '';
         display: inline-block;
-        width: ${CV_LAYOUT.bulletMarkSize};
-        height: ${CV_LAYOUT.bulletMarkSize};
-        margin-right: calc(${CV_LAYOUT.bulletIndent} - ${CV_LAYOUT.bulletMarkSize});
-        border-top: ${CV_LAYOUT.bulletMarkWidth} solid ${colors.accent};
-        border-right: ${CV_LAYOUT.bulletMarkWidth} solid ${colors.accent};
-        vertical-align: ${CV_LAYOUT.bulletMarkRaise};
-        transform: translateX(-${CV_LAYOUT.bulletMarkWidth}) rotate(45deg);
+        width: ${CV_LAYOUT.bulletDotSize};
+        height: ${CV_LAYOUT.bulletDotSize};
+        margin-right: calc(${CV_LAYOUT.bulletIndent} - ${CV_LAYOUT.bulletDotSize});
+        border-radius: 50%;
+        background-color: ${colors.accent};
+        vertical-align: ${CV_LAYOUT.bulletDotRaise};
       }
-      .bullets li {
+      /* The categories in a column, their skills beside them. */
+      .skills li {
+        display: grid;
+        grid-template-columns: ${CV_LAYOUT.skillCategoryWidth} 1fr;
         break-inside: avoid;
-      }
-      .project {
-        margin-top: ${CV_LAYOUT.itemGap};
-        padding-left: ${CV_LAYOUT.projectIndent};
-        border-left: ${CV_LAYOUT.projectRuleWidth} solid ${colors['accent-a30']};
-        break-inside: avoid;
-      }
-      .project-title {
-        color: ${ink};
-        font-size: ${CV_LAYOUT.bodyFontSize};
-        font-weight: ${fontWeights.bold};
-      }
-      .state {
-        color: ${colors.accent};
-        font-weight: ${fontWeights.medium};
-      }
-      .skills,
-      .labeled-links {
-        list-style: none;
       }
       .skills li + li {
         margin-top: ${CV_LAYOUT.blockGap};
       }
-      .labeled-links {
-        display: flex;
-        flex-wrap: wrap;
-        column-gap: ${CV_LAYOUT.contactGap};
-        margin-top: ${CV_LAYOUT.blockGap};
-      }
-      .degree-entry + .degree-entry {
-        margin-top: ${CV_LAYOUT.itemGap};
+      /* The education, then the spoken languages in a narrower column beside it. */
+      .bottom-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        column-gap: ${CV_LAYOUT.bottomRowGap};
       }
       .degree-entry {
         break-inside: avoid;
+      }
+      .degree-entry + .degree-entry {
+        margin-top: ${CV_LAYOUT.itemGap};
       }
 `;
 };

@@ -5,8 +5,6 @@ const TEXTS = {
   'cvLink.documentName': 'CV',
   'exp.pageTitle': 'Expériences',
   'exp.acme.name': 'Acme',
-  'exp.acme.contract': 'CDI',
-  'exp.acme.city': 'Paris (75)',
   'exp.acme.title': 'Développeur',
   'exp.acme.start': 'juin 2021',
   'exp.acme.end': 'Aujourd’hui',
@@ -14,11 +12,10 @@ const TEXTS = {
   'exp.acme.introStrong': 'Rocket',
   'exp.acme.b1': 'Premier point',
   'exp.acme.b2': 'Deuxième point',
-  'exp.acme.b3': 'Troisième point',
-  'exp.acme.cvIntro': 'Rocket, en bref',
-  'exp.acme.cvB1': 'Point du CV',
   'exp.acme.proj1Title': 'Fusée',
   'exp.acme.proj1State': 'En production',
+  'exp.acme.proj1Desc': 'Une fusée réutilisable',
+  'exp.initech.name': 'Initech',
 };
 
 /** Translates a key of {@link TEXTS}, `''` for any other value, as `translateKey` does. */
@@ -28,8 +25,6 @@ const translate = key => TEXTS[key] ?? '';
 const ACME = {
   id: 'acme',
   nameKey: 'exp.acme.name',
-  contractKey: 'exp.acme.contract',
-  cityKey: 'exp.acme.city',
   roles: [
     {
       titleKey: 'exp.acme.title',
@@ -41,12 +36,31 @@ const ACME = {
         {
           titleKey: 'exp.acme.proj1Title',
           stateKey: 'exp.acme.proj1State',
+          description: [{ key: 'exp.acme.proj1Desc' }],
+          bulletKeys: ['exp.acme.b2'],
           technologies: ['Vite'],
         },
       ],
       technologies: ['React.js', 'TypeScript'],
     },
   ],
+};
+
+/** The bullet point of the role of {@link ACME}. */
+const ROLE_BULLET = [{ text: 'Premier point', isStrong: false }];
+
+/**
+ * Builds the bullet points of a role of {@link ACME} with the given projects.
+ * @param {{ projects: unknown, labelSeparator?: string }} params
+ */
+const buildProjectBullets = ({ projects, labelSeparator = ' : ' }) => {
+  const role = { ...ACME.roles[0], bulletKeys: [], projects };
+  const [{ roles }] = buildExperiences({
+    translate,
+    experiences: [{ ...ACME, roles: [role] }],
+    labelSeparator,
+  });
+  return roles[0].bullets;
 };
 
 /** Texts of the home page, from `getHomeTexts`. */
@@ -74,9 +88,9 @@ const CV_DATA = {
       phone: '06 00 00 00 00',
       location: 'Paris',
       profileTitle: 'Profil',
-      summary: 'Développeur front-end',
-      proof: 'Mon site est développé par des agents',
-      proofLinks: [{ label: 'Code', url: 'https://github.com/AIssoufi/site' }],
+      summary: ['Développeur depuis {years} ans.', '', 'Mon site est développé par des agents.'],
+      numberWords: { 8: 'huit' },
+      conjunction: ' et ',
       skillsTitle: 'Compétences',
       skills: [{ category: 'Qualité', items: ['Tests unitaires', '', 42] }, 'Tests'],
       educationTitle: 'Formation',
@@ -89,6 +103,12 @@ const CV_DATA = {
         },
         { period: '2013 – 2014' },
         'Master',
+      ],
+      languagesTitle: 'Langues',
+      spokenLanguages: [
+        { language: 'Français', level: 'langue maternelle' },
+        { level: 'courant' },
+        'Anglais',
       ],
     },
   },
@@ -103,6 +123,7 @@ const PARAMS = {
   experiences: [ACME],
   siteUrl: 'https://issoufi.fr/',
   linkedInUrl: 'https://www.linkedin.com/in/adam/',
+  years: 8,
 };
 
 /** Links of the header to the site and LinkedIn that {@link PARAMS} give. */
@@ -112,11 +133,10 @@ const PROFILES = [
 ];
 
 describe('buildExperiences', () => {
-  it('translates the company, its roles and their projects', () => {
-    expect(buildExperiences({ translate, experiences: [ACME] })).toEqual([
+  it('translates the company and its roles, each project as a bullet point after the others', () => {
+    expect(buildExperiences({ translate, experiences: [ACME], labelSeparator: ' : ' })).toEqual([
       {
         company: 'Acme',
-        details: 'CDI\u00a0· Paris (75)',
         roles: [
           {
             title: 'Développeur',
@@ -127,15 +147,13 @@ describe('buildExperiences', () => {
               { text: 'Développement de ', isStrong: false },
               { text: 'Rocket', isStrong: true },
             ],
-            bullets: ['Premier point'],
-            projects: [
-              {
-                title: 'Fusée',
-                state: 'En production',
-                description: [],
-                bullets: [],
-                technologies: ['Vite'],
-              },
+            bullets: [
+              ROLE_BULLET,
+              [
+                { text: 'Fusée', isStrong: true },
+                { text: ' : ', isStrong: false },
+                { text: 'Une fusée réutilisable', isStrong: false },
+              ],
             ],
             technologies: ['React.js', 'TypeScript'],
           },
@@ -144,14 +162,55 @@ describe('buildExperiences', () => {
     ]);
   });
 
-  it('leaves out of the details a contract type or a city without translation', () => {
-    const [{ details }] = buildExperiences({
-      translate,
-      experiences: [{ ...ACME, contractKey: 'exp.unknown' }],
-    });
+  it('separates the name of a project from its description with a colon by default', () => {
+    const [{ roles }] = buildExperiences({ translate, experiences: [ACME] });
 
-    expect(details).toBe('Paris (75)');
+    expect(roles[0].bullets[1][1]).toEqual({ text: ': ', isStrong: false });
   });
+
+  it.each([
+    [
+      'its name alone when it has no description',
+      { titleKey: 'exp.acme.proj1Title' },
+      [{ text: 'Fusée', isStrong: true }],
+    ],
+    [
+      'its name alone when its description has no translation',
+      { titleKey: 'exp.acme.proj1Title', description: [{ key: 'exp.unknown' }] },
+      [{ text: 'Fusée', isStrong: true }],
+    ],
+    [
+      'its description alone when it has no name',
+      { description: [{ key: 'exp.acme.proj1Desc' }] },
+      [{ text: 'Une fusée réutilisable', isStrong: false }],
+    ],
+    [
+      'its description alone when its name has no translation',
+      { titleKey: 'exp.unknown', description: [{ key: 'exp.acme.proj1Desc' }] },
+      [{ text: 'Une fusée réutilisable', isStrong: false }],
+    ],
+  ])('writes a project with %s', (_case, project, bullet) => {
+    expect(buildProjectBullets({ projects: [project] })).toEqual([bullet]);
+  });
+
+  it('writes no bullet point for a project without name nor description', () => {
+    const projects = [{ stateKey: 'exp.acme.proj1State', technologies: ['Vite'] }];
+
+    expect(buildProjectBullets({ projects })).toEqual([]);
+  });
+
+  it('leaves out the projects that are not objects', () => {
+    const projects = [null, 'Fusée', ['exp.acme.proj1Title'], { titleKey: 'exp.acme.proj1Title' }];
+
+    expect(buildProjectBullets({ projects })).toEqual([[{ text: 'Fusée', isStrong: true }]]);
+  });
+
+  it.each([undefined, null, 'exp.acme.proj1Title', {}])(
+    'writes no project bullet point for the projects %j, which are no list',
+    projects => {
+      expect(buildProjectBullets({ projects })).toEqual([]);
+    },
+  );
 
   it('leaves out the pieces, bullet points and technologies that are empty or not texts', () => {
     const role = {
@@ -162,142 +221,24 @@ describe('buildExperiences', () => {
     const [{ roles }] = buildExperiences({ translate, experiences: [{ ...ACME, roles: [role] }] });
 
     expect(roles[0].intro).toEqual([{ text: 'Développement de ', isStrong: false }]);
-    expect(roles[0].bullets).toEqual(['Premier point']);
+    expect(roles[0].bullets).toEqual([ROLE_BULLET]);
     expect(roles[0].technologies).toEqual(['React.js']);
   });
 
-  describe('the texts of the CV', () => {
-    /** Bullet points of a role and of its project, built from the given lists of keys. */
-    const buildBullets = ({ bulletKeys, cvBulletKeys }) => {
-      const entry = { bulletKeys, cvBulletKeys };
-      const [{ roles }] = buildExperiences({
-        translate,
-        experiences: [{ roles: [{ ...entry, projects: [entry] }] }],
-      });
-      return { role: roles[0].bullets, project: roles[0].projects[0].bullets };
-    };
+  it('leaves out a company that the Experiences page shows alone', () => {
+    const initech = { ...ACME, nameKey: 'exp.initech.name', cvHidden: true };
 
-    /** The role of {@link ACME}, as the CV writes it with the given fields. */
-    const buildAcmeRole = fields => {
-      const [{ roles }] = buildExperiences({
-        translate,
-        experiences: [{ ...ACME, roles: [{ ...ACME.roles[0], ...fields }] }],
-      });
-      return roles[0];
-    };
+    expect(
+      buildExperiences({ translate, experiences: [initech, ACME] }).map(({ company }) => company),
+    ).toEqual(['Acme']);
+  });
 
-    const BULLET_KEYS = ['exp.acme.b1', 'exp.acme.b2', 'exp.acme.b3'];
-    const SITE_INTRO = [
-      { text: 'Développement de ', isStrong: false },
-      { text: 'Rocket', isStrong: true },
-    ];
-    const SITE_PROJECTS = [
-      {
-        title: 'Fusée',
-        state: 'En production',
-        description: [],
-        bullets: [],
-        technologies: ['Vite'],
-      },
-    ];
-    const NO_LISTS = [[undefined], [null], ['exp.acme.b1'], [{}]];
+  it.each([false, 'true', 1, null])('keeps a company whose cvHidden is %j', cvHidden => {
+    const initech = { ...ACME, nameKey: 'exp.initech.name', cvHidden };
 
-    it('writes the bullet points of the CV in their own order', () => {
-      expect(
-        buildBullets({ bulletKeys: BULLET_KEYS, cvBulletKeys: ['exp.acme.b3', 'exp.acme.b1'] }),
-      ).toEqual({
-        role: ['Troisième point', 'Premier point'],
-        project: ['Troisième point', 'Premier point'],
-      });
-    });
-
-    it('writes a bullet point of the CV only, which the site does not show', () => {
-      expect(
-        buildBullets({ bulletKeys: BULLET_KEYS, cvBulletKeys: ['exp.acme.cvB1', 'exp.acme.b2'] }),
-      ).toEqual({
-        role: ['Point du CV', 'Deuxième point'],
-        project: ['Point du CV', 'Deuxième point'],
-      });
-    });
-
-    it('leaves out a bullet point of the CV without translation', () => {
-      expect(
-        buildBullets({ bulletKeys: BULLET_KEYS, cvBulletKeys: ['exp.unknown', 'exp.acme.b1'] }),
-      ).toEqual({ role: ['Premier point'], project: ['Premier point'] });
-    });
-
-    it('writes no bullet point for an empty list of the CV', () => {
-      expect(buildBullets({ bulletKeys: BULLET_KEYS, cvBulletKeys: [] })).toEqual({
-        role: [],
-        project: [],
-      });
-    });
-
-    it.each(NO_LISTS)(
-      'writes every bullet point of the site when those of the CV are %j, which is no list',
-      cvBulletKeys => {
-        const bullets = ['Premier point', 'Deuxième point', 'Troisième point'];
-        expect(buildBullets({ bulletKeys: BULLET_KEYS, cvBulletKeys })).toEqual({
-          role: bullets,
-          project: bullets,
-        });
-      },
-    );
-
-    it.each([[undefined], [null], ['exp.acme.b1']])(
-      'writes the bullet points of the CV when those of the site are %j, which is no list',
-      bulletKeys => {
-        expect(buildBullets({ bulletKeys, cvBulletKeys: ['exp.acme.b1'] })).toEqual({
-          role: ['Premier point'],
-          project: ['Premier point'],
-        });
-      },
-    );
-
-    it('writes the introduction of the CV instead of that of the site', () => {
-      const role = buildAcmeRole({
-        cvIntro: [{ key: 'exp.acme.cvIntro' }, { key: 'exp.acme.introStrong', isStrong: true }],
-      });
-
-      expect(role.intro).toEqual([
-        { text: 'Rocket, en bref', isStrong: false },
-        { text: 'Rocket', isStrong: true },
-      ]);
-    });
-
-    it('writes the projects of the CV instead of those of the site', () => {
-      const role = buildAcmeRole({ cvProjects: [{ titleKey: 'exp.acme.proj1Title' }] });
-
-      expect(role.projects).toEqual([
-        { title: 'Fusée', state: '', description: [], bullets: [], technologies: [] },
-      ]);
-    });
-
-    it('writes the technologies of the CV instead of those of the site', () => {
-      expect(buildAcmeRole({ cvTechnologies: ['React.js', ''] }).technologies).toEqual([
-        'React.js',
-      ]);
-    });
-
-    it('leaves the introduction, the projects and the technologies out for empty lists', () => {
-      const role = buildAcmeRole({ cvIntro: [], cvProjects: [], cvTechnologies: [] });
-
-      expect(role).toMatchObject({ intro: [], projects: [], technologies: [] });
-      expect(role.bullets).toEqual(['Premier point']);
-    });
-
-    it.each(NO_LISTS)(
-      'writes the introduction, the projects and the technologies of the site for %j',
-      value => {
-        const role = buildAcmeRole({ cvIntro: value, cvProjects: value, cvTechnologies: value });
-
-        expect(role).toMatchObject({
-          intro: SITE_INTRO,
-          projects: SITE_PROJECTS,
-          technologies: ['React.js', 'TypeScript'],
-        });
-      },
-    );
+    expect(
+      buildExperiences({ translate, experiences: [initech, ACME] }).map(({ company }) => company),
+    ).toEqual(['Initech', 'Acme']);
   });
 
   it('gives empty texts to a role without keys', () => {
@@ -311,7 +252,6 @@ describe('buildExperiences', () => {
         end: '',
         intro: [],
         bullets: [],
-        projects: [],
         technologies: [],
       },
     ]);
@@ -438,40 +378,56 @@ describe('buildCvContent', () => {
   it('titles the sections with the texts of the site and of the data of the CV', () => {
     const content = buildCvContent(PARAMS);
 
-    expect(content.experiences.title).toBe('Expériences');
     expect(content.profile.title).toBe('Profil');
+    expect(content.experiences.title).toBe('Expériences');
     expect(content.skills.title).toBe('Compétences');
     expect(content.education.title).toBe('Formation');
+    expect(content.spokenLanguages.title).toBe('Langues');
   });
 
-  it('writes the profile and the separator of its labels from the data of the CV', () => {
+  it('writes the profile, the years in words, from the data of the CV', () => {
+    expect(buildCvContent(PARAMS).profile).toEqual({
+      title: 'Profil',
+      paragraphs: ['Développeur depuis huit ans.', 'Mon site est développé par des agents.'],
+    });
+  });
+
+  it('writes the years of experience in digits when the data has no word for them', () => {
+    const [paragraph] = buildCvContent({ ...PARAMS, years: 21 }).profile.paragraphs;
+
+    expect(paragraph).toBe('Développeur depuis 21 ans.');
+  });
+
+  it('gives the separator of the labels and the conjunction of the data of the CV', () => {
     const content = buildCvContent(PARAMS);
 
     expect(content.labelSeparator).toBe(' : ');
-    expect(content.profile).toEqual({
-      title: 'Profil',
-      summary: 'Développeur front-end',
-      proof: 'Mon site est développé par des agents',
-      proofLinks: [
-        {
-          label: 'Code',
-          text: 'github.com/AIssoufi/site',
-          url: 'https://github.com/AIssoufi/site',
-        },
-      ],
-    });
+    expect(content.conjunction).toBe(' et ');
+  });
+
+  it('separates the name of a project from its description with the separator of the labels', () => {
+    const cvData = {
+      ...CV_DATA,
+      languages: { fr: { ...CV_DATA.languages.fr, labelSeparator: ': ' } },
+    };
+    const [{ roles }] = buildCvContent({ ...PARAMS, cvData }).experiences.items;
+
+    expect(roles[0].bullets[1][1]).toEqual({ text: ': ', isStrong: false });
   });
 
   it('leaves out the projects of the Projects page, older than the experiences', () => {
     expect(buildCvContent(PARAMS)).not.toHaveProperty('projects');
   });
 
-  it('keeps the skills and the degrees that are filled, a degree without its description', () => {
+  it('keeps the skills, the degrees and the languages that are filled', () => {
     const content = buildCvContent(PARAMS);
 
     expect(content.skills.items).toEqual([{ category: 'Qualité', items: ['Tests unitaires'] }]);
     expect(content.education.items).toEqual([
       { degree: 'DUT Informatique', period: '2014 – 2016', school: 'IUT de Nice' },
+    ]);
+    expect(content.spokenLanguages.items).toEqual([
+      { language: 'Français', level: 'langue maternelle' },
     ]);
   });
 
@@ -483,9 +439,11 @@ describe('buildCvContent', () => {
       expect(content.contacts).toEqual([]);
       expect(content.profiles).toEqual(PROFILES);
       expect(content.labelSeparator).toBe('');
-      expect(content.profile).toEqual({ title: '', summary: '', proof: '', proofLinks: [] });
+      expect(content.conjunction).toBe('');
+      expect(content.profile).toEqual({ title: '', paragraphs: [] });
       expect(content.skills).toEqual({ title: '', items: [] });
       expect(content.education).toEqual({ title: '', items: [] });
+      expect(content.spokenLanguages).toEqual({ title: '', items: [] });
     },
   );
 

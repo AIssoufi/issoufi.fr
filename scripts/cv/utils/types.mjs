@@ -16,16 +16,6 @@
  */
 
 /**
- * A project carried out within a role.
- * @typedef {object} CvProject
- * @property {string} title - Name of the project.
- * @property {string} state - Its status, e.g. "En production", `''` without one.
- * @property {CvTextSegment[]} description - Its description, piece by piece.
- * @property {string[]} bullets - Bullet points under the description.
- * @property {string[]} technologies - Technologies of the project.
- */
-
-/**
  * One job at a company.
  * @typedef {object} CvRole
  * @property {string} title - Job title.
@@ -35,8 +25,9 @@
  * @property {string} start - Start of the job, e.g. "juin 2021".
  * @property {string} end - End of the job, or "Aujourd’hui".
  * @property {CvTextSegment[]} intro - Introduction of the role, piece by piece.
- * @property {string[]} bullets - Bullet points under the introduction.
- * @property {CvProject[]} projects - Projects of the role.
+ * @property {CvTextSegment[][]} bullets - Bullet points under the introduction, each piece by
+ * piece: the bullet points of the role, then one per project, its name in bold before its
+ * description, e.g. "**Eurovent Certita Certification** : …".
  * @property {string[]} technologies - Technologies of the role.
  */
 
@@ -44,7 +35,6 @@
  * One company of the experiences, with its roles, most recent first.
  * @typedef {object} CvExperience
  * @property {string} company - Name of the company.
- * @property {string} details - Contract type and city, e.g. "CDI · Paris (75)".
  * @property {CvRole[]} roles - Roles at the company.
  */
 
@@ -62,21 +52,11 @@
  */
 
 /**
- * A link that a label introduces, e.g. "Code : github.com/AIssoufi/issoufi.fr".
- * @typedef {object} CvLabeledLink
- * @property {string} label - What the link leads to, e.g. "Code".
- * @property {string} text - Text of the link: its web address without its scheme.
- * @property {string} url - URL it opens.
- */
-
-/**
  * The profile that opens the CV.
  * @typedef {object} CvProfile
  * @property {string} title - Title of the section, e.g. "Profil".
- * @property {string} summary - Role, scope and practice of the author, in three or four lines.
- * @property {string} proof - How the author develops with AI agents, and where a reader can check
- * it.
- * @property {CvLabeledLink[]} proofLinks - Links to that proof, each after its label.
+ * @property {string[]} paragraphs - Role, scope, practice and skills of the author, one short
+ * paragraph each, the years of experience written in words.
  */
 
 /**
@@ -92,6 +72,14 @@
  * @property {string} degree - Name of the degree.
  * @property {string} period - Years of study, e.g. "2016 – 2019".
  * @property {string} school - School or university.
+ */
+
+/**
+ * A language that the author speaks.
+ * @typedef {object} CvSpokenLanguage
+ * @property {string} language - Name of the language, e.g. "Anglais".
+ * @property {string} level - How well the author speaks it, e.g. "intermédiaire", `''` without
+ * one.
  */
 
 /**
@@ -114,19 +102,25 @@
  * CV writes and that recruiting tools search, e.g. `React`.
  * @property {string} labelSeparator - What separates a label from the text it introduces, e.g.
  * the no-break space, the colon and the space of French.
+ * @property {string} conjunction - What joins the last two items of a list written as a
+ * sentence, with its spaces, e.g. " et ".
  * @property {string} name - Name of the site's author.
  * @property {string} jobTitle - Job title, from the data of the CV: more senior than the one of
  * the home page.
  * @property {string[]} stack - Technologies under the job title of the home page, in order,
- * which follow the job title on its line. The CV leaves out the line under them, which lists
- * the kinds of projects of a freelancer.
+ * which the CV writes after the job title on its line, as a sentence joined with the
+ * conjunction. The CV leaves out the line under them, which lists the kinds of projects of a
+ * freelancer.
  * @property {CvLink[]} contacts - Contact details, links or not: email, phone and city.
  * @property {CvLink[]} profiles - Links to the site and the LinkedIn profile of its owner, after
  * the contact details on their line.
  * @property {CvProfile} profile - Profile that opens the CV, from the data of the CV.
+ * @property {CvSection<CvExperience>} experiences - Experiences of the Experiences page, but
+ * the companies that it marks `cvHidden`.
  * @property {CvSection<CvSkillGroup>} skills - Skills by category, from the data of the CV.
- * @property {CvSection<CvExperience>} experiences - Experiences of the Experiences page.
  * @property {CvSection<CvDegree>} education - Degrees, from the data of the CV.
+ * @property {CvSection<CvSpokenLanguage>} spokenLanguages - Languages that the author speaks,
+ * from the data of the CV.
  */
 
 export {};
