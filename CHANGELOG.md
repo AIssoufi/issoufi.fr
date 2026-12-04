@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.14.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.13.0...v1.14.0) (2026-12-04)
+
+
+### Features
+
+* count the years of experience from 2017 ([bdef154](https://github.com/AIssoufi/issoufi.fr/commit/bdef15410be5eec2cefc9c27b48dd1c29c785bba))
+* redesign the site as one page of sections ([b1e3e66](https://github.com/AIssoufi/issoufi.fr/commit/b1e3e66569369b0c7f00c86affe09b9fcd62da7d))
+* set the texts in Inter, Space Grotesk and JetBrains Mono ([2884969](https://github.com/AIssoufi/issoufi.fr/commit/28849697afb648dc2966af6fa234e559567721dc))
+
+
+### Bug Fixes
+
+* write the name as Issoufi ADAM in the titles and the CVs ([686c579](https://github.com/AIssoufi/issoufi.fr/commit/686c5792e3f6fed81ed664d386d9ea36907d43c3))
+
+
+### Code Refactoring
+
+* give the CV print colors and a font of its own ([64672fe](https://github.com/AIssoufi/issoufi.fr/commit/64672fede9f70ee87db50926313eb585fc1520d7))
+* remove the tags of a translation until none is left ([ab553f4](https://github.com/AIssoufi/issoufi.fr/commit/ab553f41a0c5443888a9f09fa6c156a70ad773d0))
+
 ## [1.13.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.12.0...v1.13.0) (2026-12-03)
 
 
