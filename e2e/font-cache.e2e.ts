@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { FONT_FILE_FORMAT } from '../src/theme/constants.ts';
-import { PAGE_SELECTOR, TIMELINE_ROUTE } from './constants.ts';
+import { HOME_ROUTE, PAGE_SELECTOR } from './constants.ts';
 import { waitForPageContent } from './loading.ts';
 import { gotoRoute } from './navigation.ts';
 
@@ -26,12 +26,12 @@ const readFontTransferSizes = (fileFormat: string) => {
 // a page requests it with an Origin header, and WebKit requests it again for its @font-face
 // without one: a Vary: Origin in the answer, which Cloudflare Pages does not send, made the memory
 // cache of WebKit drop the font at each load, which downloaded it again
-test(`${TIMELINE_ROUTE} downloads its web fonts on its first load only, of ${LOAD_COUNT}`, async ({
+test(`${HOME_ROUTE} downloads its web fonts on its first load only, of ${LOAD_COUNT}`, async ({
   page,
 }) => {
   const transferSizesPerLoad: number[][] = [];
   for (let load = 0; load < LOAD_COUNT; load += 1) {
-    await gotoRoute({ page, route: TIMELINE_ROUTE });
+    await gotoRoute({ page, route: HOME_ROUTE });
     await expect(page.locator(PAGE_SELECTOR)).toBeVisible();
     await page.evaluate(waitForPageContent);
     transferSizesPerLoad.push(await page.evaluate(readFontTransferSizes, FONT_FILE_FORMAT));

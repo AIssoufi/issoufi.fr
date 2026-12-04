@@ -15,7 +15,9 @@ const WOFF2_SIGNATURE = 'wOF2';
  * own here, so that its license is served with it.
  */
 const LICENSE_FILES: Record<string, string> = {
-  Montserrat: 'montserrat-OFL.txt',
+  Inter: 'inter-OFL.txt',
+  'Space Grotesk': 'space-grotesk-OFL.txt',
+  'JetBrains Mono': 'jetbrains-mono-OFL.txt',
   'Saira Stencil One': 'saira-stencil-one-OFL.txt',
 };
 

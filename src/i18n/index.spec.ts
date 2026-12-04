@@ -24,26 +24,26 @@ describe('i18n', () => {
     await loadI18n();
   });
 
-  it('starts with the texts of the app in every language, without those of the lazy pages', async () => {
+  it('starts with the texts of the app in every language, without those that only the CV reads', async () => {
     const i18n = await loadI18n();
 
     LANGUAGES.forEach(language =>
       expect(i18n.getResourceBundle(language, 'translation')).toEqual(APP_TRANSLATIONS[language]),
     );
     expect(Object.keys(i18n.options.resources ?? {})).toEqual([...LANGUAGES]);
-    expect(i18n.exists('projects.pageTitle')).toBe(false);
+    expect(i18n.exists('projects.visitSite')).toBe(true);
     expect(i18n.exists('exp.pageTitle')).toBe(false);
   });
 
   it('adds groups of texts to every language, beside those it has', async () => {
     const { default: i18n, addTranslations } = await loadI18nModule();
 
-    addTranslations({ fr: { projects: fr.projects }, en: { projects: en.projects } });
+    addTranslations({ fr: { exp: fr.exp }, en: { exp: en.exp } });
 
     LANGUAGES.forEach(language =>
       expect(i18n.getResourceBundle(language, 'translation')).toEqual({
         ...APP_TRANSLATIONS[language],
-        projects: { fr, en }[language].projects,
+        exp: { fr, en }[language].exp,
       }),
     );
   });
@@ -53,16 +53,16 @@ describe('i18n', () => {
     const { APP_TRANSLATIONS: appTranslations } = await import('./constants.ts');
 
     addTranslations({
-      fr: { home: { ...fr.home, cta: 'Nouveau' } },
-      en: { home: { ...en.home, cta: 'New' } },
+      fr: { home: { heading: 'Nouveau' } },
+      en: { home: { heading: 'New' } },
     });
-    addTranslations({ fr: { projects: fr.projects }, en: { projects: en.projects } });
+    addTranslations({ fr: { exp: fr.exp }, en: { exp: en.exp } });
 
-    expect(i18n.t('home.cta')).toBe('Nouveau');
-    expect(i18n.getResource('en', 'translation', 'home.cta')).toBe('New');
-    expect(appTranslations.fr.home.cta).toBe('Voir mes projets');
-    expect(appTranslations.en.home.cta).toBe('View my projects');
-    expect(appTranslations.en).not.toHaveProperty('projects');
+    expect(i18n.t('home.heading')).toBe('Nouveau');
+    expect(i18n.getResource('en', 'translation', 'home.heading')).toBe('New');
+    expect(appTranslations.fr.home.heading).toBe('Issoufi ADAM, développeur fullstack senior');
+    expect(appTranslations.en.home.heading).toBe('Issoufi ADAM, senior fullstack developer');
+    expect(appTranslations.en).not.toHaveProperty('exp');
   });
 
   it.each([
@@ -83,9 +83,9 @@ describe('i18n', () => {
     const { default: i18n, addTranslations } = await loadI18nModule();
 
     // @ts-expect-error: a language left out, as JavaScript could leave it
-    addTranslations({ fr: { projects: fr.projects } });
+    addTranslations({ fr: { exp: fr.exp } });
 
-    expect(i18n.getResource('fr', 'translation', 'projects')).toEqual(fr.projects);
+    expect(i18n.getResource('fr', 'translation', 'exp')).toEqual(fr.exp);
     expect(i18n.getResourceBundle('en', 'translation')).toEqual(APP_TRANSLATIONS.en);
   });
 
@@ -101,7 +101,7 @@ describe('i18n', () => {
     const i18n = await loadI18n();
 
     expect(i18n.language).toBe('en');
-    expect(i18n.t('nav.projects')).toBe('Projects');
+    expect(i18n.t('sections.projects')).toBe('Projects');
   });
 
   it('starts at the root in the language chosen on a previous visit, at its URL', async () => {
@@ -110,7 +110,7 @@ describe('i18n', () => {
     const i18n = await loadI18n();
 
     expect(i18n.language).toBe('en');
-    expect(i18n.t('nav.projects')).toBe('Projects');
+    expect(i18n.t('sections.projects')).toBe('Projects');
     expect(window.location.pathname).toBe('/en/');
   });
 
@@ -133,7 +133,7 @@ describe('i18n', () => {
     const i18n = await loadI18n();
 
     expect(i18n.language).toBe(DEFAULT_LANGUAGE);
-    expect(i18n.t('nav.projects')).toBe('Projets');
+    expect(i18n.t('sections.projects')).toBe('Projets');
   });
 
   // i18next 25 printed an advertising notice in the console of every page unless told not to:

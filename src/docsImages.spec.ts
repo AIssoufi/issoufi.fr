@@ -11,10 +11,10 @@ const HOME_SCREENSHOT_WIDTH_PX = 1440;
 /** Height of the screenshot of the home page, the height of a laptop screen. */
 const HOME_SCREENSHOT_HEIGHT_PX = 900;
 /**
- * Heaviest screenshot of the home page: about 40 kB once written with `cwebp`, with room for a page
- * that draws a little more.
+ * Heaviest screenshot of the home page: about 63 kB once written with `cwebp`, since the page shows
+ * mostly text, which costs more than a photo, with room for a page that draws a little more.
  */
-const HOME_SCREENSHOT_MAX_BYTES = 50_000;
+const HOME_SCREENSHOT_MAX_BYTES = 70_000;
 
 /** Whether a file name is hidden, such as the `.DS_Store` that Finder writes and git ignores. */
 const isHiddenFile = (fileName: string) => fileName.startsWith('.');

@@ -160,6 +160,72 @@ describe('PageHeadingFocus', () => {
     expect(screen.getByRole('heading', { name: 'Experience' })).toHaveFocus();
   });
 
+  it('scrolls to the section that a link names and focuses it, on the same page or another one', async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    render(
+      <MemoryRouter initialEntries={['/missing']}>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <main>
+                <h1>Home</h1>
+                <section id="about">About</section>
+                <section id="projects">
+                  <Link to="/#about">About</Link>
+                </section>
+              </main>
+            }
+          />
+          <Route
+            path="*"
+            element={<Link to="/#projects">Projects</Link>}
+          />
+        </Routes>
+        <PageHeadingFocus />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(screen.getByRole('link', { name: 'Projects' }));
+
+    const projects = document.getElementById('projects');
+    expect(projects).toHaveFocus();
+    expect(scrollIntoView.mock.contexts.at(-1)).toBe(projects);
+
+    await userEvent.click(screen.getByRole('link', { name: 'About' }));
+
+    expect(document.getElementById('about')).toHaveFocus();
+    expect(scrollIntoView.mock.contexts.at(-1)).toBe(document.getElementById('about'));
+  });
+
+  it('focuses the heading when the fragment of the link names no element', async () => {
+    render(
+      <MemoryRouter>
+        <Link to="/#missing">Missing</Link>
+        <h1>Home</h1>
+        <PageHeadingFocus />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(screen.getByRole('link', { name: 'Missing' }));
+
+    expect(screen.getByRole('heading', { name: 'Home' })).toHaveFocus();
+  });
+
+  it('leaves the focus on the language toggle when only the language of a section changes', async () => {
+    render(
+      <MemoryRouter initialEntries={['/#about']}>
+        <Link to="/en/#about">English</Link>
+        <section id="about">About</section>
+        <PageHeadingFocus />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(screen.getByRole('link', { name: 'English' }));
+
+    expect(screen.getByRole('link', { name: 'English' })).toHaveFocus();
+  });
+
   it('leaves the focus alone on the back button of the browser', async () => {
     renderPages();
     await userEvent.click(screen.getByRole('link', { name: 'Go to /projects' }));

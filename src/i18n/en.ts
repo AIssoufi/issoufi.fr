@@ -1,6 +1,5 @@
 import { enApp } from './en/app.ts';
 import { enExperiences } from './en/experiences.ts';
-import { enProjects } from './en/projects.ts';
 import type { Translations } from './types.ts';
 
 /**
@@ -11,6 +10,5 @@ import type { Translations } from './types.ts';
  */
 export const en = {
   ...enApp,
-  projects: enProjects,
   exp: enExperiences,
 } as const satisfies Translations;

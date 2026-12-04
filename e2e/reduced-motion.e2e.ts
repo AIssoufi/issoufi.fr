@@ -3,28 +3,31 @@ import { expect, type Page, test } from '@playwright/test';
 import { LANGUAGES } from '../src/i18n/constants.ts';
 import { fr } from '../src/i18n/fr.ts';
 import { localizePath } from '../src/i18n/utils.ts';
-import { HOME_PAGE, PAGES } from '../src/utils/pages.ts';
-import { listLastingAnimations, waitForEndingAnimations } from './animations.ts';
+import { PAGES } from '../src/utils/pages.ts';
+import { listLastingAnimations } from './animations.ts';
 import {
+  HOME_ROUTE,
   INSTANT_ANIMATION_MAX_MS,
   MOBILE_SCREEN_WIDTHS_PX,
   PAGE_SELECTOR,
-  PROJECTS_ROUTE,
+  PROJECT_CARD_SELECTOR,
   REDUCED_MOTION_SCREEN_WIDTHS_PX,
   SCREEN_HEIGHT_PX,
-  STILLNESS_DELAY_MS,
 } from './constants.ts';
 import { waitForPageContent } from './loading.ts';
 import { getCheckedRoutes } from './utils.ts';
 
-/** Desktop width of the screen of the control test, without reduced motion. */
+/** Desktop width of the screen of the control tests, without reduced motion. */
 const [, DESKTOP_WIDTH_PX] = REDUCED_MOTION_SCREEN_WIDTHS_PX;
+
+/** Milliseconds per second, to compare a duration that the browser writes in seconds. */
+const MS_PER_SECOND = 1000;
 
 /** Parameters of {@link openPage}. */
 interface OpenPageParams {
   /** Browser page of the test. */
   page: Page;
-  /** Route to open, such as `/en/projects`. */
+  /** Route to open, such as `/en/`. */
   route: string;
 }
 
@@ -39,12 +42,20 @@ const openPage = async ({ page, route }: OpenPageParams) => {
 const listPageLastingAnimations = (page: Page) =>
   page.locator('html').evaluate(listLastingAnimations, { maxDurationMs: INSTANT_ANIMATION_MAX_MS });
 
-/** Tells whether two screenshots of the screen, {@link STILLNESS_DELAY_MS} apart, are identical. */
-const isScreenStill = async (page: Page) => {
-  const before = await page.screenshot();
-  await page.waitForTimeout(STILLNESS_DELAY_MS);
-  const after = await page.screenshot();
-  return before.equals(after);
+/** Reads how the page scrolls to a section, the `scroll-behavior` of the document. */
+const readScrollBehavior = (page: Page) =>
+  page.locator('html').evaluate(element => getComputedStyle(element).scrollBehavior);
+
+/**
+ * Reads how long the first project card takes to change its border under the pointer, in
+ * milliseconds: its `transition-duration`, which the browser writes in seconds.
+ */
+const readCardTransitionMs = async (page: Page) => {
+  const duration = await page
+    .locator(PROJECT_CARD_SELECTOR)
+    .first()
+    .evaluate(element => getComputedStyle(element).transitionDuration);
+  return Number.parseFloat(duration) * MS_PER_SECOND;
 };
 
 // jsdom applies no media query and runs no animation, so only a real browser sees what still moves
@@ -64,38 +75,33 @@ for (const width of REDUCED_MOTION_SCREEN_WIDTHS_PX) {
         });
       }
 
-      const homeRoute = localizePath({ path: HOME_PAGE.path, language });
-      test(`${homeRoute} stands still, even under the pointer`, async ({ page }) => {
+      const homeRoute = localizePath({ path: HOME_ROUTE, language });
+      test(`${homeRoute} jumps to a section at once`, async ({ page }) => {
         await openPage({ page, route: homeRoute });
-        // Over the title, the pointer would push its words, pull the glow and link the dots to it
-        await page.getByRole('heading', { level: 1 }).hover();
 
-        expect(
-          await isScreenStill(page),
-          `screenshots ${STILLNESS_DELAY_MS} ms apart, expected to be identical`,
-        ).toBe(true);
+        expect(await readScrollBehavior(page)).toBe('auto');
       });
     }
 
-    test('a project card stays flat under the pointer', async ({ page }) => {
-      await openPage({ page, route: PROJECTS_ROUTE });
-      const card = page.getByRole('main').getByRole('listitem').first();
+    test('a project card changes its border at once under the pointer', async ({ page }) => {
+      await openPage({ page, route: HOME_ROUTE });
 
-      await card.hover();
-      // Away from the pointer, a card has a flat perspective transform, which the hover removes
-      await card.evaluate(waitForEndingAnimations);
+      await page.locator(PROJECT_CARD_SELECTOR).first().hover();
 
-      expect(await card.evaluate(element => getComputedStyle(element).transform)).toBe('none');
+      expect(
+        await listPageLastingAnimations(page),
+        `animations longer than ${INSTANT_ANIMATION_MAX_MS} ms`,
+      ).toEqual([]);
     });
 
     const hasMobileMenu = (MOBILE_SCREEN_WIDTHS_PX as readonly number[]).includes(width);
     if (hasMobileMenu) {
       // The app opens in French, the default language
       test('the mobile menu shows its links at once', async ({ page }) => {
-        await openPage({ page, route: HOME_PAGE.path });
+        await openPage({ page, route: HOME_ROUTE });
 
         await page.getByRole('button', { name: fr.burgerMenu.open }).click();
-        await expect(page.getByRole('link', { name: fr.githubLink.label })).toBeVisible();
+        await expect(page.getByRole('link', { name: fr.sections.about })).toBeVisible();
 
         expect(
           await listPageLastingAnimations(page),
@@ -112,20 +118,16 @@ test.describe('without reduced motion', () => {
     reducedMotion: 'no-preference',
   });
 
-  // The checks above would pass on a site that never moves: this one sees the motion they refuse
-  test('the home page moves as before', async ({ page }) => {
-    await openPage({ page, route: HOME_PAGE.path });
+  // The checks above would pass on a site that never moves: these see the motion they refuse
+  test('the home page scrolls smoothly to a section as before', async ({ page }) => {
+    await openPage({ page, route: HOME_ROUTE });
 
-    expect(await listPageLastingAnimations(page)).not.toEqual([]);
-    expect(await isScreenStill(page)).toBe(false);
+    expect(await readScrollBehavior(page)).toBe('smooth');
   });
 
-  test('a project card tilts under the pointer as before', async ({ page }) => {
-    await openPage({ page, route: PROJECTS_ROUTE });
-    const card = page.getByRole('main').getByRole('listitem').first();
+  test('a project card fades its border under the pointer as before', async ({ page }) => {
+    await openPage({ page, route: HOME_ROUTE });
 
-    await card.hover();
-
-    expect(await card.evaluate(element => element.style.transform)).toContain('rotateY');
+    expect(await readCardTransitionMs(page)).toBeGreaterThan(INSTANT_ANIMATION_MAX_MS);
   });
 });

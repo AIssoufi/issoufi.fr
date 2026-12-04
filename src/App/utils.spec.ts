@@ -1,5 +1,11 @@
 import { STALE_CHUNK_RELOAD_COOLDOWN_MS } from './constants.ts';
-import { focusPageHeading, isStaleChunkReloadAllowed, keepPendingWhileReloading } from './utils.ts';
+import {
+  focusFragmentTarget,
+  focusPageHeading,
+  getFragmentId,
+  isStaleChunkReloadAllowed,
+  keepPendingWhileReloading,
+} from './utils.ts';
 
 const NOW = 1_800_000_000_000;
 
@@ -165,5 +171,76 @@ describe('focusPageHeading', () => {
     focusPageHeading();
 
     expect(document.querySelector('button')).toHaveFocus();
+  });
+});
+
+describe('getFragmentId', () => {
+  it.each([
+    ['#projects', 'projects'],
+    ['projects', 'projects'],
+    ['#%C3%A0-propos', 'à-propos'],
+    ['#100%', '100%'],
+    ['#', ''],
+    ['', ''],
+    [undefined, ''],
+    [null, ''],
+    [42, ''],
+  ])('reads the id of %j as %j', (hash, id) => {
+    expect(getFragmentId(hash)).toBe(id);
+  });
+});
+
+describe('focusFragmentTarget', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('scrolls the section that the fragment names to the top, then focuses it out of the Tab order', () => {
+    renderHtml('<section id="about"></section><section id="projects"></section>');
+    const section = document.getElementById('projects') as HTMLElement;
+    const scrollIntoView = vi.spyOn(section, 'scrollIntoView');
+    const focus = vi.spyOn(section, 'focus');
+
+    expect(focusFragmentTarget({ hash: '#projects' })).toBe(true);
+
+    expect(section).toHaveFocus();
+    expect(section).toHaveAttribute('tabindex', '-1');
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it('keeps the tabindex the target already has', () => {
+    renderHtml('<div id="contact" tabindex="0"></div>');
+
+    focusFragmentTarget({ hash: '#contact' });
+
+    expect(document.getElementById('contact')).toHaveFocus();
+    expect(document.getElementById('contact')).toHaveAttribute('tabindex', '0');
+  });
+
+  it('decodes the fragment as the URL writes it', () => {
+    renderHtml('<section id="à-propos"></section>');
+
+    expect(focusFragmentTarget({ hash: '#%C3%A0-propos' })).toBe(true);
+    expect(document.getElementById('à-propos')).toHaveFocus();
+  });
+
+  it.each(['#missing', '#', '', undefined])(
+    'focuses nothing and says so when the fragment is %j',
+    hash => {
+      renderHtml('<a href="/">Link</a><section id="about"></section>');
+      document.querySelector('a')?.focus();
+
+      expect(focusFragmentTarget({ hash })).toBe(false);
+      expect(document.querySelector('a')).toHaveFocus();
+    },
+  );
+
+  it('focuses nothing without a document', () => {
+    expect(focusFragmentTarget({ hash: '#about', root: null })).toBe(false);
+  });
+
+  it('focuses nothing without any parameters', () => {
+    expect(focusFragmentTarget()).toBe(false);
   });
 });

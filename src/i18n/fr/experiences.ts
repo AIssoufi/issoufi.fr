@@ -1,4 +1,4 @@
-/** French texts of the experiences page, loaded with its chunk. */
+/** French full texts of the experiences, which only the CV prints. */
 export const frExperiences = {
   pageTitle: 'Expériences',
   duration: {

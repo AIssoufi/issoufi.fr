@@ -1,0 +1,70 @@
+import styled, { th } from '@xstyled/styled-components';
+
+import { HOVER_POINTER_QUERY } from '../../../theme/constants.ts';
+import { fingerTarget } from '../../../theme/targets.styled.ts';
+
+/* A faint dot every 20 px over the fill of the cards, a decoration that forced colors mode may
+   remove */
+export const Panel = styled.div`
+  padding: ${th.space(24)};
+  border: ${th('borders.card')};
+  border-radius: ${th.radius('panel')};
+  background-color: ${th.color('surface')};
+  background-image: radial-gradient(
+    circle,
+    ${th.color('surface-pattern')} ${th.size(1)},
+    transparent ${th.size(2)}
+  );
+  background-size: ${th.space(20)} ${th.space(20)};
+
+  @media (min-width: ${th('screens.tablet')}) {
+    padding: ${th.space(36)};
+  }
+`;
+
+export const Intro = styled.p`
+  margin: 0;
+  font-size: ${th.fontSize(15)};
+  color: ${th.color('foreground-secondary')};
+`;
+
+/* Breaks anywhere rather than overflow the panel of a narrow phone. Lower than a finger target on
+   a phone, 38 px, so an invisible box catches the taps around it */
+export const Email = styled.a`
+  position: relative;
+  display: inline-block;
+  margin-top: ${th.space(10)};
+  padding-bottom: ${th.space(4)};
+  border-bottom: ${th.borderWidth('thick')} solid ${th.color('accent')};
+  font-family: ${th.font('heading')};
+  font-size: ${th.fontSize(22)};
+  font-weight: ${th.fontWeight('semibold')};
+  line-height: ${th.lineHeight(140)};
+  letter-spacing: ${th.letterSpacing('heading')};
+  color: ${th.color('foreground')};
+  overflow-wrap: anywhere;
+  transition: border-color ${th.duration('base')} ${th.timingFunction('standard')};
+
+  @media ${HOVER_POINTER_QUERY} {
+    &:hover {
+      border-color: ${th.color('accent-hover')};
+    }
+  }
+
+  ${fingerTarget}
+
+  @media (min-width: ${th('screens.tablet')}) {
+    font-size: ${th.fontSize(30)};
+  }
+
+  @media (min-width: ${th('screens.desktop')}) {
+    font-size: ${th.fontSize(34)};
+  }
+`;
+
+export const Actions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${th.space(8)};
+  margin-top: ${th.space(28)};
+`;

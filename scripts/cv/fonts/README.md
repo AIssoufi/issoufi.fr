@@ -1,6 +1,6 @@
 # Fonts of the CV
 
-`pnpm cv` prints the CV in these static instances of Montserrat, the body font of the site (`fonts.body` in `src/theme/theme.ts`), so that it needs no network and Chromium embeds them in the PDF as TrueType fonts, whose text every reader can select and search. The variable font that the site loads in browsers would become Type 3 fonts in the PDF, which Preview and Safari can neither select nor search.
+`pnpm cv` prints the CV in these static instances of Montserrat, the font of the CV (`fonts.cv` in `src/theme/theme.ts`), apart from the fonts of the pages, so that it needs no network and Chromium embeds them in the PDF as TrueType fonts, whose text every reader can select and search. The variable font that the site loads in browsers would become Type 3 fonts in the PDF, which Preview and Safari can neither select nor search.
 
 | File                     | Weight | SHA-256                                                            |
 | ------------------------ | ------ | ------------------------------------------------------------------ |

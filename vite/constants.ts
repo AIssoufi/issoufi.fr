@@ -216,12 +216,6 @@ export const FALLBACK_CHUNK_NAME = 'chunk';
  */
 export const VENDOR_CHUNK_NAME = 'vendor';
 
-/**
- * Name of the chunk of the modules of the site that the main chunk shares with the lazily loaded
- * pages, such as the translations, the theme or the `Page` component.
- */
-export const SHARED_CHUNK_NAME = 'shared';
-
 /** Path of a module of a library, in a `node_modules` folder, on every system. */
 export const NODE_MODULES_PATTERN = /[\\/]node_modules[\\/]/;
 
@@ -232,30 +226,19 @@ export const NODE_MODULES_PATTERN = /[\\/]node_modules[\\/]/;
 const INITIAL_MODULE_TAG = '$initial';
 
 /**
- * Fewest chunks that must use a module of the first load for it to go to the
- * {@link SHARED_CHUNK_NAME} chunk: the main chunk and at least one lazy page.
- */
-const MIN_SHARED_MODULE_USERS = 2;
-
-/**
  * Groups of modules that the build puts in chunks of their own name, where Rolldown would name a
- * shared chunk after one of its modules (`Page`, for a chunk of React and the translations):
- * - the libraries of the first load, in the {@link VENDOR_CHUNK_NAME} chunk;
- * - the other modules of the first load that a lazy page uses too, in the
- *   {@link SHARED_CHUNK_NAME} chunk.
+ * shared chunk after one of its modules (`Page`, for a chunk of React and the translations): the
+ * libraries of the first load, in the {@link VENDOR_CHUNK_NAME} chunk. The modules of the site stay
+ * in the main chunk, which the lazy not found page imports, and the runtime of Rolldown, which
+ * both chunks use, in a chunk of its own, which the group does not take.
  *
- * Both take the modules of the first load only ({@link INITIAL_MODULE_TAG}), which every page
- * loads anyway: a module that only lazy pages use keeps a chunk of its own, which only these
- * pages preload.
+ * The group takes the modules of the first load only ({@link INITIAL_MODULE_TAG}), which every
+ * page loads anyway: a library that only a lazy page uses keeps a chunk of its own, which only that
+ * page preloads.
  * @see https://rolldown.rs/in-depth/manual-code-splitting
  */
 export const CODE_SPLITTING_GROUPS: Rolldown.CodeSplittingGroup[] = [
   { name: VENDOR_CHUNK_NAME, test: NODE_MODULES_PATTERN, tags: [INITIAL_MODULE_TAG] },
-  {
-    name: SHARED_CHUNK_NAME,
-    tags: [INITIAL_MODULE_TAG],
-    minShareCount: MIN_SHARED_MODULE_USERS,
-  },
 ];
 
 /** Separators of the folders in a module path, on every system. */

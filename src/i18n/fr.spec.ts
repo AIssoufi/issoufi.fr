@@ -21,7 +21,7 @@ const getKeysMatching = (pattern: RegExp) =>
 
 describe('fr', () => {
   it('finds every nested translation', () => {
-    expect(getEntries({ value: fr })).toContainEqual(['home.title1', 'Développeur Fullstack']);
+    expect(getEntries({ value: fr })).toContainEqual(['identity.name', 'Issoufi ADAM']);
   });
 
   it('uses typographic apostrophes only', () => {

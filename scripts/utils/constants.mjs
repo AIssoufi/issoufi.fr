@@ -32,14 +32,14 @@ export const TRANSLATION_MODULES = {
   en: '/src/i18n/en.ts',
 };
 
-/** Text of the logo of the header (`LOGO_TEXT` of `src/App/Header/Logo/constants.ts`). */
+/** Text of the logo that the icons of the site draw, its favicons and its app icons. */
 export const LOGO_TEXT = 'AI';
 
 /**
- * Technologies of the line under the job title, in order, as on the home page
- * (`HERO_TECHNOLOGIES` of `src/pages/Home/constants.ts`).
+ * Main technologies of the site owner, in order, as the identity of the site lists them under the
+ * job title (`IDENTITY_TECHNOLOGIES` of `src/App/Sidebar/Identity/constants.ts`).
  */
-export const HERO_TECHNOLOGIES = ['Node.js', 'TypeScript', 'React'];
+export const IDENTITY_TECHNOLOGIES = ['Node.js', 'TypeScript', 'React'];
 
 /** Text between the author's name and the job title in the title of the home page. */
 export const PAGE_TITLE_SEPARATOR = ' - ';

@@ -6,7 +6,6 @@ import { ICON_LAYOUTS, MASKABLE_SAFE_ZONE_RADIUS_RATIO } from '../constants.mjs'
 import {
   contourToPathData,
   formatCoordinate,
-  getHeaderLogo,
   getLogoTransform,
   getMismatchRatio,
   layoutLogo,
@@ -275,91 +274,6 @@ describe('toLogoPathData', () => {
       toLogoPathData({ contours: [], transform: { scale: 1, translateX: 0, translateY: 0 } }),
     ).toBe('');
   });
-});
-
-describe('getHeaderLogo', () => {
-  /** Glyphs of a square letter, in a font of the vertical metrics given. */
-  const squareOutlines = ({
-    unitsPerEm = 1000,
-    ascender = 800,
-    descender = -200,
-    lineGap = 0,
-  }) => ({
-    unitsPerEm,
-    ascender,
-    descender,
-    lineGap,
-    glyphs: [squareGlyph({ character: 'I', advanceWidth: 150 })],
-  });
-
-  /** Gives the logo of the header of the glyphs given, laid out with a letter spacing of 0.05em. */
-  const getLogo = outlines =>
-    getHeaderLogo({ outlines, logo: layoutLogo({ outlines, letterSpacingEm: 0.05 }) });
-
-  it('covers the line of the text, from the ascender to the descender, as wide as its advance', () => {
-    expect(getLogo(squareOutlines({}))).toEqual({
-      viewBox: '0 -800 200 1000',
-      widthEm: 0.2,
-      heightEm: 1,
-      descentEm: 0.2,
-      pathData: 'M0 0L0 -100L100 -100L100 0Z',
-    });
-  });
-
-  it('shares the line gap of the font between the top and the bottom of the line', () => {
-    expect(getLogo(squareOutlines({ lineGap: 100 }))).toMatchObject({
-      viewBox: '0 -850 200 1100',
-      heightEm: 1.1,
-      descentEm: 0.25,
-    });
-  });
-
-  it('measures its sizes in ems of the font, rounded to a hundred thousandth', () => {
-    // The 150 units of the advance and the 102.4 of the spacing, in an em of 2048 units
-    expect(getLogo(squareOutlines({ unitsPerEm: 2048 }))).toMatchObject({
-      widthEm: 0.12324,
-      heightEm: 0.48828,
-      descentEm: 0.09766,
-    });
-  });
-
-  it('draws the logo of the site in the box of the line of its text', () => {
-    const logo = getHeaderLogo({ outlines: siteOutlines, logo: siteLogo });
-
-    expect(logo).toMatchObject({
-      viewBox: '0 -1135 1057 1574',
-      widthEm: 1.057,
-      heightEm: 1.574,
-      descentEm: 0.439,
-    });
-    expect(logo.pathData).toBe(
-      toLogoPathData({
-        contours: siteLogo.contours,
-        transform: { scale: 1, translateX: 0, translateY: 0 },
-      }),
-    );
-  });
-
-  it('draws nothing for a logo without contours', () => {
-    const outlines = { ...squareOutlines({}), glyphs: [] };
-
-    expect(getLogo(outlines)).toEqual({
-      viewBox: '0 -800 0 1000',
-      widthEm: 0,
-      heightEm: 1,
-      descentEm: 0.2,
-      pathData: '',
-    });
-  });
-
-  it.each([0, -1000, Number.NaN, undefined])(
-    'throws on a font of %s units per em, which no em could measure',
-    unitsPerEm => {
-      const outlines = { ...squareOutlines({}), unitsPerEm };
-
-      expect(() => getHeaderLogo({ outlines, logo: siteLogo })).toThrow('no units per em');
-    },
-  );
 });
 
 describe('renderIconSvg', () => {

@@ -1,12 +1,8 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { screen } from '@testing-library/react';
 import styled, { ThemeProvider } from '@xstyled/styled-components';
 
 import { listStyleRules, serializeCssValue } from '../styleTestUtils.js';
 import {
-  CONTROL_HOVER_SCALE,
   FORCED_COLORS_QUERY,
   FULL_MOTION_QUERY,
   HOVER_POINTER_QUERY,
@@ -32,22 +28,6 @@ const REDUCED_MOTION_VALUES = {
   'transition-duration': theme.durations.instant,
   'transition-delay': '0s',
 };
-
-/** Folder of the sources of the app, whose icons the global style colors. */
-const SOURCE_DIR = 'src';
-
-/**
- * Stroke color written in an SVG file: a `stroke` attribute, such as `stroke="white"` or
- * `stroke='white'`, or a `stroke` declaration of a style, such as `style="stroke: white"` or
- * `<style>path { stroke: white }</style>`.
- */
-const STROKE_COLOR = /\sstroke=["'][^"']*["']|[\s;{"']stroke\s*:[^;}"']*/g;
-
-/** Every SVG file of the app, by its path from the root of the repository. */
-const iconFiles = readdirSync(SOURCE_DIR, { recursive: true })
-  .map(String)
-  .filter(file => file.endsWith('.svg'))
-  .map(file => join(SOURCE_DIR, file));
 
 const ContentBox = styled.div`
   box-sizing: content-box;
@@ -155,44 +135,48 @@ describe('GlobalStyle', () => {
     expect(buttonRules[0].style.getPropertyValue('font-family')).toBe('inherit');
   });
 
-  it('grows a hovered button, and turns a hovered link to the accent from tablet up, under a pointer that hovers only', () => {
+  it('scrolls smoothly to a section only for a visitor who did not ask to reduce motion', () => {
     renderWithGlobalStyle();
-    const tabletHoverQuery = `(min-width: ${theme.screens.tablet}) and ${HOVER_POINTER_QUERY}`;
+    const ruleDeclares = property => entry => entry.rule.style.getPropertyValue(property) !== '';
+
+    expect(
+      listStyleRules()
+        .filter(ruleDeclares('scroll-behavior'))
+        .map(({ media, rule }) => [media, rule.selectorText, rule.style.scrollBehavior]),
+    ).toEqual([[FULL_MOTION_QUERY, 'html', 'smooth']]);
+  });
+
+  it.each(['h1', 'section'])(
+    'draws no focus ring on a %s that takes the focus from a script, which no visitor activates',
+    element => {
+      renderWithGlobalStyle();
+
+      const [rule] = findRulesSelecting({ selectors: [`${element}[tabindex='-1']:focus`] });
+      expect(rule.style.getPropertyValue('outline')).toBe('none');
+    },
+  );
+
+  it('shows the pointer cursor over a button, under a pointer that hovers only', () => {
+    renderWithGlobalStyle();
 
     const [buttonRule] = findRulesSelecting({
       selectors: ['button:hover'],
-      media: `${HOVER_POINTER_QUERY} and ${FULL_MOTION_QUERY}`,
+      media: HOVER_POINTER_QUERY,
     });
-    const [linkRule] = findRulesSelecting({ selectors: ['a:hover'], media: tabletHoverQuery });
-    expect(buttonRule.style.getPropertyValue('transform')).toBe(`scale(${CONTROL_HOVER_SCALE})`);
-    expect(linkRule.style.getPropertyValue('color')).toBe(
-      serializeCssValue({ property: 'color', value: theme.colors['accent-foreground'] }),
-    );
-    // A touch screen keeps the hover style of the last control tapped
-    const isHoverRuleOfEveryPointer = ({ media, rule }) => {
-      const isForHoverPointers = media.includes(HOVER_POINTER_QUERY);
-      return !isForHoverPointers && Boolean(rule.selectorText?.includes(':hover'));
-    };
-    expect(listStyleRules().filter(isHoverRuleOfEveryPointer)).toEqual([]);
+    expect(buttonRule.style.getPropertyValue('cursor')).toBe('pointer');
   });
 
-  // The reduced motion rule makes the transition instant: the button would jump
-  it('grows a hovered button only without reduced motion, while its pointer cursor stays', () => {
+  // Each control lightens its own border or fill in its styles: the global style neither grows a
+  // button nor colors a link, and a touch screen keeps the hover style of the last control tapped
+  it('declares no other hover style, and none for a pointer that cannot hover', () => {
     renderWithGlobalStyle();
-    const ruleDeclares = property => entry =>
-      entry.rule.selectorText === 'button:hover' &&
-      entry.rule.style.getPropertyValue(property) !== '';
+    const hoverRules = listStyleRules().filter(({ rule }) =>
+      Boolean(rule.selectorText?.includes(':hover')),
+    );
 
-    expect(
-      listStyleRules()
-        .filter(ruleDeclares('transform'))
-        .map(({ media }) => media),
-    ).toEqual([`${HOVER_POINTER_QUERY} and ${FULL_MOTION_QUERY}`]);
-    expect(
-      listStyleRules()
-        .filter(ruleDeclares('cursor'))
-        .map(({ media }) => media),
-    ).toEqual([HOVER_POINTER_QUERY]);
+    expect(hoverRules.map(({ media, rule }) => [media, rule.selectorText])).toEqual([
+      [HOVER_POINTER_QUERY, 'button:hover'],
+    ]);
   });
 
   it('draws the icons in the foreground color, and in the text color in forced colors mode', () => {
@@ -211,14 +195,6 @@ describe('GlobalStyle', () => {
     expect(forcedIconRule.style.getPropertyValue('stroke')).toBe(
       serializeCssValue({ property: 'stroke', value: 'currentColor' }),
     );
-  });
-
-  it('leaves the stroke color of every icon of the app to the global style', () => {
-    expect(iconFiles).not.toHaveLength(0);
-    // A stroke on a path would win over the text color that the icons need in forced colors mode
-    for (const file of iconFiles) {
-      expect(readFileSync(file, 'utf8').match(STROKE_COLOR), file).toBeNull();
-    }
   });
 
   describe('with reduced motion', () => {

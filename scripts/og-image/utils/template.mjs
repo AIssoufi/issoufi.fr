@@ -1,11 +1,9 @@
 // @ts-check
 import {
+  ESCAPED_ACCENT_TAGS_PATTERN,
   OG_IMAGE_HEIGHT_PX,
   OG_IMAGE_WIDTH_PX,
   OG_LAYOUT,
-  SHIMMER_OFF_WORD_POSITION,
-  SHIMMER_POSITIONS,
-  TECHNOLOGY_SEPARATOR,
 } from '../constants.mjs';
 import { escapeHtml } from '../../utils/html.mjs';
 
@@ -14,53 +12,54 @@ import { escapeHtml } from '../../utils/html.mjs';
 /**
  * Design tokens of `src/theme/theme.ts` read by the image.
  * @typedef {object} OgImageTheme
- * @property {Record<string, string>} colors - Semantic colors, e.g. `accent-soft`.
- * @property {Record<string, string>} fonts - Font stacks: `body` and `display`.
- * @property {Record<string, number>} fontWeights - Font weights, e.g. `bold`.
- * @property {Record<string, string>} letterSpacings - Letter spacings, e.g. `tight`.
+ * @property {Record<string, string>} colors - Semantic colors, e.g. `accent-foreground`.
+ * @property {Record<string, string>} fonts - Font stacks: `heading` and `mono`.
+ * @property {Record<string, number>} fontWeights - Font weights, e.g. `semibold`.
+ * @property {Record<string, string>} letterSpacings - Letter spacings, e.g. `display`.
  * @property {Record<string, number>} lineHeights - Line heights, e.g. `100`.
  * @property {Record<string, string>} radii - Corner radii, e.g. `pill`.
- * @property {Record<string, string>} shadows - Shadows and glows, e.g. `accentGlowStrong`.
+ * @property {Record<string, string>} borderWidths - Border widths, e.g. `thick`.
  */
 
 /**
- * Renders the words of the job title, each with the pink shimmer of the home page frozen where it
- * stood in the first version of the image.
- * @param {string} jobTitle - Job title, split on spaces.
- * @returns {string} One `<span>` per word, separated by spaces.
+ * Renders the job title, its words between `<accent>` tags in the accent color, as the identity
+ * of the site draws them. The rest of the title, an unclosed tag included, is escaped text.
+ * @param {unknown} jobTitle - Job title, with the tags of its translation.
+ * @returns {string} The escaped title, with a `<span class="accent">` per accent. Empty when the
+ * value is not a string.
+ * @example
+ * renderJobTitle('Développeur <accent>senior</accent>');
+ * // 'Développeur <span class="accent">senior</span>'
  */
-const renderJobTitleWords = jobTitle =>
-  jobTitle
-    .split(' ')
-    .map((word, index) => {
-      const position = SHIMMER_POSITIONS[index] ?? SHIMMER_OFF_WORD_POSITION;
-      return `<span class="word" style="background-position-x: ${position}">${escapeHtml(word)}</span>`;
-    })
-    .join(' ');
+export const renderJobTitle = jobTitle =>
+  escapeHtml(jobTitle).replace(ESCAPED_ACCENT_TAGS_PATTERN, '<span class="accent">$1</span>');
 
 /**
- * Renders the technologies under the job title, separated by a dot that screen readers skip, as
- * on the home page.
- * @param {string[]} technologies - Names of the technologies, in their order. A value that is not
+ * Renders the technologies under the job title, each in an outlined tag, as the identity of the
+ * site lists them.
+ * @param {unknown} technologies - Names of the technologies, in their order. A value that is not
  * an array renders nothing.
- * @returns {string} One `<span>` per technology, a separator after each but the last.
+ * @returns {string} One `<li>` per technology.
  */
 const renderTechnologies = technologies =>
   (Array.isArray(technologies) ? technologies : [])
-    .map(technology => `<span class="technology">${escapeHtml(technology)}</span>`)
-    .join(`<span class="separator" aria-hidden="true">${TECHNOLOGY_SEPARATOR}</span> `);
+    .map(technology => `<li class="technology">${escapeHtml(technology)}</li>`)
+    .join('');
 
 /**
  * Builds the style sheet of the page of the image from the design tokens of the site and the
- * sizes of {@link OG_LAYOUT}. The background photo is set on the page itself, so the style sheet
- * holds nothing but tokens and sizes, and a missing token shows as `undefined` in it.
+ * sizes of {@link OG_LAYOUT}, so that a missing token shows as `undefined` in it.
  * @param {OgImageTheme} theme - Design tokens of the site.
  * @returns {string} The CSS of the page.
  * @example
  * hasUnresolvedValue(renderOgImageStyles(theme)); // false while every token exists
  */
 export const renderOgImageStyles = theme => {
-  const { colors, fonts, fontWeights, letterSpacings, lineHeights, radii, shadows } = theme;
+  const { colors, fonts, fontWeights, letterSpacings, lineHeights, radii, borderWidths } = theme;
+  const badge = `
+        padding: ${OG_LAYOUT.badgeVerticalPaddingPx}px ${OG_LAYOUT.badgeHorizontalPaddingPx}px;
+        border: ${borderWidths.thick} solid;
+        border-radius: ${radii.pill};`;
 
   return `
       html,
@@ -72,90 +71,67 @@ export const renderOgImageStyles = theme => {
       }
       body {
         position: relative;
-        font-family: ${fonts.body};
         color: ${colors.foreground};
-        background: ${colors.background} center / cover no-repeat;
-      }
-      .layer {
-        position: absolute;
-        inset: 0;
-      }
-      .shade {
-        background-color: ${colors['shade-a80']};
-      }
-      .logo {
-        position: absolute;
-        left: ${OG_LAYOUT.logoLeftPx}px;
-        top: ${OG_LAYOUT.logoTopPx}px;
-        font-family: ${fonts.display};
-        font-size: ${OG_LAYOUT.logoFontSizePx}px;
-        line-height: ${lineHeights[100]};
-        letter-spacing: ${letterSpacings[2]};
+        background-color: ${colors.background};
+        font-family: ${fonts.mono};
+        font-size: ${OG_LAYOUT.labelFontSizePx}px;
+        font-weight: ${fontWeights.regular};
+        line-height: ${lineHeights[160]};
       }
       main {
-        display: flex;
-        flex-direction: column;
+        padding: ${OG_LAYOUT.contentTopPx}px ${OG_LAYOUT.sidePaddingPx}px 0;
+      }
+      .location {
+        display: inline-flex;
         align-items: center;
-        padding-top: ${OG_LAYOUT.contentTopPx}px;
-        text-align: center;
+        gap: ${OG_LAYOUT.dotGapPx}px;
+        margin: 0;${badge}
+        border-color: ${colors.border};
+        background-color: ${colors.surface};
+        color: ${colors['foreground-soft']};
+      }
+      .dot {
+        width: ${OG_LAYOUT.dotSizePx}px;
+        height: ${OG_LAYOUT.dotSizePx}px;
+        border-radius: ${radii.circle};
+        background-color: ${colors.accent};
       }
       .name {
-        margin: 0;
-        color: ${colors['accent-soft']};
+        margin: ${OG_LAYOUT.nameMarginTopPx}px 0 0;
+        font-family: ${fonts.heading};
         font-size: ${OG_LAYOUT.nameFontSizePx}px;
-        font-weight: ${fontWeights.medium};
-        letter-spacing: ${letterSpacings[8]};
-        text-transform: uppercase;
+        font-weight: ${fontWeights.semibold};
+        line-height: ${lineHeights[100]};
+        letter-spacing: ${letterSpacings.display};
       }
       h1 {
-        max-width: ${OG_LAYOUT.titleMaxWidthPx}px;
         margin: ${OG_LAYOUT.titleMarginTopPx}px 0 0;
+        font-family: ${fonts.heading};
         font-size: ${OG_LAYOUT.titleFontSizePx}px;
-        font-weight: ${fontWeights.bold};
+        font-weight: ${fontWeights.medium};
         line-height: ${lineHeights[120]};
         letter-spacing: ${letterSpacings.tight};
       }
-      /* The shimmer of the home page words, from src/pages/Home/SplitWords/SplitWords.styled.ts */
-      .word {
-        display: inline-block;
-        background: linear-gradient(
-          90deg,
-          ${colors.foreground} 0%,
-          ${colors.foreground} 30%,
-          ${colors['accent-soft']} 50%,
-          ${colors.foreground} 70%,
-          ${colors.foreground} 100%
-        );
-        background-size: 300% auto;
-        background-clip: text;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+      .accent {
+        color: ${colors['accent-foreground']};
       }
       .stack {
+        display: flex;
+        gap: ${OG_LAYOUT.stackGapPx}px;
         margin: ${OG_LAYOUT.stackMarginTopPx}px 0 0;
-        font-size: ${OG_LAYOUT.stackFontSizePx}px;
-        font-weight: ${fontWeights.bold};
-        line-height: ${lineHeights[120]};
-        letter-spacing: ${letterSpacings.tight};
+        padding: 0;
+        list-style: none;
       }
-      .separator {
-        color: ${colors['foreground-secondary']};
-      }
-      .subtitle {
-        margin: ${OG_LAYOUT.subtitleMarginTopPx}px 0 0;
-        color: ${colors['foreground-secondary']};
-        font-size: ${OG_LAYOUT.subtitleFontSizePx}px;
+      .technology {${badge}
+        border-color: ${colors['border-control']};
+        color: ${colors['foreground-soft']};
       }
       .site {
-        margin-top: ${OG_LAYOUT.siteMarginTopPx}px;
-        padding: ${OG_LAYOUT.siteVerticalPaddingPx}px ${OG_LAYOUT.siteHorizontalPaddingPx}px;
-        border-radius: ${radii.pill};
-        background-color: ${colors.accent};
-        box-shadow: ${shadows.accentGlowStrong};
-        font-size: ${OG_LAYOUT.siteFontSizePx}px;
-        font-weight: ${fontWeights.medium};
-        letter-spacing: ${letterSpacings[5]};
-        text-transform: uppercase;
+        position: absolute;
+        right: ${OG_LAYOUT.sidePaddingPx}px;
+        bottom: ${OG_LAYOUT.siteBottomPx}px;
+        margin: 0;
+        color: ${colors['accent-foreground']};
       }
 `;
 };
@@ -168,41 +144,22 @@ export const renderOgImageStyles = theme => {
  * leaves the language unknown (`lang=""`).
  * @property {HomeTexts} texts - Texts of the image, from `getHomeTexts`.
  * @property {string} styles - Style sheet of the page, from {@link renderOgImageStyles}.
- * @property {string} backgroundImageUrl - Background photo of the home page, as a data URL,
- * since the page is not served from the project.
  * @property {string} fontFaceStyles - `@font-face` rules of the web fonts of the site, their files
  * as data URLs, from `renderFontFaces` (`src/theme/utils.ts`), written in the page as they are. A
  * value that is not a string leaves the style of the fonts empty.
- * @property {string} particlesSvg - Still of the particle field, from `renderParticlesSvg`.
  */
 
 /**
- * Builds the HTML page that Chromium screenshots to make the link preview image: the darkened
- * photo and the particles of the home page, the logo, the author's name, the job title with its
- * shimmer, its main technologies, the subtitle, and the domain in a button, in the fonts and
- * colors of the site.
+ * Builds the HTML page that Chromium screenshots to make the link preview image: the identity of
+ * the site on its dark background, the city in a badge behind an accent dot, the name in large
+ * letters, the job title with its accent, the main technologies in outlined tags, and the domain
+ * in the accent, in the fonts and colors of the site.
  * @param {RenderOgImageHtmlParams} params
  * @returns {string} A complete HTML document, sized to the image.
  * @example
- * await page.setContent(
- *   renderOgImageHtml({
- *     language: 'en',
- *     texts,
- *     styles,
- *     backgroundImageUrl,
- *     fontFaceStyles,
- *     particlesSvg,
- *   }),
- * );
+ * await page.setContent(renderOgImageHtml({ language: 'en', texts, styles, fontFaceStyles }));
  */
-export const renderOgImageHtml = ({
-  language,
-  texts,
-  styles,
-  backgroundImageUrl,
-  fontFaceStyles,
-  particlesSvg,
-}) => {
+export const renderOgImageHtml = ({ language, texts, styles, fontFaceStyles }) => {
   const fontStyles = typeof fontFaceStyles === 'string' ? fontFaceStyles : '';
 
   return `<!doctype html>
@@ -212,17 +169,14 @@ export const renderOgImageHtml = ({
     <style>${fontStyles}</style>
     <style>${styles}</style>
   </head>
-  <body style="background-image: url('${escapeHtml(backgroundImageUrl)}')">
-    <div class="layer shade"></div>
-    <div class="layer">${particlesSvg}</div>
-    <div class="logo">${escapeHtml(texts.logo)}</div>
-    <main class="layer">
+  <body>
+    <main>
+      <p class="location"><span class="dot" aria-hidden="true"></span>${escapeHtml(texts.location)}</p>
       <p class="name">${escapeHtml(texts.name)}</p>
-      <h1>${renderJobTitleWords(texts.jobTitle)}</h1>
-      <p class="stack">${renderTechnologies(texts.stack)}</p>
-      <p class="subtitle">${escapeHtml(texts.subtitle)}</p>
-      <div class="site">${escapeHtml(texts.site)}</div>
+      <h1>${renderJobTitle(texts.jobTitle)}</h1>
+      <ul class="stack">${renderTechnologies(texts.stack)}</ul>
     </main>
+    <p class="site">${escapeHtml(texts.site)}</p>
   </body>
 </html>
 `;

@@ -4,10 +4,10 @@ import styled, { th } from '@xstyled/styled-components';
 import { theme } from './theme/index.ts';
 import { withTheme } from './testUtils.tsx';
 
-/** Computed color of the `accent` token (#8b3168), which only the theme gives. */
-const ACCENT_COLOR = 'rgb(139, 49, 104)';
-/** Computed color of the `background` token of the body (black), which only the theme gives. */
-const BACKGROUND_COLOR = 'rgb(0, 0, 0)';
+/** Computed color of the `accent` token (#c8f560), which only the theme gives. */
+const ACCENT_COLOR = 'rgb(200, 245, 96)';
+/** Computed color of the `background` token of the body (#09090b), which only the theme gives. */
+const BACKGROUND_COLOR = 'rgb(9, 9, 11)';
 
 /**
  * Box styled with tokens that only the theme resolves: without it, `th` writes their names

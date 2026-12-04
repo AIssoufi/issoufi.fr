@@ -1,55 +1,46 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { GITHUB_PROFILE_URL, LINKEDIN_PROFILE_URL } from '../src/constants/profiles.ts';
+import { HOME_SECTION_IDS } from '../src/constants/sections.ts';
 import { LANGUAGES } from '../src/i18n/constants.ts';
 import { en } from '../src/i18n/en.ts';
 import { fr } from '../src/i18n/fr.ts';
 import type { Language, Translations } from '../src/i18n/types.ts';
 import { localizePath } from '../src/i18n/utils.ts';
-import { waitForEndingAnimations } from './animations.ts';
 import {
   CV_FILE_NAMES,
   DESKTOP_SCREEN_WIDTHS_PX,
-  LONG_PAGE_ROUTE,
+  HOME_ROUTE,
   MAX_ALIGNMENT_OFFSET_PX,
   MOBILE_SCREEN_WIDTHS_PX,
   SCREEN_HEIGHT_PX,
+  SECTION_FRAGMENT,
+  STICKY_HEADER_SCREEN_HEIGHT_PX,
 } from './constants.ts';
-import {
-  getBoxBottom,
-  getBoxCenterDistanceX,
-  getBoxCenterDistanceY,
-  getBoxRight,
-  getRowBox,
-  getScreenBox,
-  isBoxInside,
-} from './utils.ts';
+import { waitForReactTakeover } from './loading.ts';
+import { getBoxBottom, getScreenBox, isBoxInside } from './utils.ts';
 
 /** Translations of each language, to find the links of the header by their names. */
 const TRANSLATIONS = { fr, en } satisfies Record<Language, Translations>;
 
+/** Parameters of the `getSectionLink` of each language. */
+interface GetSectionLinkParams {
+  /** Menu of the sections, in the header. */
+  menu: Locator;
+  /** Id of the section that the link scrolls to. */
+  id: (typeof HOME_SECTION_IDS)[number];
+}
+
+/** Value of `aria-current` on the link of the menu to the section on screen. */
+const CURRENT_SECTION_VALUE = 'location';
+
 /**
- * Profiles that the GitHub then the LinkedIn icon open, with the name of each icon: its label,
- * then the notice that it opens a new tab.
+ * Profiles that the GitHub then the LinkedIn links of the header open, each found by its label,
+ * which its name starts with, before the notice that it opens a new tab.
  */
 const getProfiles = (translations: Translations) => [
-  {
-    name: `${translations.githubLink.label} ${translations.newTabLink.notice}`,
-    url: GITHUB_PROFILE_URL,
-  },
-  {
-    name: `${translations.linkedInLink.label} ${translations.newTabLink.notice}`,
-    url: LINKEDIN_PROFILE_URL,
-  },
-];
-
-/** Names of the links of the navigation, in their order: the pages, the icons, then the CV link. */
-const getLinkNames = (translations: Translations) => [
-  translations.nav.home,
-  translations.nav.projects,
-  translations.nav.experience,
-  ...getProfiles(translations).map(({ name }) => name),
-  translations.cvLink.text,
+  { label: translations.profiles.github, url: GITHUB_PROFILE_URL },
+  { label: translations.profiles.linkedIn, url: LINKEDIN_PROFILE_URL },
 ];
 
 /**
@@ -113,100 +104,134 @@ const expectToDownloadCv = async ({ page, language, open }: ExpectToDownloadCvPa
   expect(await download.failure(), 'error of the download').toBeNull();
 };
 
-/** Parameters of {@link getBoxes}. */
-interface GetBoxesParams {
-  /** Navigation of the header. */
-  navigation: Locator;
-  /** Names of the links to measure. */
-  names: readonly string[];
-}
+// jsdom computes no layout and scrolls nowhere, so only a real browser sees the column of the
+// header out of its place or its order, and only it downloads a file or opens a new tab. With
+// reduced motion, a link of the menu reaches its section at once
+test.use({ reducedMotion: 'reduce' });
 
-/** Measures the box of each named link of the navigation, by its exact name. */
-const getBoxes = ({ navigation, names }: GetBoxesParams) =>
-  Promise.all(names.map(name => navigation.getByRole('link', { name, exact: true }).boundingBox()));
-
-// jsdom computes no layout, so only a real browser sees the items of the header out of their line
-// or their order, and only it downloads a file or opens a new tab
 for (const language of LANGUAGES) {
   const translations = TRANSLATIONS[language];
-  const route = localizePath({ path: LONG_PAGE_ROUTE, language });
+  const route = localizePath({ path: HOME_ROUTE, language });
+
+  /** Menu of the sections in the header of the page. */
+  const getMenu = (page: Page) =>
+    page.getByRole('banner').getByRole('navigation', { name: translations.sections.navLabel });
+
+  /** Link of the menu to a section, by the id of the section. */
+  const getSectionLink = ({ menu, id }: GetSectionLinkParams) =>
+    menu.getByRole('link', { name: translations.sections[id], exact: true });
 
   for (const width of DESKTOP_SCREEN_WIDTHS_PX) {
     test.describe(`in ${language}, on a ${width} px wide screen`, () => {
       test.use({ viewport: { width, height: SCREEN_HEIGHT_PX } });
 
-      test('the header shows the links, a line, the GitHub and LinkedIn icons, a line, then the CV link, on one line', async ({
+      test('the column of the header shows the identity, the menu, then the actions, whole on the screen', async ({
         page,
       }) => {
         await page.goto(route);
         const header = page.getByRole('banner');
-        const navigation = header.getByRole('navigation');
-        const names = getLinkNames(translations);
-        const [home, projects, experience, gitHub, linkedIn, cv] = await getBoxes({
-          navigation,
-          names,
-        });
-        // The lines are the elements of the navigation that screen readers skip
-        const separators = navigation.locator(':scope > [aria-hidden="true"]');
-        await expect(separators).toHaveCount(2);
-        const [firstLine, secondLine] = await Promise.all(
-          [0, 1].map(index => separators.nth(index).boundingBox()),
+        const menu = getMenu(page);
+        const [name, firstLink, lastLink, cvLink, ...profileLinks] = await Promise.all(
+          [
+            header.getByText(translations.identity.name, { exact: true }),
+            getSectionLink({ menu, id: HOME_SECTION_IDS[0] }),
+            getSectionLink({ menu, id: HOME_SECTION_IDS[HOME_SECTION_IDS.length - 1] }),
+            header.getByRole('link', { name: translations.cv.download, exact: true }),
+            ...getProfiles(translations).map(({ label }) =>
+              header.getByRole('link', { name: label }),
+            ),
+          ].map(element => element.boundingBox()),
         );
-
-        const items = [
-          ['link to the home page', home],
-          ['link to the projects', projects],
-          ['link to the experiences', experience],
-          ['first line', firstLine],
-          ['GitHub icon', gitHub],
-          ['LinkedIn icon', linkedIn],
-          ['second line', secondLine],
-          ['CV link', cv],
-        ] as const;
-        const headerBox = await header.boundingBox();
         const screenBox = getScreenBox(page.viewportSize());
-        items.forEach(([label, box], index) => {
-          expect(box?.width, `width of the ${label}`).toBeGreaterThan(0);
-          expect(
-            isBoxInside({ box, container: headerBox }),
-            `${label} whole in the header: ${JSON.stringify(box)}`,
-          ).toBe(true);
+
+        expect(firstLink?.y, 'top of the menu, under the name').toBeGreaterThan(getBoxBottom(name));
+        expect(cvLink?.y, 'top of the actions, under the menu').toBeGreaterThan(
+          getBoxBottom(lastLink),
+        );
+        const items = [
+          ['name', name],
+          ['first link of the menu', firstLink],
+          ['last link of the menu', lastLink],
+          ['CV link', cvLink],
+          ...profileLinks.map((box, index) => [`profile link ${index + 1}`, box] as const),
+        ] as const;
+        for (const [label, box] of items) {
           expect(
             isBoxInside({ box, container: screenBox }),
             `${label} whole on the screen: ${JSON.stringify(box)}`,
           ).toBe(true);
-          expect(
-            getBoxCenterDistanceY({ box, referenceBox: home }),
-            `distance in px from the vertical center of the ${label} to the one of the first link`,
-          ).toBeLessThanOrEqual(MAX_ALIGNMENT_OFFSET_PX);
+        }
+      });
 
-          const isFirst = index === 0;
-          if (isFirst) return;
-          const [previousLabel, previousBox] = items[index - 1];
-          expect(box?.x, `left of the ${label}, after the ${previousLabel}`).toBeGreaterThanOrEqual(
-            getBoxRight(previousBox),
-          );
-        });
+      test('the menu marks the section that each of its links scrolls to', async ({ page }) => {
+        await page.goto(route);
+        await waitForReactTakeover(page);
+        const menu = getMenu(page);
+
+        for (const id of HOME_SECTION_IDS) {
+          const link = getSectionLink({ menu, id });
+          await link.click();
+
+          await expect(page).toHaveURL(new RegExp(`#${id}$`));
+          await expect(link).toHaveAttribute('aria-current', CURRENT_SECTION_VALUE);
+          await expect(menu.locator('[aria-current]')).toHaveCount(1);
+        }
+      });
+
+      test(`the menu marks the section of the fragment of the URL, ${SECTION_FRAGMENT}`, async ({
+        page,
+      }) => {
+        await page.goto(`${route}${SECTION_FRAGMENT}`);
+        await waitForReactTakeover(page);
+        const id = SECTION_FRAGMENT.slice(1) as (typeof HOME_SECTION_IDS)[number];
+
+        await expect(getSectionLink({ menu: getMenu(page), id })).toHaveAttribute(
+          'aria-current',
+          CURRENT_SECTION_VALUE,
+        );
       });
 
       test(`the CV link downloads the CV written in ${language}`, async ({ page }) => {
         await page.goto(route);
-        const cvLink = page.getByRole('link', { name: translations.cvLink.text });
+        const cvLink = page
+          .getByRole('banner')
+          .getByRole('link', { name: translations.cv.download, exact: true });
 
         await expectToDownloadCv({ page, language, open: () => cvLink.click() });
       });
 
-      test('the GitHub and LinkedIn icons open the profiles in a new tab', async ({
+      test('the GitHub and LinkedIn links open the profiles in a new tab', async ({
         page,
         context,
       }) => {
         await stubProfiles(context);
         await page.goto(route);
 
-        for (const { name, url } of getProfiles(translations)) {
-          const link = page.getByRole('link', { name });
+        for (const { label, url } of getProfiles(translations)) {
+          const link = page.getByRole('banner').getByRole('link', { name: label });
           await expectToOpenInNewTab({ page, link, url, open: () => link.click() });
         }
+      });
+    });
+
+    test.describe(`in ${language}, on a ${width} × ${STICKY_HEADER_SCREEN_HEIGHT_PX} px screen`, () => {
+      test.use({ viewport: { width, height: STICKY_HEADER_SCREEN_HEIGHT_PX } });
+
+      test('the column of the header stays on the whole height of the screen down to the footer', async ({
+        page,
+      }) => {
+        await page.goto(route);
+        const footer = page.getByRole('contentinfo');
+
+        await footer.scrollIntoViewIfNeeded();
+        await expect(footer).toBeInViewport();
+        const headerBox = await page.getByRole('banner').boundingBox();
+
+        expect(headerBox?.y, 'top of the header').toBeCloseTo(0, 0);
+        expect(
+          Math.abs(getBoxBottom(headerBox) - STICKY_HEADER_SCREEN_HEIGHT_PX),
+          'distance in px from the bottom of the header to the bottom of the screen',
+        ).toBeLessThanOrEqual(MAX_ALIGNMENT_OFFSET_PX);
       });
     });
   }
@@ -215,86 +240,42 @@ for (const language of LANGUAGES) {
     test.describe(`in ${language}, on a ${width} px wide touch screen`, () => {
       test.use({ viewport: { width, height: SCREEN_HEIGHT_PX }, hasTouch: true });
 
-      /**
-       * Opens the mobile menu with the burger button, then waits for its links to finish sliding
-       * in, so that they are measured where they stop.
-       *
-       * @returns The navigation of the menu.
-       */
-      const openMenu = async (page: Page): Promise<Locator> => {
-        await page.getByRole('button', { name: translations.burgerMenu.open }).click();
-        const navigation = page.getByRole('navigation');
-        await expect(navigation).toBeVisible();
-        await navigation.evaluate(waitForEndingAnimations);
-        return navigation;
-      };
-
-      test('the open mobile menu shows the icons on one row under the links, then the CV link, centered', async ({
-        page,
-      }) => {
-        await page.goto(route);
-        const navigation = await openMenu(page);
-        const [gitHubName, linkedInName] = getProfiles(translations).map(({ name }) => name);
-        const [experience, gitHub, linkedIn, cv] = await getBoxes({
-          navigation,
-          names: [translations.nav.experience, gitHubName, linkedInName, translations.cvLink.text],
-        });
-        const navigationBox = await navigation.boundingBox();
-
-        expect(gitHub?.y, 'top of the GitHub icon, under the links').toBeGreaterThan(
-          getBoxBottom(experience),
-        );
-        expect(
-          getBoxCenterDistanceY({ box: linkedIn, referenceBox: gitHub }),
-          'distance in px from the vertical center of the LinkedIn icon to the GitHub icon',
-        ).toBeLessThanOrEqual(MAX_ALIGNMENT_OFFSET_PX);
-        expect(linkedIn?.x, 'left of the LinkedIn icon, after the GitHub icon').toBeGreaterThan(
-          getBoxRight(gitHub),
-        );
-        expect(cv?.y, 'top of the CV link, under the icons').toBeGreaterThan(
-          Math.max(getBoxBottom(gitHub), getBoxBottom(linkedIn)),
-        );
-        const centeredItems = [
-          ['row of icons', getRowBox({ first: gitHub, last: linkedIn })],
-          ['CV link', cv],
-        ] as const;
-        for (const [label, box] of centeredItems) {
-          expect(
-            getBoxCenterDistanceX({ box, referenceBox: navigationBox }),
-            `distance in px from the center of the ${label} to the center of the menu`,
-          ).toBeLessThanOrEqual(MAX_ALIGNMENT_OFFSET_PX);
-        }
-      });
-
-      test('Tab goes from the burger through the links, the icons, then the CV link', async ({
-        page,
-      }) => {
-        await page.goto(route);
-        await openMenu(page);
-        await page.getByRole('button', { name: translations.burgerMenu.close }).focus();
-
-        for (const name of getLinkNames(translations)) {
-          await page.keyboard.press('Tab');
-          await expect(page.getByRole('link', { name, exact: true })).toBeFocused();
-        }
-      });
-
-      test('a tap on an icon opens its profile in a new tab, and a tap on the CV link downloads the CV', async ({
+      test('a tap on a profile link opens it in a new tab, and a tap on the CV link downloads the CV', async ({
         page,
         context,
       }) => {
         await stubProfiles(context);
         await page.goto(route);
+        const header = page.getByRole('banner');
 
-        // A tap on a link closes the menu, which opens again for the next one
-        for (const { name, url } of getProfiles(translations)) {
-          const navigation = await openMenu(page);
-          const link = navigation.getByRole('link', { name });
+        for (const { label, url } of getProfiles(translations)) {
+          const link = header.getByRole('link', { name: label });
           await expectToOpenInNewTab({ page, link, url, open: () => link.tap() });
         }
-        const navigation = await openMenu(page);
-        const cvLink = navigation.getByRole('link', { name: translations.cvLink.text });
+        const cvLink = header.getByRole('link', { name: translations.cv.download, exact: true });
         await expectToDownloadCv({ page, language, open: () => cvLink.tap() });
+      });
+
+      test('a link of the open menu closes it and scrolls to its section, which the menu marks', async ({
+        page,
+      }) => {
+        await page.goto(route);
+        await waitForReactTakeover(page);
+        const burger = page.getByRole('button', { name: translations.burgerMenu.open });
+        const menu = getMenu(page);
+        const lastId = HOME_SECTION_IDS[HOME_SECTION_IDS.length - 1];
+
+        await burger.tap();
+        await getSectionLink({ menu, id: lastId }).tap();
+
+        await expect(page).toHaveURL(new RegExp(`#${lastId}$`));
+        await expect(menu).toBeHidden();
+        await expect(page.locator(`#${lastId}`)).toBeInViewport();
+        await burger.tap();
+        await expect(getSectionLink({ menu, id: lastId })).toHaveAttribute(
+          'aria-current',
+          CURRENT_SECTION_VALUE,
+        );
       });
     });
   }

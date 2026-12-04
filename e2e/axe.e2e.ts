@@ -4,7 +4,6 @@ import { LANGUAGES } from '../src/i18n/constants.ts';
 import { en } from '../src/i18n/en.ts';
 import { fr } from '../src/i18n/fr.ts';
 import type { Language, Translations } from '../src/i18n/types.ts';
-import { localizePath } from '../src/i18n/utils.ts';
 import { PAGES } from '../src/utils/pages.ts';
 import { waitForEndingAnimations } from './animations.ts';
 import { describeAxeViolations, runAxeRules } from './axe.ts';
@@ -13,14 +12,12 @@ import {
   MENU_AXE_SCREEN_WIDTHS_PX,
   PAGE_AXE_RULES,
   PAGE_SELECTOR,
-  PROJECTS_ROUTE,
   SCREEN_HEIGHT_PX,
 } from './constants.ts';
 import { gotoRoute } from './navigation.ts';
-import { foldFirstProjectSection } from './projects.ts';
 import { getCheckedRoutes } from './utils.ts';
 
-/** Translations of each language, to find the burger button of the mobile menu and the arrows. */
+/** Translations of each language, to find the burger button of the mobile menu. */
 const TRANSLATIONS = { fr, en } satisfies Record<Language, Translations>;
 
 /** Parameters of {@link openPage}. */
@@ -38,7 +35,7 @@ const openPage = async ({ page, route, language }: OpenPageParams) => {
   await gotoRoute({ page, route });
   // A route that lost its language would check the default language twice
   await expect(page.locator('html')).toHaveAttribute('lang', language);
-  // The pages loaded lazily show their content once their chunk is loaded, after the header
+  // The not found page shows its content once its chunk is loaded, after the header
   await expect(page.locator(PAGE_SELECTOR)).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 };
@@ -67,20 +64,6 @@ for (const language of LANGUAGES) {
           expect(describeAxeViolations(violations)).toEqual([]);
         });
       }
-
-      const projectsRoute = localizePath({ path: PROJECTS_ROUTE, language });
-      test(`${getTestTitle(projectsRoute)}, with a folded section`, async ({ page }) => {
-        await openPage({ page, route: projectsRoute, language });
-        await foldFirstProjectSection(page);
-        // The sections open with every card shown, which renders no arrows
-        await expect(
-          page.getByRole('button', { name: TRANSLATIONS[language].projects.nextPage }).first(),
-        ).toBeVisible();
-
-        const violations = await runAxeRules({ page, rules: PAGE_AXE_RULES });
-
-        expect(describeAxeViolations(violations)).toEqual([]);
-      });
     });
   }
 

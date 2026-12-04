@@ -1,52 +1,46 @@
 /**
- * First day of the professional career: 1 June 2018, start of the Supralog apprenticeship,
- * followed by continuous employment. Single source for every years-of-experience figure.
- *
- * @remarks The month is zero-based: `5` is June.
+ * Year in which the owner discovered Node.js and React, in his internship at Beepeers, from which
+ * he counts his years of experience: the single source of every years-of-experience figure of the
+ * site and the CV.
  */
-export const CAREER_START_DATE = new Date(2018, 5, 1);
+export const CAREER_START_YEAR = 2017;
 
-/** Parameters of {@link getFullYearsSince}. */
-interface GetFullYearsSinceParams {
-  /** First day of the period. */
-  start: Date;
-  /** Date to measure up to. Defaults to the current date. */
+/** Parameters of {@link getYearsSince}. */
+interface GetYearsSinceParams {
+  /** Year of the start, e.g. `2017`. */
+  startYear: number;
+  /** Date to count up to. Defaults to the current date. */
   now?: Date;
 }
 
 /**
- * Counts the full years elapsed since a date, like an age.
- * The current year only counts once the anniversary day is reached, and a 29 February start
- * is reached on 1 March in non-leap years.
+ * Counts the calendar years from a year to a date: the difference of their years, so that the
+ * count goes up every 1 January, whatever the day of the start in its year.
  *
- * @returns Number of full years, never negative. `0` when either date is invalid, so a bad
- * date never shows up as `NaN`.
+ * @returns Number of years, never negative. `0` when the start year is not a whole number or the
+ * date is invalid, so a bad value never shows up as `NaN`.
  *
  * @example
- * getFullYearsSince({ start: new Date(2018, 5, 1), now: new Date(2026, 4, 31) }); // 7
- * getFullYearsSince({ start: new Date(2018, 5, 1), now: new Date(2026, 5, 1) }); // 8
+ * getYearsSince({ startYear: 2017, now: new Date(2026, 11, 31) }); // 9
+ * getYearsSince({ startYear: 2017, now: new Date(2027, 0, 1) }); // 10
  */
-export function getFullYearsSince({ start, now = new Date() }: GetFullYearsSinceParams): number {
-  if (Number.isNaN(start.getTime()) || Number.isNaN(now.getTime())) return 0;
+export function getYearsSince({ startYear, now = new Date() }: GetYearsSinceParams): number {
+  const isValidDate = now instanceof Date && !Number.isNaN(now.getTime());
+  if (!Number.isInteger(startYear) || !isValidDate) return 0;
 
-  const years = now.getFullYear() - start.getFullYear();
-  const anniversaryReached =
-    now.getMonth() > start.getMonth() ||
-    (now.getMonth() === start.getMonth() && now.getDate() >= start.getDate());
-
-  return Math.max(0, anniversaryReached ? years : years - 1);
+  return Math.max(0, now.getFullYear() - startYear);
 }
 
 /**
- * Counts the full years of professional experience since {@link CAREER_START_DATE}.
- * Used at build time for the static meta tags and at runtime by `DocumentMeta`.
+ * Counts the years of experience of the owner since {@link CAREER_START_YEAR}, those of the about
+ * section, of the descriptions of the pages and of the profile of the CV.
  *
- * @param now - Date to measure up to. Defaults to the current date.
- * @returns Number of full years of experience.
+ * @param now - Date to count up to. Defaults to the current date.
+ * @returns Number of years of experience.
  *
  * @example
- * getYearsOfExperience(new Date(2026, 9, 17)); // 8
+ * getYearsOfExperience(new Date(2026, 11, 4)); // 9
  */
 export function getYearsOfExperience(now: Date = new Date()): number {
-  return getFullYearsSince({ start: CAREER_START_DATE, now });
+  return getYearsSince({ startYear: CAREER_START_YEAR, now });
 }

@@ -9,20 +9,12 @@ import {
   renderNotFoundHtml,
   renderPageHtml,
 } from './pageHtml.ts';
-import {
-  LANDSCAPE_PHOTO_MEDIA_QUERY,
-  OG_IMAGE_PATHS,
-  PAGES,
-  PORTRAIT_PHOTO_MEDIA_QUERY,
-  SITE_URL,
-  getNotFoundFiles,
-  getPageFiles,
-} from './pages.ts';
+import { OG_IMAGE_PATHS, PAGES, SITE_URL, getNotFoundFiles, getPageFiles } from './pages.ts';
 import { getStructuredData } from './structuredData.ts';
 import { APP_CONTAINER_ID, PRERENDERED_PATH_ATTRIBUTE } from './prerender.ts';
 import { getWebManifestUrl } from './webManifest.ts';
 
-const [home, projects, experiences] = PAGES;
+const [home] = PAGES;
 
 /** First bytes of every JPEG file: its start of image marker. */
 const JPEG_START_OF_IMAGE = Buffer.from([0xff, 0xd8]);
@@ -79,20 +71,9 @@ describe('renderPageHtml', () => {
 
   it('fills the home page metadata with the years of experience', () => {
     expect(renderPageHtml({ template, page: home, years: 8 })).toBe(
-      '<title>ADAM Issoufi - Développeur Fullstack</title>' +
+      '<title>Issoufi ADAM - Développeur Fullstack</title>' +
         '<meta content="Développeur fullstack Node.js, TypeScript et React avec 8 ans d’expérience.">' +
         '<link href="https://issoufi.fr/">',
-    );
-  });
-
-  it('fills the metadata and URL of the other pages', () => {
-    expect(renderPageHtml({ template, page: projects, years: 8 })).toBe(
-      '<title>Projets - ADAM Issoufi</title>' +
-        '<meta content="Projets personnels et freelance d’ADAM Issoufi, développeur fullstack.">' +
-        '<link href="https://issoufi.fr/projects">',
-    );
-    expect(renderPageHtml({ template, page: experiences, years: 8 })).toContain(
-      '<link href="https://issoufi.fr/experiences">',
     );
   });
 
@@ -116,7 +97,7 @@ describe('renderPageHtml', () => {
 
   it('leaves an unknown placeholder as it is', () => {
     expect(renderPageHtml({ template: '%PAGE_AUTHOR% %PAGE_TITLE%', page: home, years: 8 })).toBe(
-      '%PAGE_AUTHOR% ADAM Issoufi - Développeur Fullstack',
+      '%PAGE_AUTHOR% Issoufi ADAM - Développeur Fullstack',
     );
   });
 });
@@ -129,12 +110,14 @@ describe('message shown without JavaScript', () => {
 
 describe('renderPageHtml in English', () => {
   const html = readFileSync('index.html', 'utf-8');
-  const page = renderPageHtml({ template: html, page: projects, language: 'en', years: 8 });
+  const page = renderPageHtml({ template: html, page: home, language: 'en', years: 8 });
 
   it('fills the English metadata, language and locale', () => {
     expect(page).toContain('<html lang="en">');
-    expect(page).toContain('<title>Projects - ADAM Issoufi</title>');
-    expect(getMetaContent({ html: page, property: 'og:title' })).toBe('Projects - ADAM Issoufi');
+    expect(page).toContain('<title>Issoufi ADAM - Fullstack Developer</title>');
+    expect(getMetaContent({ html: page, property: 'og:title' })).toBe(
+      'Issoufi ADAM - Fullstack Developer',
+    );
     expect(getMetaContent({ html: page, property: 'og:locale' })).toBe('en_US');
     expect(getMetaContent({ html: page, property: 'og:image' })).toBe(
       'https://issoufi.fr/og-image-en.jpg',
@@ -143,10 +126,8 @@ describe('renderPageHtml in English', () => {
   });
 
   it('gives the English URL as the canonical URL and og:url', () => {
-    expect(page).toMatch(/rel="canonical"\s+href="https:\/\/issoufi\.fr\/en\/projects"/);
-    expect(getMetaContent({ html: page, property: 'og:url' })).toBe(
-      'https://issoufi.fr/en/projects',
-    );
+    expect(page).toMatch(/rel="canonical"\s+href="https:\/\/issoufi\.fr\/en\/"/);
+    expect(getMetaContent({ html: page, property: 'og:url' })).toBe('https://issoufi.fr/en/');
   });
 
   it('fills the years of experience in the English description', () => {
@@ -175,16 +156,6 @@ describe('links between the translations of a page', () => {
     ]);
   });
 
-  it.each(['fr', 'en'] as const)('links the %s experiences page to its translations', language => {
-    const page = renderPageHtml({ template: html, page: experiences, language, years: 8 });
-
-    expect(getAlternates(page)).toEqual([
-      ['fr', 'https://issoufi.fr/experiences'],
-      ['en', 'https://issoufi.fr/en/experiences'],
-      ['x-default', 'https://issoufi.fr/experiences'],
-    ]);
-  });
-
   it('names the locale of the other languages for link previews', () => {
     const frenchPage = renderPageHtml({ template: html, page: home, language: 'fr', years: 8 });
     const englishPage = renderPageHtml({ template: html, page: home, language: 'en', years: 8 });
@@ -195,18 +166,18 @@ describe('links between the translations of a page', () => {
   });
 
   it('puts the links in the head, indented as its other tags', () => {
-    const page = renderPageHtml({ template: html, page: projects, years: 8 });
+    const page = renderPageHtml({ template: html, page: home, years: 8 });
 
     expect(page).toContain(
-      '\n    <link rel="alternate" hreflang="fr" href="https://issoufi.fr/projects" />' +
-        '\n    <link rel="alternate" hreflang="en" href="https://issoufi.fr/en/projects" />',
+      '\n    <link rel="alternate" hreflang="fr" href="https://issoufi.fr/" />' +
+        '\n    <link rel="alternate" hreflang="en" href="https://issoufi.fr/en/" />',
     );
     expect(page.indexOf('hreflang="x-default"')).toBeLessThan(page.indexOf('</head>'));
   });
 
   it('adds no link to a template without a head', () => {
     expect(renderPageHtml({ template: '<p>%PAGE_TITLE%</p>', page: home, years: 8 })).toBe(
-      '<p>ADAM Issoufi - Développeur Fullstack</p>',
+      '<p>Issoufi ADAM - Développeur Fullstack</p>',
     );
   });
 });
@@ -240,7 +211,7 @@ describe('link to the web app manifest', () => {
   });
 
   it('puts the link in the head, after the links to the translations', () => {
-    const page = renderPageHtml({ template: html, page: projects, language: 'en', years: 8 });
+    const page = renderPageHtml({ template: html, page: home, language: 'en', years: 8 });
 
     expect(page).toContain(
       '\n    <meta property="og:locale:alternate" content="fr_FR" />' +
@@ -250,7 +221,7 @@ describe('link to the web app manifest', () => {
 
   it('adds no link to a template without a head', () => {
     expect(renderNotFoundHtml({ template: '<p>%PAGE_TITLE%</p>', years: 8 })).toBe(
-      '<p>Page introuvable - ADAM Issoufi</p>',
+      '<p>Page introuvable - Issoufi ADAM</p>',
     );
   });
 });
@@ -350,7 +321,7 @@ describe('Open Graph image of index.html', () => {
     const page = renderPageHtml({ template: html, page: home, years: 8 });
 
     expect(getMetaContent({ html: page, property: 'og:image:alt' })).toBe(
-      'ADAM Issoufi, développeur fullstack Node.js, TypeScript et React',
+      'Issoufi ADAM, développeur fullstack Node.js, TypeScript et React',
     );
   });
 
@@ -385,7 +356,7 @@ describe('renderNotFoundHtml', () => {
   it('uses the not found title and description', () => {
     const page = renderNotFoundHtml({ template: html, years: 8 });
 
-    expect(page).toContain('<title>Page introuvable - ADAM Issoufi</title>');
+    expect(page).toContain('<title>Page introuvable - Issoufi ADAM</title>');
     expect(page).toContain('content="Cette page n’existe pas."');
     expect(page).not.toMatch(/%PAGE_\w+%/);
   });
@@ -403,7 +374,7 @@ describe('renderNotFoundHtml', () => {
     const page = renderNotFoundHtml({ template: html, language: 'en', years: 8 });
 
     expect(page).toContain('<html lang="en">');
-    expect(page).toContain('<title>Page not found - ADAM Issoufi</title>');
+    expect(page).toContain('<title>Page not found - Issoufi ADAM</title>');
     expect(page).toContain('content="This page does not exist."');
     expect(getMetaContent({ html: page, property: 'og:locale' })).toBe('en_US');
   });
@@ -425,7 +396,7 @@ describe('renderNotFoundHtml', () => {
   describe('edge cases', () => {
     it('does not fail on a template without canonical, og:url or head', () => {
       expect(renderNotFoundHtml({ template: '<p>%PAGE_TITLE%</p>', years: 8 })).toBe(
-        '<p>Page introuvable - ADAM Issoufi</p>',
+        '<p>Page introuvable - Issoufi ADAM</p>',
       );
     });
 
@@ -437,37 +408,22 @@ describe('renderNotFoundHtml', () => {
 
 describe('renderPageHtml edge cases', () => {
   it('keeps apostrophes as they are, since attributes use double quotes', () => {
-    const page = renderPageHtml({ template: '%PAGE_DESCRIPTION%', page: PAGES[1], years: 8 });
+    const page = renderPageHtml({ template: '%PAGE_DESCRIPTION%', page: home, years: 8 });
 
-    expect(page).toBe('Projets personnels et freelance d’ADAM Issoufi, développeur fullstack.');
+    expect(page).toBe(
+      'Développeur fullstack Node.js, TypeScript et React avec 8 ans d’expérience.',
+    );
   });
 
   it('leaves a template without placeholders unchanged', () => {
-    expect(renderPageHtml({ template: '<p>static</p>', page: PAGES[0], years: 8 })).toBe(
+    expect(renderPageHtml({ template: '<p>static</p>', page: home, years: 8 })).toBe(
       '<p>static</p>',
     );
   });
 });
 
-describe('background photo', () => {
-  const html = readFileSync('index.html', 'utf-8');
-
-  it.each([
-    ...getPageFiles().map(({ page, language, fileName }) => ({
-      fileName,
-      render: () => renderPageHtml({ template: html, page, language, years: 8 }),
-    })),
-    ...getNotFoundFiles().map(({ language, fileName }) => ({
-      fileName,
-      render: () => renderNotFoundHtml({ template: html, language, years: 8 }),
-    })),
-  ])('is left by the metadata of $fileName to the page rendered at build time', ({ render }) => {
-    expect(render()).not.toMatch(/<link[^>]*\sas="image"/);
-  });
-});
-
 describe('addModulePreload', () => {
-  const href = '/assets/Projects-1a2b3c.js';
+  const href = '/assets/NotFound-1a2b3c.js';
   const link = `<link rel="modulepreload" crossorigin href="${href}" />`;
 
   it('adds the link just before the end of the head', () => {
@@ -478,7 +434,7 @@ describe('addModulePreload', () => {
 
   it('keeps the rest of a generated page, in its head', () => {
     const template = readFileSync('index.html', 'utf-8');
-    const page = renderPageHtml({ template, page: projects, years: 8 });
+    const page = renderPageHtml({ template, page: home, years: 8 });
     const preloadedPage = addModulePreload({ html: page, href });
 
     expect(preloadedPage.replace(`    ${link}\n`, '')).toBe(page);
@@ -523,8 +479,8 @@ describe('addPrerenderedPage', () => {
   };
 
   it('puts the page in the container, which names the path to hydrate', () => {
-    expect(addPrerenderedPage({ html, page, hydrationPath: '/en/projects' })).toContain(
-      `<div id="welcome" ${PRERENDERED_PATH_ATTRIBUTE}="/en/projects"><main><h1>Projets</h1></main></div>`,
+    expect(addPrerenderedPage({ html, page, hydrationPath: '/en/' })).toContain(
+      `<div id="welcome" ${PRERENDERED_PATH_ATTRIBUTE}="/en/"><main><h1>Projets</h1></main></div>`,
     );
   });
 
@@ -585,29 +541,18 @@ describe('addPrerenderedPage', () => {
     const scriptTags = [
       '<script type="module" crossorigin src="/assets/index-1a2b.js"></script>',
       '<link rel="modulepreload" crossorigin href="/assets/vendor-1a2b.js">',
-      '<link rel="modulepreload" crossorigin href="/assets/Projects-1a2b.js" />',
+      '<link rel="modulepreload" crossorigin href="/assets/NotFound-1a2b.js" />',
     ];
     const lowScriptTags = [
       '<script type="module" fetchpriority="low" crossorigin src="/assets/index-1a2b.js"></script>',
       '<link rel="modulepreload" fetchpriority="low" crossorigin href="/assets/vendor-1a2b.js">',
-      '<link rel="modulepreload" fetchpriority="low" crossorigin href="/assets/Projects-1a2b.js" />',
+      '<link rel="modulepreload" fetchpriority="low" crossorigin href="/assets/NotFound-1a2b.js" />',
     ];
     const otherTags = [
       '<script type="application/ld+json">{"@context":"https://schema.org"}</script>',
       '<link rel="preload" href="/fonts/a.woff2" as="font" type="font/woff2" crossorigin>',
       '<link rel="manifest" href="/manifest.webmanifest" />',
     ];
-    const photo = {
-      url: '/projects.webp',
-      portraitUrl: '/projects-portrait.webp',
-      placeholderUrl: 'data:image/webp;base64,UklGR',
-    };
-    const portraitPreload = `<link rel="preload" as="image" href="/projects-portrait.webp" media="${PORTRAIT_PHOTO_MEDIA_QUERY.replaceAll('<', '&lt;')}" fetchpriority="low" />`;
-    const landscapePreload = `<link rel="preload" as="image" href="/projects.webp" media="${LANDSCAPE_PHOTO_MEDIA_QUERY.replaceAll('<', '&lt;')}" fetchpriority="low" />`;
-
-    /** Lists the links of a page that preload an image. */
-    const getImagePreloads = (result: string) =>
-      result.match(/<link rel="preload" as="image"[^>]*>/g) ?? [];
 
     it('downloads the scripts of the app at a low priority, since they only hydrate the page', () => {
       const result = addPrerenderedPage({
@@ -619,70 +564,10 @@ describe('addPrerenderedPage', () => {
       scriptTags.forEach(tag => expect(result).not.toContain(tag));
     });
 
-    it('preloads each version of the photo at a low priority, for the screens that show it', () => {
-      expect(getImagePreloads(addPrerenderedPage({ html, page, backgroundPhoto: photo }))).toEqual([
-        portraitPreload,
-        landscapePreload,
-      ]);
-    });
+    it('changes no script without a page, as in the standalone build', () => {
+      const template = `<head>\n${scriptTags.join('\n')}\n  </head>\n<body>\n  <div id="welcome"></div>\n</body>`;
 
-    it('preloads the photo at the end of the head, before the styles that request it', () => {
-      expect(addPrerenderedPage({ html, page, backgroundPhoto: photo })).toMatch(
-        /^<head>\n {4}<link rel="preload" as="image" href="\/projects-portrait\.webp"[^\n]*\n {4}<link rel="preload" as="image" href="\/projects\.webp"[^\n]*\n {4}<style data-styled="true">/,
-      );
-    });
-
-    it('preloads the photo of a page without styles', () => {
-      const result = addPrerenderedPage({
-        html,
-        page: { html: '<main></main>', styleTags: '' },
-        backgroundPhoto: photo,
-      });
-
-      expect(getImagePreloads(result)).toEqual([portraitPreload, landscapePreload]);
-    });
-
-    it('escapes the URLs of the photo for the attribute', () => {
-      const result = addPrerenderedPage({
-        html,
-        page,
-        backgroundPhoto: { url: '/a"b&c.webp', portraitUrl: '/d.webp' },
-      });
-
-      expect(result).toContain('href="/a&quot;b&amp;c.webp"');
-    });
-
-    describe('edge cases', () => {
-      it.each([
-        ['no URL of its portrait version', { url: '/projects.webp' }, '/projects.webp'],
-        ['a blank URL of its portrait version', { url: '/a.webp', portraitUrl: ' ' }, '/a.webp'],
-        ['no URL of its whole version', { portraitUrl: '/a-portrait.webp' }, '/a-portrait.webp'],
-        ['the same file twice', { url: '/a.webp', portraitUrl: '/a.webp' }, '/a.webp'],
-        ['URLs around white space', { url: ' /a.webp ', portraitUrl: '/a.webp\n' }, '/a.webp'],
-      ])(
-        'preloads a single file on every screen, for a photo with %s',
-        (_, backgroundPhoto, href) => {
-          expect(getImagePreloads(addPrerenderedPage({ html, page, backgroundPhoto }))).toEqual([
-            `<link rel="preload" as="image" href="${href}" fetchpriority="low" />`,
-          ]);
-        },
-      );
-
-      it.each([
-        ['no photo', undefined],
-        ['a photo without URLs', {}],
-        ['a photo of blank URLs', { url: '', portraitUrl: ' \t' }],
-        ['a photo of URLs that are not strings', { url: 42, portraitUrl: null } as never],
-        ['a photo that is null', null as never],
-      ])('preloads no image for %s', (_, backgroundPhoto) => {
-        expect(getImagePreloads(addPrerenderedPage({ html, page, backgroundPhoto }))).toEqual([]);
-      });
-
-      it('changes no script and preloads no photo without a page, as in the standalone build', () => {
-        const template = `<head>\n${scriptTags.join('\n')}\n  </head>\n<body>\n  <div id="welcome"></div>\n</body>`;
-
-        expect(addPrerenderedPage({ html: template, backgroundPhoto: photo })).toBe(template);
-      });
+      expect(addPrerenderedPage({ html: template })).toBe(template);
     });
   });
 

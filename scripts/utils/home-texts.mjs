@@ -1,14 +1,15 @@
 // @ts-check
-import { HERO_TECHNOLOGIES, LOGO_TEXT, PAGE_TITLE_SEPARATOR } from './constants.mjs';
+import { IDENTITY_TECHNOLOGIES } from './constants.mjs';
 
 /**
- * Texts of the home page, which the link preview image and the CV write.
+ * Texts of the identity of the home page, which the link preview image and the CV write.
  * @typedef {object} HomeTexts
- * @property {string} logo - Logo of the header.
- * @property {string} name - Name of the site's author, which the job title follows.
- * @property {string} jobTitle - Job title, the largest text of the home page.
- * @property {string[]} stack - Technologies under the job title, in order, as on the home page.
- * @property {string} subtitle - Line under them.
+ * @property {string} location - City of the site owner, in the badge above the name.
+ * @property {string} name - Name of the site owner, as the titles of the pages write it
+ * (`meta.ownerName` of the translations), e.g. `Issoufi ADAM`.
+ * @property {string} jobTitle - Job title, with the `<accent>` tags of its translation around the
+ * words in the accent color, e.g. `Développeur fullstack <accent>senior</accent>`.
+ * @property {string[]} stack - Main technologies under the job title, in order, as on the site.
  * @property {string} site - Domain of the site.
  */
 
@@ -19,31 +20,6 @@ import { HERO_TECHNOLOGIES, LOGO_TEXT, PAGE_TITLE_SEPARATOR } from './constants.
  * @returns {string} The translation, or `''` when it is not a string.
  */
 const toText = value => (typeof value === 'string' ? value : '');
-
-/**
- * Parameters of {@link getAuthorName}.
- * @typedef {object} GetAuthorNameParams
- * @property {unknown} pageTitle - Title of the home page, `meta.home.title` of the translations,
- * e.g. `ADAM Issoufi - Développeur Fullstack`.
- * @property {unknown} jobTitle - Job title that ends it, `home.title1` of the translations.
- */
-
-/**
- * Reads the name of the site's author in the title of the home page, which is the name followed
- * by the job title.
- * @param {GetAuthorNameParams} params
- * @returns {string} The name, or `''` when the title does not end with the job title, or when
- * either is not a string.
- * @example
- * getAuthorName({ pageTitle: 'ADAM Issoufi - Développeur', jobTitle: 'Développeur' });
- * // 'ADAM Issoufi'
- */
-export const getAuthorName = ({ pageTitle, jobTitle }) => {
-  const title = toText(pageTitle);
-  const titleEnd = `${PAGE_TITLE_SEPARATOR}${toText(jobTitle)}`;
-  const isNameThenJobTitle = toText(jobTitle) !== '' && title.endsWith(titleEnd);
-  return isNameThenJobTitle ? title.slice(0, -titleEnd.length).trim() : '';
-};
 
 /**
  * Reads the domain of the site in its URL.
@@ -62,26 +38,24 @@ const getSiteDomain = siteUrl =>
  */
 
 /**
- * Gathers the texts of the home page from the translations of one language, so that a page
- * rendered by a script says what the home page says in that language.
+ * Gathers the texts of the identity of the home page from the translations of one language, so
+ * that a page rendered by a script says what the site says in that language.
  * @param {GetHomeTextsParams} params
  * @returns {HomeTexts} The texts, empty where a translation is missing.
  * @example
  * getHomeTexts({ translations: fr, siteUrl: SITE_URL }).jobTitle;
- * // 'Développeur Fullstack'
+ * // 'Développeur fullstack <accent>senior</accent>'
  * getHomeTexts({ translations: en, siteUrl: SITE_URL }).stack;
  * // ['Node.js', 'TypeScript', 'React']
  */
 export const getHomeTexts = ({ translations, siteUrl }) => {
-  const home = translations?.home;
-  const jobTitle = toText(home?.title1);
+  const identity = translations?.identity;
 
   return {
-    logo: LOGO_TEXT,
-    name: getAuthorName({ pageTitle: translations?.meta?.home?.title, jobTitle }),
-    jobTitle,
-    stack: [...HERO_TECHNOLOGIES],
-    subtitle: toText(home?.subtitle),
+    location: toText(identity?.location),
+    name: toText(translations?.meta?.ownerName),
+    jobTitle: toText(identity?.title),
+    stack: [...IDENTITY_TECHNOLOGIES],
     site: getSiteDomain(siteUrl),
   };
 };
@@ -94,10 +68,10 @@ export const getHomeTexts = ({ translations, siteUrl }) => {
 const isBlank = text => text.trim() === '';
 
 /**
- * Lists the texts of the home page that are empty or blank, so a script stops instead of writing
+ * Lists the texts of the identity that are empty or blank, so a script stops instead of writing
  * a page with a hole.
  * @param {HomeTexts} texts - Texts from {@link getHomeTexts}.
- * @returns {string[]} The names of the empty texts, e.g. `['subtitle']`, and `stack` when the
+ * @returns {string[]} The names of the empty texts, e.g. `['location']`, and `stack` when the
  * list of technologies is empty or one of them is. Empty when every text is there.
  */
 export const findMissingTexts = texts => {

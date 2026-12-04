@@ -20,7 +20,7 @@ import { DESCRIPTIVE_INFO_KEYS, PDFJS_STANDARD_FONTS_FOLDER } from './constants.
  * @returns {string} The text, in Markdown.
  * @example
  * formatPdfText({ fileName: 'public/CV.pdf', pdf: await readPdf(file) });
- * // '# public/CV.pdf\n\nTitle: CV - ADAM Issoufi - …\n…\n\n## Page 1\n\nADAM Issoufi\n…'
+ * // '# public/CV.pdf\n\nTitle: CV - Issoufi ADAM - …\n…\n\n## Page 1\n\nIssoufi ADAM\n…'
  */
 export const formatPdfText = ({ fileName, pdf }) => {
   const info = DESCRIPTIVE_INFO_KEYS.filter(key => key in pdf.info).map(

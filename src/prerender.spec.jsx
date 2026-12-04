@@ -7,18 +7,13 @@ import App from './App/App.tsx';
 import { DEFAULT_LANGUAGE } from './i18n/constants.ts';
 import i18n from './i18n/index.ts';
 import { localizePath } from './i18n/utils.ts';
-import freelanceProjects from './pages/Projects/.data/freelance-projects.json';
-import personalProjects from './pages/Projects/.data/personal-projects.json';
-import { fr } from './i18n/fr.ts';
-import { BUILD_MONTH_START } from './pages/Experiences/JobSummary/hooks/useToday/constants.ts';
-import { computeDuration, formatDuration } from './pages/Experiences/utils/duration.ts';
-import { LIKED_PROJECTS_STORAGE_KEY } from './pages/Projects/Project/constants.ts';
+import { BUILD_MONTH_START } from './hooks/useToday/constants.ts';
 import { prerenderPage } from './prerender.tsx';
 import { getNotFoundFiles, getPageFiles } from './utils/pages.ts';
 
 /**
- * Date of the visitor, a year and two months after the build, so that the durations up to "today"
- * that the browser computes differ from those of the page that the build rendered.
+ * Date of the visitor, a year and two months after the build, so that the year of the footer that
+ * the browser computes differs from that of the page that the build rendered.
  */
 const VISITOR_DATE = new Date(
   BUILD_MONTH_START.getFullYear() + 1,
@@ -26,33 +21,20 @@ const VISITOR_DATE = new Date(
   15,
 );
 
-/** Duration of the current job of the French experiences page up to `today`, as it shows it. */
-const getCurrentJobDuration = today =>
-  formatDuration({
-    duration: computeDuration({
-      startDate: fr.exp.sewan.start,
-      endDate: fr.exp.sewan.end,
-      today,
-    }),
-    t: i18n.getFixedT('fr'),
-  });
-
-/** Ids of every project, which the visitor liked on a previous visit. */
-const ALL_PROJECT_IDS = [...freelanceProjects.projects, ...personalProjects.projects].map(
-  ({ id }) => id,
-);
-
-/** Error that the projects page throws while `failure.error` holds it, for the failing renders. */
+/**
+ * Error that the projects section throws while `failure.error` holds it, for the failing
+ * renders.
+ */
 const failure = vi.hoisted(() => ({ error: undefined }));
 
-vi.mock('./pages/Projects/Projects.tsx', async importOriginal => {
-  const original = await importOriginal();
-  /** The projects page, or the error of `failure` thrown in its place. */
+vi.mock('./pages/Home/Projects/Projects.tsx', async importOriginal => {
+  const { default: OriginalProjects } = await importOriginal();
+  /** The projects section, or the error of `failure` thrown in its place. */
   const Projects = () => {
     if (failure.error) throw failure.error;
-    return <original.Projects />;
+    return <OriginalProjects />;
   };
-  return { ...original, Projects };
+  return { default: Projects };
 });
 
 /** Path of no page, which Cloudflare Pages answers with the not found page of its language. */
@@ -90,12 +72,11 @@ const getHydrationWarnings = consoleError =>
 
 /**
  * Hydrates `html`, the page that the build rendered at `path`, with the app at that path, as the
- * browser of a visitor does, a visitor who liked every project and visits after the month of the
- * build, and collects the errors that React recovers from, such as a text that differs.
+ * browser of a visitor does, a visitor who comes a year after the build, and collects the errors
+ * that React recovers from, such as a text that differs.
  */
 const hydratePage = async ({ path, html }) => {
   await resetServerContexts();
-  localStorage.setItem(LIKED_PROJECTS_STORAGE_KEY, JSON.stringify(ALL_PROJECT_IDS));
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(VISITOR_DATE);
   window.history.replaceState(null, '', path);
@@ -161,34 +142,19 @@ describe('prerenderPage', () => {
     });
   });
 
-  it('shows the likes of the visitor once the projects page is hydrated, none before', async () => {
-    const { html } = await prerenderPage('/projects');
-
-    const { container } = await hydratePage({ path: '/projects', html });
-
-    /** The like buttons of the cards that the page shows, the only toggle buttons of its main. */
-    const getLikeButtons = () => [...container.querySelectorAll('main [aria-pressed]')];
-    const page = document.createElement('div');
-    page.innerHTML = html;
-    expect(page.querySelectorAll('main [aria-pressed="false"]')).not.toHaveLength(0);
-    expect(page.querySelectorAll('main [aria-pressed="true"]')).toHaveLength(0);
-    await vi.waitFor(() => {
-      expect(getLikeButtons()).not.toHaveLength(0);
-      getLikeButtons().forEach(button => expect(button).toHaveAttribute('aria-pressed', 'true'));
-    });
-  });
-
-  it('counts the durations to the month of the build, then to the date of the visitor', async () => {
-    const { html } = await prerenderPage('/experiences');
-    const [buildDuration, visitorDuration] = [BUILD_MONTH_START, VISITOR_DATE].map(
-      getCurrentJobDuration,
+  it('writes the year of the build in the footer, then that of the visitor', async () => {
+    const [buildYear, visitorYear] = [BUILD_MONTH_START, VISITOR_DATE].map(date =>
+      date.getFullYear(),
     );
+    const { html } = await prerenderPage('/');
 
-    const { container } = await hydratePage({ path: '/experiences', html });
+    const { container } = await hydratePage({ path: '/', html });
 
-    expect(buildDuration).not.toBe(visitorDuration);
-    expect(html).toContain(buildDuration);
-    await vi.waitFor(() => expect(container.textContent).toContain(visitorDuration));
+    expect(buildYear).not.toBe(visitorYear);
+    expect(html).toContain(`© ${buildYear} Issoufi ADAM`);
+    await vi.waitFor(() =>
+      expect(container.querySelector('footer')).toHaveTextContent(`© ${visitorYear} Issoufi ADAM`),
+    );
   });
 
   describe.each(getNotFoundFiles())('at $path, the not found page', ({ path, language }) => {
@@ -218,6 +184,6 @@ describe('prerenderPage', () => {
     failure.error = new Error('The projects failed to render');
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    await expect(prerenderPage('/projects')).rejects.toThrow('The projects failed to render');
+    await expect(prerenderPage('/')).rejects.toThrow('The projects failed to render');
   });
 });

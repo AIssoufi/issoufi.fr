@@ -6,18 +6,16 @@ import { en } from '../src/i18n/en.ts';
 import { fr } from '../src/i18n/fr.ts';
 import type { Language, Translations } from '../src/i18n/types.ts';
 import { localizePath } from '../src/i18n/utils.ts';
-import { PORTRAIT_PHOTO_MEDIA_QUERY, STATUS_PAGE_BACKGROUND_PHOTO } from '../src/utils/pages.ts';
 import {
   CAPITALIZED_ROUTES,
   ERROR_MESSAGE_SELECTOR,
   ERROR_PAGE_SCREENS,
   MAX_ERROR_MESSAGE_CENTER_OFFSET_RATIO,
   NO_INDEX_ROBOTS,
+  NOT_FOUND_CHUNK_PATTERN,
   NOT_FOUND_ROUTE,
   NOT_FOUND_STATUS,
   PAGE_SELECTOR,
-  PROJECTS_CHUNK_PATTERN,
-  PROJECTS_ROUTE,
   ROBOTS_META_SELECTOR,
 } from './constants.ts';
 import { waitForPageContent } from './loading.ts';
@@ -61,8 +59,8 @@ const ERROR_PAGES: ErrorPage[] = [
       await page.addInitScript(storageKey => {
         window.sessionStorage.setItem(storageKey, String(Date.now()));
       }, STALE_CHUNK_RELOAD_STORAGE_KEY);
-      await page.route(PROJECTS_CHUNK_PATTERN, route => route.abort());
-      await page.goto(localizePath({ path: PROJECTS_ROUTE, language }));
+      await page.route(NOT_FOUND_CHUNK_PATTERN, route => route.abort());
+      await page.goto(localizePath({ path: NOT_FOUND_ROUTE, language }));
     },
   },
 ];
@@ -74,7 +72,7 @@ for (const language of LANGUAGES) {
       test.use({ viewport: screen });
 
       for (const { name, getTitle, open } of ERROR_PAGES) {
-        test(`${name} centers its message over a background photo`, async ({ page }) => {
+        test(`${name} centers its message in the height of the page`, async ({ page }) => {
           await open({ page, language });
           await expect(page.locator('html')).toHaveAttribute('lang', language);
           await expect(
@@ -86,26 +84,7 @@ for (const language of LANGUAGES) {
             await document.fonts.ready;
           });
 
-          const main = page.locator(PAGE_SELECTOR);
-          // Phones held upright show the portrait version of the photo, the other screens the whole
-          const isPortraitScreen = await page.evaluate(
-            query => matchMedia(query).matches,
-            PORTRAIT_PHOTO_MEDIA_QUERY,
-          );
-          const { url, portraitUrl, placeholderUrl } = STATUS_PAGE_BACKGROUND_PHOTO;
-          const photoPath = isPortraitScreen ? portraitUrl : url;
-          const photoUrl = new URL(photoPath, page.url()).href;
-          const backgroundImage = await main.evaluate(
-            element => getComputedStyle(element, '::before').backgroundImage,
-          );
-          // The photo, over the placeholder that shows until it is downloaded
-          expect
-            .soft(backgroundImage, 'background of the page')
-            .toBe(`url("${photoUrl}"), url("${placeholderUrl}")`);
-          const photoResponse = await page.request.get(photoUrl);
-          expect.soft(photoResponse.ok(), `${photoPath} served`).toBe(true);
-
-          const mainBox = await main.boundingBox();
+          const mainBox = await page.locator(PAGE_SELECTOR).boundingBox();
           const messageBox = await page.locator(ERROR_MESSAGE_SELECTOR).boundingBox();
           const maxOffset = (mainBox?.height ?? Number.NaN) * MAX_ERROR_MESSAGE_CENTER_OFFSET_RATIO;
           expect(

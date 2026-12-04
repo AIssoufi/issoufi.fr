@@ -237,4 +237,17 @@ Measured on 2026-11-01.
 | Build         | 4.6 s (3.7 to 5.1)    | 4.5 s (3.7 to 4.5)    |
 | Unit tests    | 39.0 s (38.5 to 39.9) | 35.5 s (35.1 to 35.8) |
 
-Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md).
+On 2026-12-04, the site becomes one page per language, which scrolls through four sections, About, Experiences, Projects and Contact, beside a left column on desktop ([#540](https://github.com/AIssoufi/issoufi.fr/issues/540)). The former pages of the experiences and the projects redirect with a 301 to their section. The sections ship in the main chunk, so the `shared` group of the build goes; only the not found page still loads on demand.
+
+Measured on 2026-12-04, with Node.js 26.14.0.
+
+| Figure                | Before (`f0b55d6`)  | After               |
+| --------------------- | ------------------- | ------------------- |
+| HTML files in `dist/` | 8                   | 4                   |
+| First load, gzip      | 141.8 kB            | 143.8 kB            |
+| All scripts, gzip     | 157.3 kB            | 144.4 kB            |
+| Chunks                | 7                   | 4                   |
+| Unit tests            | 3,442, in 238 files | 2,651, in 203 files |
+| Browser tests         | 1,395, in 33 files  | 634, in 21 files    |
+
+Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md).

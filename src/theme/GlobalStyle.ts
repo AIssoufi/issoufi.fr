@@ -1,7 +1,6 @@
 import { createGlobalStyle, th } from '@xstyled/styled-components';
 
 import {
-  CONTROL_HOVER_SCALE,
   FORCED_COLORS_QUERY,
   FULL_MOTION_QUERY,
   HOVER_POINTER_QUERY,
@@ -11,12 +10,12 @@ import {
 /**
  * Base styles of the document (box sizing, body, links, buttons, lists, icons), built from the
  * tokens. Every element is sized with `border-box`, so a width includes its padding and border.
- * Buttons draw their text in the font of their parent, as links do. They grow, and links take the
- * accent from tablet up, under a pointer that hovers only ({@link HOVER_POINTER_QUERY}); buttons
- * grow only without reduced motion ({@link FULL_MOTION_QUERY}). Icons draw their strokes in the
- * foreground color, and in the text color of their element in forced colors mode
- * ({@link FORCED_COLORS_QUERY}). With reduced motion ({@link REDUCED_MOTION_QUERY}), animations and
- * transitions are instant.
+ * Buttons draw their text in the font of their parent, as links do, and show the pointer cursor
+ * under a pointer that hovers only ({@link HOVER_POINTER_QUERY}). A link to a section scrolls
+ * smoothly to it, unless the visitor asked to reduce motion ({@link FULL_MOTION_QUERY}). Icons draw
+ * their strokes in the foreground color, and in the text color of their element in forced colors
+ * mode ({@link FORCED_COLORS_QUERY}). With reduced motion ({@link REDUCED_MOTION_QUERY}),
+ * animations and transitions are instant.
  */
 export const GlobalStyle = createGlobalStyle`
   *,
@@ -32,12 +31,21 @@ export const GlobalStyle = createGlobalStyle`
     -moz-osx-font-smoothing: grayscale;
     background-color: ${th.color('background')};
     color: ${th.color('foreground')};
-    font-size: ${th.fontSize(18)};
+    font-size: ${th.fontSize(16)};
     font-weight: ${th.fontWeight('regular')};
+    line-height: ${th.lineHeight(160)};
+  }
+
+  /* The links of the section menu and the fragment of a shared URL scroll to their section
+     smoothly, which a visitor who asked to reduce motion never sees */
+  @media ${FULL_MOTION_QUERY} {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   code {
-    font-family: ${th.font('code')};
+    font-family: ${th.font('mono')};
   }
 
   /* Spreads the words of a heading evenly over its lines, and keeps a paragraph from ending on a
@@ -67,14 +75,9 @@ export const GlobalStyle = createGlobalStyle`
      of its parent */
   button {
     font-family: inherit;
-    border-radius: ${th.radius('pill')};
-    border-width: ${th.borderWidth('thin')};
-    border-style: solid;
-    width: max-content;
-    transform: scale(1);
-    transition-property: color, border-color, transform, background-color, box-shadow;
+    color: inherit;
+    transition-property: color, border-color, background-color;
     transition-duration: ${th.duration('base')};
-    letter-spacing: ${th.letterSpacing(2)};
   }
 
   @media ${HOVER_POINTER_QUERY} {
@@ -83,24 +86,12 @@ export const GlobalStyle = createGlobalStyle`
     }
   }
 
-  /* Not with reduced motion, where the instant transition would make it jump */
-  @media ${HOVER_POINTER_QUERY} and ${FULL_MOTION_QUERY} {
-    button:hover {
-      transform: scale(${CONTROL_HOVER_SCALE});
-    }
-  }
-
+  /* Links lighten their border or their fill under a pointer that hovers, each in its own styles */
   a {
     color: ${th.color('foreground')};
     text-decoration: none;
-    transition-property: color;
+    transition-property: color, border-color, background-color;
     transition-duration: ${th.duration('base')};
-  }
-
-  @media (min-width: ${th('screens.tablet')}) and ${HOVER_POINTER_QUERY} {
-    a:hover {
-      color: ${th.color('accent-foreground')};
-    }
   }
 
   svg {
@@ -122,6 +113,12 @@ export const GlobalStyle = createGlobalStyle`
      ring would make it look like a control. Keep the selector in line with PAGE_HEADING_SELECTOR
      and SCRIPT_ONLY_TAB_INDEX (src/App/constants.ts); App.spec.jsx checks it */
   h1[tabindex='-1']:focus {
+    outline: none;
+  }
+
+  /* A section takes the focus after a link of the menu leads to it from another page, for the same
+     reason (see focusFragmentTarget, src/App/utils.ts) */
+  section[tabindex='-1']:focus {
     outline: none;
   }
 

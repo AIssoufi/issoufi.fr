@@ -2,10 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
-import { readBackgroundImages } from '../../pages/testUtils.js';
-import { isPublicFile } from '../../publicFileTestUtils.ts';
 import { declaredStyle } from '../../styleTestUtils.js';
-import { STATUS_PAGE_BACKGROUND_PHOTO } from '../../utils/pages.ts';
 import StatusPage from './StatusPage.tsx';
 
 const getMain = () => screen.getByRole('main');
@@ -46,21 +43,6 @@ describe('StatusPage', () => {
     await user.click(screen.getByRole('button', { name: 'Recharger la page' }));
 
     expect(onAction).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows the photo of the status pages behind the page, over its placeholder', () => {
-    const { url, portraitUrl, placeholderUrl } = STATUS_PAGE_BACKGROUND_PHOTO;
-    render(<StatusPage title="Page introuvable" />);
-
-    expect(readBackgroundImages(getMain())).toEqual({
-      image: `url("${url}"), url("${placeholderUrl}")`,
-      portraitImage: `url("${portraitUrl}"), url("${placeholderUrl}")`,
-    });
-  });
-
-  it('serves both versions of its background from public/', () => {
-    expect(isPublicFile(STATUS_PAGE_BACKGROUND_PHOTO.url)).toBe(true);
-    expect(isPublicFile(STATUS_PAGE_BACKGROUND_PHOTO.portraitUrl)).toBe(true);
   });
 
   it('centers the message in the height of the page', () => {

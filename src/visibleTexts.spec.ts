@@ -45,7 +45,7 @@ describe('the visible texts of the site', () => {
     const filesWithEmDash = DATA_FILES.filter(file => readFileSync(file, 'utf8').includes(EM_DASH));
 
     expect(DATA_FILES).toContain(
-      join(SOURCE_DIR, 'pages', 'Experiences', '.data', 'experiences.json'),
+      join(SOURCE_DIR, 'pages', 'Home', 'Experiences', '.data', 'experiences.json'),
     );
     expect(filesWithEmDash).toEqual([]);
   });

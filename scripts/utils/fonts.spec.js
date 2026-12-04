@@ -31,9 +31,9 @@ describe('getFirstFontFamily', () => {
 describe('listFontsInUse', () => {
   it('lists the body font in each weight of the texts, and the display font of the logo', () => {
     expect(listFontsInUse({ theme, fontsInUse: FONTS_IN_USE })).toEqual([
-      '400 16px "Montserrat"',
-      '500 16px "Montserrat"',
-      '700 16px "Montserrat"',
+      '400 16px "Inter"',
+      '500 16px "Inter"',
+      '700 16px "Inter"',
       '400 16px "Saira Stencil One"',
     ]);
   });
@@ -42,9 +42,9 @@ describe('listFontsInUse', () => {
     const fonts = { ...theme.fonts, display: undefined };
 
     expect(listFontsInUse({ theme: { ...theme, fonts }, fontsInUse: FONTS_IN_USE })).toEqual([
-      '400 16px "Montserrat"',
-      '500 16px "Montserrat"',
-      '700 16px "Montserrat"',
+      '400 16px "Inter"',
+      '500 16px "Inter"',
+      '700 16px "Inter"',
     ]);
   });
 
@@ -53,7 +53,7 @@ describe('listFontsInUse', () => {
 
     expect(
       listFontsInUse({ theme: { ...theme, fontWeights }, fontsInUse: FONTS_IN_USE }),
-    ).not.toContain('700 16px "Montserrat"');
+    ).not.toContain('700 16px "Inter"');
   });
 
   it('lists nothing for a page that uses no font', () => {
@@ -63,7 +63,7 @@ describe('listFontsInUse', () => {
   it('leaves out a weight whose name the theme does not have', () => {
     const fontsInUse = [{ font: 'body', weights: ['regular', 'heavy'] }];
 
-    expect(listFontsInUse({ theme, fontsInUse })).toEqual(['400 16px "Montserrat"']);
+    expect(listFontsInUse({ theme, fontsInUse })).toEqual(['400 16px "Inter"']);
   });
 
   it('lists nothing for a theme without fonts', () => {
@@ -76,8 +76,8 @@ describe('listFontsInUse', () => {
 describe('findMissingFonts', () => {
   it('finds none when each font has a loaded face', () => {
     const checks = [
-      { font: '400 16px "Montserrat"', loadedFaceCount: 1 },
-      { font: '700 16px "Montserrat"', loadedFaceCount: 2 },
+      { font: '400 16px "Inter"', loadedFaceCount: 1 },
+      { font: '700 16px "Inter"', loadedFaceCount: 2 },
     ];
 
     expect(findMissingFonts(checks)).toEqual([]);
@@ -85,22 +85,19 @@ describe('findMissingFonts', () => {
 
   it('reports a font without a loaded face, such as a bold whose file failed', () => {
     const checks = [
-      { font: '400 16px "Montserrat"', loadedFaceCount: 1 },
-      { font: '700 16px "Montserrat"', loadedFaceCount: 0 },
+      { font: '400 16px "Inter"', loadedFaceCount: 1 },
+      { font: '700 16px "Inter"', loadedFaceCount: 0 },
       { font: '400 16px "Saira Stencil One"', loadedFaceCount: 0 },
     ];
 
-    expect(findMissingFonts(checks)).toEqual([
-      '700 16px "Montserrat"',
-      '400 16px "Saira Stencil One"',
-    ]);
+    expect(findMissingFonts(checks)).toEqual(['700 16px "Inter"', '400 16px "Saira Stencil One"']);
   });
 
   it.each([-1, NaN, '1', undefined, null])(
     'reports a font whose count of loaded faces is %j',
     loadedFaceCount => {
-      expect(findMissingFonts([{ font: '400 16px "Montserrat"', loadedFaceCount }])).toEqual([
-        '400 16px "Montserrat"',
+      expect(findMissingFonts([{ font: '400 16px "Inter"', loadedFaceCount }])).toEqual([
+        '400 16px "Inter"',
       ]);
     },
   );

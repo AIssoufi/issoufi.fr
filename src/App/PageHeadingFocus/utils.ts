@@ -2,9 +2,9 @@ import { getPathLanguage, removeLanguagePrefix } from '../../i18n/utils.ts';
 
 /** Parameters of {@link isLanguageSwitch}. */
 interface IsLanguageSwitchParams {
-  /** Path of the URL before the navigation, e.g. `/projects`. */
+  /** Path of the URL before the navigation, e.g. `/`. */
   from?: unknown;
-  /** Path of the URL after the navigation, e.g. `/en/projects`. */
+  /** Path of the URL after the navigation, e.g. `/en/`. */
   to?: unknown;
 }
 
@@ -16,8 +16,8 @@ interface IsLanguageSwitchParams {
  * language. Missing paths count as the home page of the default language.
  *
  * @example
- * isLanguageSwitch({ from: '/projects', to: '/en/projects' }); // true
- * isLanguageSwitch({ from: '/', to: '/en/projects' }); // false
+ * isLanguageSwitch({ from: '/', to: '/en/' }); // true
+ * isLanguageSwitch({ from: '/', to: '/en/404' }); // false
  */
 export function isLanguageSwitch({ from, to }: IsLanguageSwitchParams = {}): boolean {
   const isSamePage = removeLanguagePrefix(from) === removeLanguagePrefix(to);

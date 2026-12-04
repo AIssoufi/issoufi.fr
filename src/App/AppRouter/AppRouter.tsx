@@ -6,7 +6,7 @@ import { isNonBlankString } from '../../utils/strings.ts';
 /** Props of {@link AppRouter}. */
 interface AppRouterProps {
   /**
-   * Path of the page to render, such as `/en/projects`, when the build prerenders it
+   * Path of the page to render, such as `/en/`, when the build prerenders it
    * (`src/prerender.tsx`): Node.js has no address bar, so the routes read this path instead.
    * Missing or blank, they follow the address of the browser.
    */

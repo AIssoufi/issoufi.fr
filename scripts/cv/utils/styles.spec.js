@@ -11,10 +11,10 @@ describe('renderCvStyles', () => {
   });
 
   it('writes in the font and the colors of the site, dark ink on white paper', () => {
-    expect(styles).toContain(`font-family: ${theme.fonts.body};`);
-    expect(styles).toContain(`background-color: ${theme.colors.foreground};`);
-    expect(styles).toContain(`color: ${theme.colors.background};`);
-    expect(styles).toContain(`color: ${theme.colors.accent};`);
+    expect(styles).toContain(`font-family: ${theme.fonts.cv};`);
+    expect(styles).toContain(`background-color: ${theme.colors['cv-paper']};`);
+    expect(styles).toContain(`color: ${theme.colors['cv-ink']};`);
+    expect(styles).toContain(`color: ${theme.colors['cv-accent']};`);
   });
 
   it('draws the dot of the bullet points, which adds no character to the text of the PDF', () => {
@@ -22,7 +22,7 @@ describe('renderCvStyles', () => {
 
     expect(styles).toMatch(/\.bullets,\s*\.skills,\s*\.spoken-languages \{\s*list-style: none;/);
     expect(dotRule).toContain("content: '';");
-    expect(dotRule).toContain(`background-color: ${theme.colors.accent};`);
+    expect(dotRule).toContain(`background-color: ${theme.colors['cv-accent']};`);
   });
 
   it('draws the rule after each section title, which adds no character to the text either', () => {
@@ -30,7 +30,7 @@ describe('renderCvStyles', () => {
 
     expect(ruleRule).toContain("content: '';");
     expect(ruleRule).toContain(
-      `border-top: ${CV_LAYOUT.ruleWidth} solid ${theme.colors['accent-soft']};`,
+      `border-top: ${CV_LAYOUT.ruleWidth} solid ${theme.colors['cv-rule']};`,
     );
   });
 
@@ -63,7 +63,7 @@ describe('renderCvStyles', () => {
 
   it('writes the technologies of the header and the companies in the accent color', () => {
     expect(styles).toMatch(
-      new RegExp(`\\.stack-item,\\s*\\.company-name \\{\\s*color: ${theme.colors.accent};`),
+      new RegExp(`\\.stack-item,\\s*\\.company-name \\{\\s*color: ${theme.colors['cv-accent']};`),
     );
   });
 
@@ -98,7 +98,7 @@ describe('renderCvStyles', () => {
   });
 
   it.each([
-    ['a missing color', { colors: { ...theme.colors, 'shade-a80': undefined } }],
+    ['a missing color', { colors: { ...theme.colors, 'cv-ink-a80': undefined } }],
     ['missing line heights', { lineHeights: {} }],
     ['missing font weights', { fontWeights: {} }],
   ])('shows %s as an unresolved value', (_case, overrides) => {

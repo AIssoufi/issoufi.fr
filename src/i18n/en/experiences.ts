@@ -1,6 +1,6 @@
 import type { Translations } from '../types.ts';
 
-/** English texts of the experiences page, loaded with its chunk. */
+/** English full texts of the experiences, which only the CV prints. */
 export const enExperiences = {
   pageTitle: 'Experience',
   duration: {
