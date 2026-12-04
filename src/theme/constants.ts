@@ -124,3 +124,11 @@ export const NO_SCRIPT_QUERY = '(scripting: none)';
  * size of the theme against it, and `readable-text.e2e.ts` every text that a page shows.
  */
 export const MIN_FONT_SIZE_PX = 12;
+
+/**
+ * Custom properties of an element that hold the point under the pointer, from its top left corner,
+ * which `followPointer` (`src/utils/spotlight.ts`) writes as the pointer moves over it and the
+ * glow of `pointerSpotlight` (`src/theme/spotlight.styled.ts`) is centered on.
+ */
+export const SPOTLIGHT_X_PROPERTY = '--spotlight-x';
+export const SPOTLIGHT_Y_PROPERTY = '--spotlight-y';

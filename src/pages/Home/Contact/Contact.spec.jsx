@@ -1,9 +1,14 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { CV_URLS } from '../../../constants/cv.ts';
 import { GITHUB_PROFILE_URL, LINKEDIN_PROFILE_URL } from '../../../constants/profiles.ts';
 import i18n from '../../../i18n/index.ts';
 import { declaredStyle, serializeCssValue } from '../../../styleTestUtils.js';
+import {
+  HOVER_POINTER_QUERY,
+  SPOTLIGHT_X_PROPERTY,
+  SPOTLIGHT_Y_PROPERTY,
+} from '../../../theme/constants.ts';
 import { theme } from '../../../theme/index.ts';
 import Contact from './Contact.tsx';
 
@@ -74,5 +79,23 @@ describe('Contact', () => {
       'href',
       CV_URLS.en,
     );
+  });
+
+  it('lights up under the pointer, around the point that it hovers', () => {
+    render(<Contact />);
+    const card = screen.getByText('Écrivez-moi directement :').parentElement;
+
+    fireEvent.pointerMove(card, { clientX: 120, clientY: 40 });
+
+    expect(card.style.getPropertyValue(SPOTLIGHT_X_PROPERTY)).toBe('120px');
+    expect(card.style.getPropertyValue(SPOTLIGHT_Y_PROPERTY)).toBe('40px');
+    expect(
+      declaredStyle({
+        element: card,
+        property: 'opacity',
+        pseudo: ':hover::before',
+        media: HOVER_POINTER_QUERY,
+      }),
+    ).toBe('1');
   });
 });

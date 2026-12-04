@@ -60,6 +60,8 @@ A new route needs its entry in `src/utils/pages.ts`: without its HTML file, a re
 - Below, the header sits at the top of the page, and the menu hides behind a burger button that stays at the top right corner of the screen. Open, the menu covers the page, stops it from scrolling, and closes with `Escape`, the burger or one of its links.
 - The menu marks the section on screen, which two `IntersectionObserver`s tell while the page scrolls.
 - A link of the menu scrolls to its section, smoothly unless the visitor reduces motion, and moves the keyboard focus there.
+- Behind the page, a canvas follows the mouse (`PointerField`): a grid of dots shows around it only, lit in the accent near it and bent away from it, under a soft glow that trails it, and a click sends a ripple through the dots. It draws only while something moves. It stays empty on a touch screen and hidden in forced colors mode; with reduced motion, it lights the dots under the mouse without moving them.
+- The cards of the jobs and the projects, and the contact panel, glow under the mouse around the point that it hovers: faint on their fill, bright on their border.
 - A skip link, first in the page, leads the keyboard to the content.
 - The footer holds the copyright, with the year of the visitor, and the language toggle.
 

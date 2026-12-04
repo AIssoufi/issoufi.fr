@@ -1,11 +1,13 @@
 import styled, { th } from '@xstyled/styled-components';
 
 import { HOVER_POINTER_QUERY } from '../../../theme/constants.ts';
+import { pointerSpotlight } from '../../../theme/spotlight.styled.ts';
 import { fingerTarget } from '../../../theme/targets.styled.ts';
 
 /* A faint dot every 20 px over the fill of the cards, a decoration that forced colors mode may
-   remove */
+   remove. It lights up under the pointer */
 export const Panel = styled.div`
+  ${pointerSpotlight}
   padding: ${th.space(24)};
   border: ${th('borders.card')};
   border-radius: ${th.radius('panel')};
