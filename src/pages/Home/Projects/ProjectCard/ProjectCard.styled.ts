@@ -3,8 +3,11 @@ import styled, { th } from '@xstyled/styled-components';
 import TagList from '../../../../components/TagList/index.ts';
 import { HOVER_POINTER_QUERY } from '../../../../theme/constants.ts';
 
-/* Clips the screenshot to its rounded top corners */
+/* Clips the screenshot to its rounded top corners. A column, so that its body fills the height of
+   its row */
 export const Card = styled.li`
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border: ${th('borders.card')};
   border-radius: ${th.radius('card')};
@@ -33,7 +36,11 @@ export const Thumbnail = styled.img`
   object-position: top;
 `;
 
+/* Fills the rest of the card, as tall as the longer card of its row */
 export const Body = styled.div`
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
   padding: ${th.space(20)};
 `;
 
@@ -55,11 +62,14 @@ export const Technologies = styled(TagList)`
   margin-top: ${th.space(12)};
 `;
 
+/* Sits at the bottom of the card, so that the buttons of a row line up, whatever the length of
+   the content above them */
 export const Actions = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: ${th.space(8)};
-  margin-top: ${th.space(18)};
+  margin-top: auto;
+  padding-top: ${th.space(18)};
 
   &:empty {
     display: none;

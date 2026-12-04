@@ -161,6 +161,14 @@ export const PROJECT_CARD_SELECTOR = '#projects > ul > li';
 export const PROJECT_THUMBNAIL_SELECTOR = `${PROJECT_CARD_SELECTOR} img`;
 
 /**
+ * Screen widths, in pixels, at which the project cards stand in two columns, from the `tablet`
+ * breakpoint (600), and a card shows less content than its neighbor, whose height it takes: a
+ * tablet held upright (768), a laptop (1280), the width of the app container (1440) and a wider
+ * screen (1920). At 1024 and 1199 px, the cards of each row happen to show as much.
+ */
+export const TWO_COLUMN_PROJECT_SCREEN_WIDTHS_PX = [768, 1280, 1440, 1920] as const;
+
+/**
  * Screen widths, in pixels, of the desktop layout, at which the header is a column beside the
  * sections, as high as the screen, that shows its menu: the `desktop` breakpoint (1200), a laptop
  * (1280), the width of the app container (1440), then two screens wider than it (1920 and 2560).
