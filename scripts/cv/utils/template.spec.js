@@ -25,8 +25,8 @@ describe('renderCvHtml', () => {
     const document = renderDocument(ENGLISH_CV);
 
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('CV - ADAM Issoufi - Senior Fullstack Developer');
-    expect(document.querySelector('meta[name="author"]').content).toBe('ADAM Issoufi');
+    expect(document.title).toBe('CV - Issoufi ADAM - Senior Fullstack Developer');
+    expect(document.querySelector('meta[name="author"]').content).toBe('Issoufi ADAM');
   });
 
   it('loads the fonts before its own styles', () => {
@@ -38,7 +38,7 @@ describe('renderCvHtml', () => {
   it('writes the name as the only level 1 heading, then a level 2 heading per section', () => {
     const document = renderDocument(FRENCH_CV);
 
-    expect(getTexts({ document, selector: 'h1' })).toEqual(['ADAM Issoufi']);
+    expect(getTexts({ document, selector: 'h1' })).toEqual(['Issoufi ADAM']);
     expect(getTexts({ document, selector: 'h2' })).toEqual([
       'Profil',
       'Expériences',

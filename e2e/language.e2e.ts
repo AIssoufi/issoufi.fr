@@ -4,7 +4,7 @@ import { DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY } from '../src/i18n/constants.ts
 import { en } from '../src/i18n/en.ts';
 import { localizePath } from '../src/i18n/utils.ts';
 import { getPageFiles, getPageUrl } from '../src/utils/pages.ts';
-import { PROJECTS_ROUTE } from './constants.ts';
+import { HOME_ROUTE } from './constants.ts';
 
 // The language is in the URL: each page has an HTML file per language, which the server must
 // serve at the URL of that language, on a direct visit as on a reload
@@ -37,22 +37,22 @@ test('the root opens at the English home page once English was chosen', async ({
 
   await expect(page).toHaveURL(/\/en\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('link', { name: en.home.cta })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: en.sections.projects })).toHaveAttribute(
     'href',
-    '/en/projects',
+    '/en/#projects',
   );
 });
 
 test('the toggle opens the page in the other language, which a reload keeps', async ({ page }) => {
-  await page.goto(PROJECTS_ROUTE);
+  await page.goto(HOME_ROUTE);
 
   await page.getByRole('link', { name: 'English' }).click();
 
-  await expect(page).toHaveURL(/\/en\/projects$/);
-  await expect(page.getByRole('heading', { name: en.projects.personal })).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.getByRole('heading', { name: en.sections.projects })).toBeAttached();
 
   await page.reload();
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { name: en.projects.personal })).toBeVisible();
+  await expect(page.getByRole('heading', { name: en.sections.projects })).toBeAttached();
 });

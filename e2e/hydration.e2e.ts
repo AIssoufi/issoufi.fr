@@ -1,8 +1,5 @@
 import { type ConsoleMessage, expect, type Page, test } from '@playwright/test';
 
-import freelanceProjectsData from '../src/pages/Projects/.data/freelance-projects.json' with { type: 'json' };
-import personalProjectsData from '../src/pages/Projects/.data/personal-projects.json' with { type: 'json' };
-import { LIKED_PROJECTS_STORAGE_KEY } from '../src/pages/Projects/Project/constants.ts';
 import { LANGUAGE_STORAGE_KEY, LANGUAGES } from '../src/i18n/constants.ts';
 import { en } from '../src/i18n/en.ts';
 import { fr } from '../src/i18n/fr.ts';
@@ -10,12 +7,12 @@ import { localizePath } from '../src/i18n/utils.ts';
 import { getPageFiles, NOT_FOUND_FOLDER, NOT_FOUND_PATH } from '../src/utils/pages.ts';
 import { APP_CONTAINER_ID } from '../src/utils/prerender.ts';
 import {
+  HOME_ROUTE,
   NOT_FOUND_ROUTE,
   NOT_FOUND_STATUS_MESSAGE_PATTERN,
   PAGE_HEADINGS,
   PAGE_SELECTOR,
   PRERENDERED_ELEMENTS_PROPERTY,
-  PROJECTS_ROUTE,
   REPORTED_CONSOLE_TYPES,
   VISITOR_MONTHS_AFTER_BUILD,
 } from './constants.ts';
@@ -34,24 +31,17 @@ interface IsNotFoundStatusMessageParams {
 
 const pageFiles = getPageFiles();
 
-/** Ids of every project, which the visitor of the hydration test has liked. */
-const ALL_PROJECT_IDS = [...freelanceProjectsData.projects, ...personalProjectsData.projects].map(
-  ({ id }) => id,
-);
-
 /**
- * Gives the page the state of a visitor that differs from the build: every project liked, and a
- * clock over a year after the build, so a component that renders either before hydrating the page
- * makes React report a mismatch.
+ * Gives the page the clock of a visitor over a year after the build, so a component that renders
+ * today's date before hydrating the page makes React report a mismatch.
+ *
+ * @returns The year of the clock of the visitor.
  */
-const visitAfterBuild = async (page: Page) => {
+const visitAfterBuild = async (page: Page): Promise<number> => {
   const visitorTime = new Date();
   visitorTime.setMonth(visitorTime.getMonth() + VISITOR_MONTHS_AFTER_BUILD);
   await page.clock.setFixedTime(visitorTime);
-  await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
-    key: LIKED_PROJECTS_STORAGE_KEY,
-    value: JSON.stringify(ALL_PROJECT_IDS),
-  });
+  return visitorTime.getFullYear();
 };
 
 /**
@@ -135,18 +125,18 @@ test.describe('hydration of the pages rendered by the build', () => {
   }
 
   for (const language of LANGUAGES) {
-    // React keeps the attributes of the build where its own render differs, and says nothing
-    test(`the projects page in ${language} shows the likes of the visitor`, async ({ page }) => {
-      await visitAfterBuild(page);
+    // React keeps the texts of the build where its own render differs, and says nothing
+    test(`the home page in ${language} shows the year of the visitor in its footer`, async ({
+      page,
+    }) => {
+      const visitorYear = await visitAfterBuild(page);
 
-      await page.goto(localizePath({ path: PROJECTS_ROUTE, language }));
+      await page.goto(localizePath({ path: HOME_ROUTE, language }));
       await waitForHydration(page);
 
-      const likeButtons = page.locator(`${PAGE_SELECTOR} [aria-pressed]`);
-      await expect(likeButtons.first()).toBeVisible();
-      for (const likeButton of await likeButtons.all()) {
-        await expect(likeButton).toHaveAttribute('aria-pressed', 'true');
-      }
+      await expect(page.getByRole('contentinfo')).toContainText(
+        TRANSLATIONS[language].footer.copyright.replace('{{year}}', String(visitorYear)),
+      );
     });
 
     test(`the not found page in ${language} names the path typed, with no error nor warning`, async ({
@@ -176,7 +166,7 @@ test.describe('hydration of the pages rendered by the build', () => {
     await waitForHydration(page);
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(en.home.title1);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(en.home.heading);
     expect(problems).toEqual([]);
   });
 });

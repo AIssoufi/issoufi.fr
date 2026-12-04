@@ -3,7 +3,7 @@ import { DEFAULT_LANGUAGE, LANGUAGES } from '../../src/i18n/constants.ts';
 import { en } from '../../src/i18n/en.ts';
 import { fr } from '../../src/i18n/fr.ts';
 import { translateKey } from '../../src/i18n/utils.ts';
-import experiences from '../../src/pages/Experiences/.data/experiences.json';
+import experiences from '../../src/pages/Home/Experiences/.data/experiences.json';
 import { getYearsOfExperience } from '../../src/utils/career.ts';
 import { getPageUrl, HOME_PAGE, SITE_URL } from '../../src/utils/pages.ts';
 import cvData from './.data/cv.json';

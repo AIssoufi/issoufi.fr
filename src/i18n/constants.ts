@@ -4,21 +4,21 @@ import type { AppTranslations, Language } from './types.ts';
 
 /**
  * Languages of the site, in the order the language toggle shows them. Each one needs its texts in
- * its folder of `src/i18n/`: those of the app, in {@link APP_TRANSLATIONS}, and those of each lazy
- * page.
+ * its folder of `src/i18n/`: those of the app, in {@link APP_TRANSLATIONS}, and the full texts of
+ * the experiences, which only the CV prints.
  */
 export const LANGUAGES = ['fr', 'en'] as const;
 
 /**
- * Texts of the app in each language of {@link LANGUAGES}, every text but those of the lazy pages:
- * the resources that i18next starts with (`index.ts`), and the texts of the files generated at
- * build time, the HTML pages, their structured data and the web app manifests. A lazy page adds
- * its own texts when its chunk loads (`addTranslations`), so the initial load leaves them out.
+ * Texts of the app in each language of {@link LANGUAGES}, every text but the full texts of the
+ * experiences, which only the CV prints: the resources that i18next starts with (`index.ts`), and
+ * the texts of the files generated at build time, the HTML pages, their structured data and the
+ * web app manifests.
  */
 export const APP_TRANSLATIONS: Record<Language, AppTranslations> = { fr: frApp, en: enApp };
 
 /**
- * Language of the URLs without a language prefix, such as `/` and `/projects`, and fallback for a
+ * Language of the URLs without a language prefix, such as `/` and `/404`, and fallback for a
  * missing translation. Every other language is served under its own prefix, such as `/en/`
  * (see `getLanguagePrefix` in `utils.ts`).
  */

@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { LANGUAGE_NAMES } from '../src/App/Header/LangToggle/constants.ts';
+import { HOME_SECTION_IDS } from '../src/constants/sections.ts';
 import { LANGUAGES } from '../src/i18n/constants.ts';
 import { en } from '../src/i18n/en.ts';
 import { fr } from '../src/i18n/fr.ts';
@@ -9,12 +9,13 @@ import { localizePath } from '../src/i18n/utils.ts';
 import { PAGES } from '../src/utils/pages.ts';
 import {
   DESKTOP_SCREEN_WIDTHS_PX,
+  HOME_ROUTE,
+  MOBILE_SCREEN_WIDTHS_PX,
   PAGE_SELECTOR,
-  PROJECTS_ROUTE,
   SCREEN_HEIGHT_PX,
   SCREEN_WIDTHS_PX,
 } from './constants.ts';
-import { getBoxBottom, getBoxRight, getCheckedRoutes } from './utils.ts';
+import { getCheckedRoutes, isBoxAfter, type ScreenBox } from './utils.ts';
 
 /** Translations of each language, to find the skip link and the links of the header by name. */
 const TRANSLATIONS = { fr, en } satisfies Record<Language, Translations>;
@@ -33,11 +34,11 @@ const isDrawnAtItsCenter = (element: Element) => {
 interface OpenPageParams {
   /** Page of the test. */
   page: Page;
-  /** Route to open, behind the prefix of its language, e.g. `/en/projects`. */
+  /** Route to open, behind the prefix of its language, e.g. `/en/`. */
   route: string;
 }
 
-/** Opens a route and waits for the heading of its page, which a lazily loaded page shows late. */
+/** Opens a route and waits for the heading of its page, which the not found page shows late. */
 const openPage = async ({ page, route }: OpenPageParams) => {
   await page.goto(route);
   await expect(page.locator(`${PAGE_SELECTOR} h1`)).toBeAttached();
@@ -57,8 +58,27 @@ const expectTabToFocus = async ({ page, element }: ExpectTabToFocusParams) => {
   await expect(element).toBeFocused();
 };
 
+/** Parameters of {@link getActionLinks}. */
+interface GetActionLinksParams {
+  /** Header of the page, the `banner` landmark. */
+  header: Locator;
+  /** Translations of the language of the page. */
+  translations: Translations;
+}
+
+/**
+ * Links of the actions of the header, in their order: the CV, then the profiles, each named by
+ * its label and the notice that it opens a new tab.
+ */
+const getActionLinks = ({ header, translations }: GetActionLinksParams) => [
+  header.getByRole('link', { name: translations.cv.download, exact: true }),
+  header.getByRole('link', { name: translations.profiles.github }),
+  header.getByRole('link', { name: translations.profiles.linkedIn }),
+];
+
 for (const language of LANGUAGES) {
   const translations = TRANSLATIONS[language];
+  const homeRoute = localizePath({ path: HOME_ROUTE, language });
 
   for (const width of SCREEN_WIDTHS_PX) {
     test.describe(`in ${language}, on a ${width} px wide screen`, () => {
@@ -90,54 +110,59 @@ for (const language of LANGUAGES) {
     test.describe(`in ${language}, on a ${width} px wide screen`, () => {
       test.use({ viewport: { width, height: SCREEN_HEIGHT_PX } });
 
-      test('Tab goes through the header in the order of the screen, then reaches the content', async ({
-        page,
-      }) => {
-        await openPage({ page, route: localizePath({ path: PROJECTS_ROUTE, language }) });
-        const header = page.locator('header');
-        // A profile icon is named by its label, then the notice that it opens a new tab
-        const linkNames = [
-          'AI',
-          translations.nav.home,
-          translations.nav.projects,
-          translations.nav.experience,
-          `${translations.githubLink.label} ${translations.newTabLink.notice}`,
-          `${translations.linkedInLink.label} ${translations.newTabLink.notice}`,
-          translations.cvLink.text,
-        ];
-        const languageToggle = header.getByRole('group', { name: translations.langToggle.label });
-        const languageLinks = LANGUAGES.map(linkLanguage =>
-          languageToggle.getByRole('link', { name: LANGUAGE_NAMES[linkLanguage] }),
+      test('Tab goes down the column of the header, then reaches the content', async ({ page }) => {
+        await openPage({ page, route: homeRoute });
+        const header = page.getByRole('banner');
+        const sectionLinks = HOME_SECTION_IDS.map(id =>
+          header.getByRole('link', { name: translations.sections[id], exact: true }),
         );
 
         await expectTabToFocus({
           page,
           element: page.getByRole('link', { name: translations.skipLink.text }),
         });
-        // The logo, then the links of the bar, from left to right
-        for (const name of linkNames) {
-          await expectTabToFocus({
-            page,
-            element: header.getByRole('link', { name, exact: true }),
-          });
+        // The menu, then the actions at the bottom of the column, in the order of reading: the
+        // buttons of the actions share rows
+        let previousBox: ScreenBox | null = null;
+        for (const element of [...sectionLinks, ...getActionLinks({ header, translations })]) {
+          await expectTabToFocus({ page, element });
+          const box = await element.boundingBox();
+          if (previousBox) {
+            expect(
+              isBoxAfter({ box, reference: previousBox }),
+              `box of the link, after the previous one: ${JSON.stringify({ box, previousBox })}`,
+            ).toBe(true);
+          }
+          previousBox = box;
         }
-        // Then the language toggle, which follows the bar, or floats under it on the right edge
-        for (const element of languageLinks) {
+
+        await page.keyboard.press('Tab');
+        await expect(page.locator(`${PAGE_SELECTOR} :focus`)).toBeAttached();
+      });
+    });
+  }
+
+  for (const width of MOBILE_SCREEN_WIDTHS_PX) {
+    test.describe(`in ${language}, on a ${width} px wide screen`, () => {
+      test.use({ viewport: { width, height: SCREEN_HEIGHT_PX } });
+
+      test('Tab reaches the burger button, skips the closed menu, then reaches the actions and the content', async ({
+        page,
+      }) => {
+        await openPage({ page, route: homeRoute });
+        const header = page.getByRole('banner');
+
+        await expectTabToFocus({
+          page,
+          element: page.getByRole('link', { name: translations.skipLink.text }),
+        });
+        await expectTabToFocus({
+          page,
+          element: header.getByRole('button', { name: translations.burgerMenu.open }),
+        });
+        for (const element of getActionLinks({ header, translations })) {
           await expectTabToFocus({ page, element });
         }
-        const cvLinkBox = await header
-          .getByRole('link', { name: translations.cvLink.text })
-          .boundingBox();
-        const toggleBox = await languageToggle.boundingBox();
-        const isUnderCvLink = (toggleBox?.y ?? 0) > getBoxBottom(cvLinkBox);
-        const isPastCvLink = (toggleBox?.x ?? 0) >= getBoxRight(cvLinkBox);
-        expect(isUnderCvLink || isPastCvLink, 'language toggle under or past the CV link').toBe(
-          true,
-        );
-        expect(
-          getBoxRight(toggleBox),
-          'right of the language toggle, past the CV link',
-        ).toBeGreaterThanOrEqual(getBoxRight(cvLinkBox));
 
         await page.keyboard.press('Tab');
         await expect(page.locator(`${PAGE_SELECTOR} :focus`)).toBeAttached();

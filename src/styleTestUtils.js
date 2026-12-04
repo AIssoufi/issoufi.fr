@@ -241,12 +241,6 @@ const CONTRAST_FLARE = 0.05;
 export const MIN_TEXT_CONTRAST_RATIO = 4.5;
 
 /**
- * Smallest contrast that the Web Content Accessibility Guidelines ask of the shapes of an icon or
- * a control against what surrounds it (success criterion 1.4.11).
- */
-export const MIN_ICON_CONTRAST_RATIO = 3;
-
-/**
  * Relative luminance of an opaque color, as the Web Content Accessibility Guidelines define it:
  * 0 for black, 1 for white. Each channel goes through the sRGB transfer function first.
  */

@@ -4,8 +4,8 @@ import { CV_LAYOUT, CV_PAPER_FORMAT } from '../constants.mjs';
 /**
  * Design tokens of `src/theme/theme.ts` read by the CV.
  * @typedef {object} CvTheme
- * @property {Record<string, string>} colors - Semantic colors, e.g. `accent`.
- * @property {Record<string, string>} fonts - Font stacks: `body`.
+ * @property {Record<string, string>} colors - Semantic colors, e.g. `cv-accent`.
+ * @property {Record<string, string>} fonts - Font stacks: `cv`.
  * @property {Record<string, number>} fontWeights - Font weights, e.g. `bold`.
  * @property {Record<string, string>} letterSpacings - Letter spacings, e.g. `tight`.
  * @property {Record<string, number>} lineHeights - Line heights, e.g. `140`.
@@ -13,11 +13,12 @@ import { CV_LAYOUT, CV_PAPER_FORMAT } from '../constants.mjs';
 
 /**
  * Builds the style sheet of the CV from the design tokens of the site and the print sizes of
- * {@link CV_LAYOUT}: the one-page A4 layout of the site owner, dark text on white paper with the
- * plum of the site for the name, the technologies of the header, the section titles, the
- * companies, the icons of the contact details and the dots of the bullet points, in one column
- * that ends with the education beside the spoken languages. Ligatures are turned off, so a search
- * for "fi" finds the text in every PDF reader. A missing token shows as `undefined` in it.
+ * {@link CV_LAYOUT}: the one-page A4 layout of the site owner, dark text on white paper in the
+ * colors and the font that the theme keeps for the CV (`cv-*`, `fonts.cv`), with a plum for the
+ * name, the technologies of the header, the section titles, the companies, the icons of the
+ * contact details and the dots of the bullet points, in one column that ends with the education
+ * beside the spoken languages. Ligatures are turned off, so a search for "fi" finds the text in
+ * every PDF reader. A missing token shows as `undefined` in it.
  * @param {CvTheme} theme - Design tokens of the site.
  * @returns {string} The CSS of the page.
  * @example
@@ -25,10 +26,9 @@ import { CV_LAYOUT, CV_PAPER_FORMAT } from '../constants.mjs';
  */
 export const renderCvStyles = theme => {
   const { colors, fonts, fontWeights, letterSpacings, lineHeights } = theme;
-  // The CV prints dark text on white paper, the reverse of the site: its paper is the foreground
-  // color of the site, and its ink the background one
-  const paper = colors.foreground;
-  const ink = colors.background;
+  // The CV prints dark text on white paper, the reverse of the site, in colors of its own
+  const paper = colors['cv-paper'];
+  const ink = colors['cv-ink'];
 
   return `
       @page {
@@ -43,8 +43,8 @@ export const renderCvStyles = theme => {
       }
       body {
         margin: 0;
-        color: ${colors['shade-a80']};
-        font-family: ${fonts.body};
+        color: ${colors['cv-ink-a80']};
+        font-family: ${fonts.cv};
         font-size: ${CV_LAYOUT.bodyFontSize};
         font-weight: ${fontWeights.regular};
         line-height: ${lineHeights[125]};
@@ -86,7 +86,7 @@ export const renderCvStyles = theme => {
         padding-bottom: ${CV_LAYOUT.headerMarginBottom};
       }
       .name {
-        color: ${colors.accent};
+        color: ${colors['cv-accent']};
         font-size: ${CV_LAYOUT.nameFontSize};
         font-weight: ${fontWeights.bold};
         line-height: ${lineHeights[120]};
@@ -99,7 +99,7 @@ export const renderCvStyles = theme => {
       }
       .stack-item,
       .company-name {
-        color: ${colors.accent};
+        color: ${colors['cv-accent']};
       }
       .contacts {
         display: flex;
@@ -118,7 +118,7 @@ export const renderCvStyles = theme => {
         flex-shrink: 0;
         width: ${CV_LAYOUT.contactIconSize};
         height: ${CV_LAYOUT.contactIconSize};
-        color: ${colors.accent};
+        color: ${colors['cv-accent']};
       }
       .section {
         margin-top: ${CV_LAYOUT.sectionMarginTop};
@@ -130,7 +130,7 @@ export const renderCvStyles = theme => {
         align-items: center;
         column-gap: ${CV_LAYOUT.sectionRuleGap};
         margin-bottom: ${CV_LAYOUT.sectionTitleMarginBottom};
-        color: ${colors.accent};
+        color: ${colors['cv-accent']};
         font-size: ${CV_LAYOUT.sectionTitleFontSize};
         font-weight: ${fontWeights.bold};
         letter-spacing: ${letterSpacings[8]};
@@ -139,7 +139,7 @@ export const renderCvStyles = theme => {
       .section-title::after {
         content: '';
         flex: 1;
-        border-top: ${CV_LAYOUT.ruleWidth} solid ${colors['accent-soft']};
+        border-top: ${CV_LAYOUT.ruleWidth} solid ${colors['cv-rule']};
       }
       .text + .text {
         margin-top: ${CV_LAYOUT.itemGap};
@@ -169,7 +169,7 @@ export const renderCvStyles = theme => {
       .details,
       .period,
       .technologies {
-        color: ${colors['shade-a65']};
+        color: ${colors['cv-ink-a65']};
         font-size: ${CV_LAYOUT.detailsFontSize};
       }
       .period {
@@ -200,7 +200,7 @@ export const renderCvStyles = theme => {
         height: ${CV_LAYOUT.bulletDotSize};
         margin-right: calc(${CV_LAYOUT.bulletIndent} - ${CV_LAYOUT.bulletDotSize});
         border-radius: 50%;
-        background-color: ${colors.accent};
+        background-color: ${colors['cv-accent']};
         vertical-align: ${CV_LAYOUT.bulletDotRaise};
       }
       /* The categories in a column, their skills beside them. */

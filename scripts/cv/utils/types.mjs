@@ -95,7 +95,7 @@
  * @typedef {object} CvContent
  * @property {string} language - Code of the language, e.g. `fr`.
  * @property {string} title - Title of the document, e.g.
- * "CV - ADAM Issoufi - Développeur Fullstack Senior".
+ * "CV - Issoufi ADAM - Développeur Fullstack Senior".
  * @property {string} subject - Subject of the document, in its information: the role and what
  * sets its author apart, which PDF readers show and recruiting tools index.
  * @property {string[]} keywords - Keywords of the document, in its information: terms that the

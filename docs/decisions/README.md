@@ -68,3 +68,4 @@ An ADR is not rewritten later: a new decision supersedes it, and the old one get
 | [0024](0024-webkit-in-playwright-image.md)           | 2026-10-23 | Run the WebKit tests in the image of Playwright        |
 | [0025](0025-hashed-web-fonts.md)                     | 2026-10-24 | Serve the web fonts under hashed names, cached a year  |
 | [0026](0026-node-26.md)                              | 2026-11-01 | Update Node.js to 26                                   |
+| [0027](0027-one-page-of-sections.md)                 | 2026-12-04 | Show the site as one page of sections                  |

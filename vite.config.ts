@@ -5,7 +5,6 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import svgr from 'vite-plugin-svgr';
 
-import packageJson from './package.json' with { type: 'json' };
 import { DEFAULT_LANGUAGE } from './src/i18n/constants.ts';
 import { FONT_FACES } from './src/theme/constants.ts';
 import { getYearsOfExperience } from './src/utils/career.ts';
@@ -21,7 +20,6 @@ import {
   HOME_PAGE,
   isTemplatePageFile,
   NOT_FOUND_FOLDER,
-  STATUS_PAGE_BACKGROUND_PHOTO,
 } from './src/utils/pages.ts';
 import { renderSitemap, SITEMAP_FILE_NAME } from './src/utils/sitemap.ts';
 import {
@@ -113,14 +111,11 @@ const BUILD_DATE = new Date();
 
 /**
  * Constants that the build writes into the code of the app, by name, typed in src/vite-env.d.ts:
- * the version that release-please writes in package.json, shown after the logo of the header
- * (src/App/Header), and the month of the build, the today of the pages that it renders, which the
- * browser keeps while it hydrates them (src/pages/Experiences/JobSummary). Only a month, so that
- * the chunk of the page that reads it keeps its hash across the builds of a month. The tests and
- * the pages rendered at build time read them too.
+ * the month of the build, the today of the pages that it renders, which the browser keeps while it
+ * hydrates them (src/hooks/useToday). Only a month, so that the chunk that reads it keeps its hash
+ * across the builds of a month. The tests and the pages rendered at build time read it too.
  */
 const BUILD_CONSTANTS = {
-  __APP_VERSION__: JSON.stringify(packageJson.version),
   __BUILD_MONTH__: JSON.stringify({
     year: BUILD_DATE.getFullYear(),
     monthIndex: BUILD_DATE.getMonth(),
@@ -216,7 +211,6 @@ const pageMeta = (): Plugin<PageMetaApi> => {
             html: String(templateFile.source),
             page: renderedPage,
             hydrationPath: path,
-            backgroundPhoto: page.backgroundPhoto,
           });
           return;
         }
@@ -230,7 +224,6 @@ const pageMeta = (): Plugin<PageMetaApi> => {
             html: preloadPageChunks({ html, folder: page.folder }),
             page: renderedPage,
             hydrationPath: path,
-            backgroundPhoto: page.backgroundPhoto,
           }),
         });
       });
@@ -243,7 +236,6 @@ const pageMeta = (): Plugin<PageMetaApi> => {
           source: addPrerenderedPage({
             html: preloadPageChunks({ html, folder: NOT_FOUND_FOLDER }),
             page: renderedPages.get(path),
-            backgroundPhoto: STATUS_PAGE_BACKGROUND_PHOTO,
           }),
         });
       });

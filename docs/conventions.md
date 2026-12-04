@@ -39,10 +39,9 @@ The agents read these rules, one line each, in [`CLAUDE.md`](../CLAUDE.md).
 - Styles use styled-components through xstyled, imported from `@xstyled/styled-components` only.
 - Every color, length, duration and breakpoint comes from the design tokens of `src/theme`.
   A test fails on a raw value in a style file, so the theme stays the single source of the design.
-- From the `wide` breakpoint, 1600 px, the layout widens. A component that should grow with it adds a step for it.
+- Two breakpoints shape the layout: `tablet`, 600 px, and `desktop`, 1200 px, from which the header is the left column of the page.
 - Hover effects apply with a mouse only, so that a tap leaves none behind.
 - Every control offers a finger a target of 44 px.
-- The language toggle follows the bar of the header up to 1719 px, and floats on the right edge past it: below 1684 px, the page reaches under its place, so it covers the buttons of the cards at any height, and 1720 px leaves room for a scrollbar.
 - No text is under 12 px.
 
 ## Accessibility
@@ -52,5 +51,5 @@ The agents read these rules, one line each, in [`CLAUDE.md`](../CLAUDE.md).
 - A link that opens a new tab uses `NewTabLink`, which tells screen readers.
 - A text for screen readers only uses `VisuallyHidden`; a decoration drawn with a character is hidden from them.
 - A text in another language than the page gets its `lang`.
-- Texts reach the WCAG AA contrast. An accent text uses the light pink, never the plum.
-- With reduced motion, nothing moves: `GlobalStyle` makes every transition instant, and a change of size or place that would still jump, such as a button, a link of the header or the logo growing under the pointer, or a job card rising, sits in a block of `FULL_MOTION_QUERY`. In forced colors mode, active states stay visible, and so do the icons: that mode keeps the colors of an SVG, so an icon sets no stroke color of its own, and `GlobalStyle` draws its strokes in the text color of the palette of that mode.
+- Texts reach the WCAG AA contrast. An accent text on the dark background uses `accent-foreground`, never `accent`.
+- With reduced motion, nothing moves: `GlobalStyle` makes every transition instant, and a change of size or place that would still jump, such as the smooth scroll to a section, sits in a block of `FULL_MOTION_QUERY`. In forced colors mode, active states stay visible, and so do the icons: that mode keeps the colors of an SVG, so an icon sets no stroke color of its own, and `GlobalStyle` draws its strokes in the text color of the palette of that mode.

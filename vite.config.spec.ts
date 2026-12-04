@@ -7,7 +7,9 @@ import { build, normalizePath, type Plugin, resolveConfig, type Rolldown } from 
 import { PAGE_HEADINGS } from './e2e/constants.ts';
 import { isGoogleHost } from './e2e/utils.ts';
 import { GITHUB_PROFILE_URL, LINKEDIN_PROFILE_URL } from './src/constants/profiles.ts';
-import { DEFAULT_LANGUAGE, LANGUAGES } from './src/i18n/constants.ts';
+import { HOME_SECTION_IDS } from './src/constants/sections.ts';
+import { LANGUAGES } from './src/i18n/constants.ts';
+import { localizePath } from './src/i18n/utils.ts';
 import { en } from './src/i18n/en.ts';
 import { fr } from './src/i18n/fr.ts';
 import { FONT_FACES } from './src/theme/constants.ts';
@@ -19,15 +21,13 @@ import {
   getOgImageUrl,
   getPageFiles,
   HOME_PAGE,
-  LANDSCAPE_PHOTO_MEDIA_QUERY,
   NOT_FOUND_FOLDER,
   PAGES,
-  PORTRAIT_PHOTO_MEDIA_QUERY,
   SITE_URL,
-  STATUS_PAGE_BACKGROUND_PHOTO,
 } from './src/utils/pages.ts';
 import { APP_CONTAINER_ID, PRERENDERED_PATH_ATTRIBUTE } from './src/utils/prerender.ts';
 import { renderSitemap, SITEMAP_FILE_NAME } from './src/utils/sitemap.ts';
+import { removeTranslationTags } from './src/utils/strings.ts';
 import {
   getWebManifestFiles,
   getWebManifestUrl,
@@ -45,7 +45,6 @@ import {
   PAGES_DIR,
   PAGES_PROJECT_HOST,
   SECURITY_HEADERS,
-  SHARED_CHUNK_NAME,
   VENDOR_CHUNK_NAME,
 } from './vite/constants.ts';
 import { NOT_FOUND_PAGES_PLUGIN_NAME } from './vite/preview/constants.ts';
@@ -222,7 +221,7 @@ const getPreloadedPageChunks = (html: string) => {
 interface GetStaticImportUrlsParams {
   /** Files of a build. */
   files: OutputFile[];
-  /** URL of a chunk of the build, e.g. `/assets/Projects-1a2b3c.js`. */
+  /** URL of a chunk of the build, e.g. `/assets/NotFound-1a2b3c.js`. */
   url?: string;
 }
 
@@ -281,33 +280,6 @@ const getOwnPreloadedUrls = ({ html, homeHtml }: GetOwnPreloadedUrlsParams) => {
   return getPreloadedUrls(parseHtml(html))
     .filter(href => !templateUrls.includes(href))
     .sort();
-};
-
-/** Module that {@link shareModule} adds to some lazy pages, as they import it. */
-const SHARED_MODULE_ID = 'virtual:shared-page-module';
-
-/** Path of {@link SHARED_MODULE_ID} once resolved: a virtual module, which no file holds. */
-const RESOLVED_SHARED_MODULE_ID = `\0${SHARED_MODULE_ID}`;
-
-/** Folders of the lazy pages that import {@link SHARED_MODULE_ID} in the build of `shareModule`. */
-const SHARING_PAGE_FOLDERS = ['Projects', 'Experiences'];
-
-/**
- * Test plugin that makes the pages of {@link SHARING_PAGE_FOLDERS} import one more module, with a
- * side effect so it stays: a module that only lazy pages import becomes a chunk of its own.
- */
-const shareModule = (): Plugin => {
-  const pageEntries = SHARING_PAGE_FOLDERS.map(folder =>
-    normalizePath(resolve(PAGES_DIR, folder, PAGE_ENTRY_FILE)),
-  );
-
-  return {
-    name: 'share-module',
-    resolveId: id => (id === SHARED_MODULE_ID ? RESOLVED_SHARED_MODULE_ID : null),
-    load: id => (id === RESOLVED_SHARED_MODULE_ID ? 'globalThis.sharedPageModule = true;' : null),
-    transform: (code, id) =>
-      pageEntries.includes(id) ? `import '${SHARED_MODULE_ID}';\n${code}` : null,
-  };
 };
 
 /** Lists the hosts of Google that a file of the build names in a URL. */
@@ -432,7 +404,7 @@ const getSitemapLocations = (sitemap: string) =>
 interface GetSitemapUrlEntryParams {
   /** XML of the sitemap. */
   sitemap: string;
-  /** Location of the URL to find, e.g. `https://issoufi.fr/en/projects`. */
+  /** Location of the URL to find, e.g. `https://issoufi.fr/en/`. */
   location: string;
 }
 
@@ -511,7 +483,7 @@ const getPolicyDirectives = (headersFile: string) => {
 /** Folder of the modules of the site, as a module path of the build. */
 const SITE_SOURCE_DIR = normalizePath(resolve('src'));
 
-/** Module of the `Page` component, which the home page and the lazy pages render. */
+/** Module of the `Page` component, which the home page and the lazy not found page render. */
 const PAGE_COMPONENT_MODULE = normalizePath(resolve('src/components/Page/Page.tsx'));
 
 /** Tells whether a module of the build is part of a library of `node_modules`. */
@@ -571,35 +543,31 @@ describe('browser target of the build', () => {
 describe('chunks of the build', () => {
   it(`puts the libraries of the first load in the ${VENDOR_CHUNK_NAME} chunk, apart from the code of the site`, () => {
     const vendorChunk = findNamedChunk(VENDOR_CHUNK_NAME);
-    const otherFirstLoadChunks = [findEntryChunk(), findNamedChunk(SHARED_CHUNK_NAME)];
 
     expect(vendorChunk?.fileName).toMatch(new RegExp(`^${ASSETS_DIR}/${VENDOR_CHUNK_NAME}-`));
     expect(vendorChunk?.moduleIds.some(isLibraryModule)).toBe(true);
     expect(vendorChunk?.moduleIds.filter(isSiteModule)).toEqual([]);
-    otherFirstLoadChunks.forEach(chunk => {
-      expect(chunk?.moduleIds.filter(isLibraryModule)).toEqual([]);
+    expect(findEntryChunk()?.moduleIds.filter(isLibraryModule)).toEqual([]);
+  });
+
+  it('leaves the modules that the lazy pages share with the first load in the main chunk, which they import', () => {
+    const entryChunk = findEntryChunk();
+    const pageChunks = output
+      .filter(isChunk)
+      .filter(chunk => PAGE_ENTRY_PATTERN.test(chunk.facadeModuleId ?? ''));
+
+    expect(entryChunk?.moduleIds).toContain(PAGE_COMPONENT_MODULE);
+    expect(pageChunks).not.toHaveLength(0);
+    pageChunks.forEach(chunk => {
+      expect(chunk.imports).toContain(entryChunk?.fileName);
+      expect(chunk.moduleIds).not.toContain(PAGE_COMPONENT_MODULE);
     });
   });
 
-  it(`puts the modules that the main chunk shares with the lazy pages in the ${SHARED_CHUNK_NAME} chunk`, () => {
-    const sharedChunk = findNamedChunk(SHARED_CHUNK_NAME);
-    const pageChunksUsingIt = output.filter(isChunk).filter(chunk => {
-      const isPageChunk = PAGE_ENTRY_PATTERN.test(chunk.facadeModuleId ?? '');
-      return isPageChunk && chunk.imports.includes(sharedChunk?.fileName ?? '');
-    });
-
-    expect(sharedChunk?.fileName).toMatch(new RegExp(`^${ASSETS_DIR}/${SHARED_CHUNK_NAME}-`));
-    expect(sharedChunk?.moduleIds).toContain(PAGE_COMPONENT_MODULE);
-    expect(findEntryChunk()?.imports).toContain(sharedChunk?.fileName);
-    expect(pageChunksUsingIt.length).toBeGreaterThan(0);
-  });
-
-  it(`preloads the ${VENDOR_CHUNK_NAME} and ${SHARED_CHUNK_NAME} chunks from the home page, so the size report counts them`, () => {
+  it(`preloads the ${VENDOR_CHUNK_NAME} chunk from the home page, so the size report counts it`, () => {
     const preloadedUrls = getPreloadedUrls(readPage(HOME_PAGE.fileName));
 
-    [VENDOR_CHUNK_NAME, SHARED_CHUNK_NAME].forEach(name => {
-      expect(preloadedUrls).toContain(`/${findNamedChunk(name)?.fileName}`);
-    });
+    expect(preloadedUrls).toContain(`/${findNamedChunk(VENDOR_CHUNK_NAME)?.fileName}`);
   });
 });
 
@@ -672,7 +640,7 @@ describe('pages generated by the build', () => {
       expect(profilePage?.mainEntity).toMatchObject({
         '@type': 'Person',
         name: TRANSLATIONS[language].meta.ownerName,
-        jobTitle: TRANSLATIONS[language].home.title1,
+        jobTitle: removeTranslationTags(TRANSLATIONS[language].identity.title),
         image: getOgImageUrl(language),
         sameAs: [GITHUB_PROFILE_URL, LINKEDIN_PROFILE_URL],
       });
@@ -726,17 +694,9 @@ describe('pages generated by the build', () => {
   });
 
   describe.each([
-    ...pageFiles.map(({ fileName, language, page }) => ({
-      fileName,
-      language,
-      photo: page.backgroundPhoto,
-    })),
-    ...notFoundFiles.map(({ fileName, language }) => ({
-      fileName,
-      language,
-      photo: STATUS_PAGE_BACKGROUND_PHOTO,
-    })),
-  ])('$fileName', ({ fileName, language, photo }) => {
+    ...pageFiles.map(({ fileName, language }) => ({ fileName, language })),
+    ...notFoundFiles.map(({ fileName, language }) => ({ fileName, language })),
+  ])('$fileName', ({ fileName, language }) => {
     const getHead = () => readPage(fileName).head;
 
     it(`preloads each web font of the site, from its copy in ${ASSETS_DIR}/, in its head`, () => {
@@ -749,17 +709,8 @@ describe('pages generated by the build', () => {
       );
     });
 
-    // Its rendered style requests the photo, at the high priority of an image on the screen, which
-    // the font and the largest image of the first paint would share their bandwidth with
-    it('preloads its background photo at a low priority, in the version of each screen', () => {
-      expect(getPreloads({ root: readPage(fileName), as: 'image' })).toEqual([
-        toElementHtml(
-          `<link rel="preload" as="image" href="${photo.portraitUrl}" media="${PORTRAIT_PHOTO_MEDIA_QUERY.replaceAll('<', '&lt;')}" fetchpriority="low" />`,
-        ),
-        toElementHtml(
-          `<link rel="preload" as="image" href="${photo.url}" media="${LANDSCAPE_PHOTO_MEDIA_QUERY.replaceAll('<', '&lt;')}" fetchpriority="low" />`,
-        ),
-      ]);
+    it('preloads no image, as no page shows a photo any more', () => {
+      expect(getPreloads({ root: readPage(fileName), as: 'image' })).toEqual([]);
     });
 
     it('downloads the scripts of the app at a low priority, since they only hydrate it', () => {
@@ -924,16 +875,16 @@ describe('pages rendered at build time', () => {
       expect(heading).toContain(collapseSpaces(PAGE_HEADINGS[folder](TRANSLATIONS[language])));
     });
 
-    it(`links every page of the site in ${language}`, () => {
+    it(`links every section of the home page in ${language}`, () => {
       const { container } = readAppContainer(fileName);
       const hrefs = container
         ? getAttributeValues({ root: container, selector: 'a[href]', name: 'href' })
         : [];
-      const languagePaths = pageFiles
-        .filter(file => file.language === language)
-        .map(({ path }) => path);
+      const sectionUrls = HOME_SECTION_IDS.map(
+        id => `${localizePath({ path: HOME_PAGE.path, language })}#${id}`,
+      );
 
-      expect(hrefs).toEqual(expect.arrayContaining(languagePaths));
+      expect(hrefs).toEqual(expect.arrayContaining(sectionUrls));
     });
 
     it('holds no script, template or link in the page, which the policy or React would refuse', () => {
@@ -995,67 +946,6 @@ describe('pages rendered at build time', () => {
     componentIds.forEach(componentId => expect(componentId).toMatch(COMPONENT_ID_PATTERN));
     expect(new Set(componentIds).size).toBe(componentIds.length);
   });
-});
-
-describe('pages generated by a build where two lazy pages share a module', () => {
-  /** Files of the build where {@link shareModule} adds a module to two lazy pages. */
-  let sharingOutput: OutputFile[] = [];
-
-  beforeAll(async () => {
-    sharingOutput = await buildSite([shareModule()]);
-  }, BUILD_TIMEOUT_MS);
-
-  const languagePages = getPageFiles().filter(({ language }) => language === DEFAULT_LANGUAGE);
-  const homePage = languagePages.find(({ page }) => page === HOME_PAGE);
-  const sharingPages = languagePages.filter(({ page }) =>
-    SHARING_PAGE_FOLDERS.includes(page.folder),
-  );
-
-  /** Reads an HTML page of the build. */
-  const getSharingSource = (fileName = '') =>
-    String(sharingOutput.filter(isAsset).find(file => file.fileName === fileName)?.source ?? '');
-
-  /** URL of the chunk built from the index file of a page folder. */
-  const getSharingPageChunkUrl = (folder: string) => {
-    const entry = normalizePath(resolve(PAGES_DIR, folder, PAGE_ENTRY_FILE));
-    const chunk = sharingOutput.filter(isChunk).find(file => file.facadeModuleId === entry);
-    return chunk && `/${chunk.fileName}`;
-  };
-
-  /** URL of the chunk of the shared module. */
-  const getSharedChunkUrl = () => {
-    const isSharedChunk = (chunk: Rolldown.OutputChunk) =>
-      Object.keys(chunk.modules).includes(RESOLVED_SHARED_MODULE_ID);
-    const chunk = sharingOutput.filter(isChunk).find(isSharedChunk);
-    return chunk && `/${chunk.fileName}`;
-  };
-
-  it('puts the shared module in a chunk of its own, which each sharing page chunk imports', () => {
-    const sharedChunkUrl = getSharedChunkUrl();
-
-    expect(sharedChunkUrl).toBeDefined();
-    SHARING_PAGE_FOLDERS.forEach(folder => {
-      const pageChunkUrl = getSharingPageChunkUrl(folder);
-
-      expect(pageChunkUrl).not.toBe(sharedChunkUrl);
-      expect(getStaticImportUrls({ files: sharingOutput, url: pageChunkUrl })).toContain(
-        sharedChunkUrl,
-      );
-    });
-  });
-
-  it.each(sharingPages.map(({ fileName, page }) => ({ fileName, folder: page.folder })))(
-    '$fileName preloads its page chunk and the chunk of the shared module',
-    ({ fileName, folder }) => {
-      const html = getSharingSource(fileName);
-      const homeHtml = getSharingSource(homePage?.fileName);
-      const pageChunkUrl = getSharingPageChunkUrl(folder);
-      const expectedUrls = getStaticImportUrls({ files: sharingOutput, url: pageChunkUrl });
-
-      expect(expectedUrls).toEqual(expect.arrayContaining([pageChunkUrl, getSharedChunkUrl()]));
-      expect(getOwnPreloadedUrls({ html, homeHtml })).toEqual(expectedUrls);
-    },
-  );
 });
 
 describe('sitemap generated by the build', () => {

@@ -59,7 +59,10 @@ const EXTERNAL_SCRIPT_SELECTOR = 'script[src], link[rel="modulepreload"]';
 interface HasQuotedUrlParams {
   /** HTML of a page of the build. */
   html: string;
-  /** URL of a file of `public/`, absolute or relative, e.g. `/home.webp` or `./home.webp`. */
+  /**
+   * URL of a file of `public/`, absolute or relative, e.g. `/chess-480.webp` or
+   * `./chess-480.webp`.
+   */
   url: string;
 }
 
@@ -199,12 +202,10 @@ describe('standalone build', () => {
     expect(fileNames.length).toBeGreaterThan(0);
     expect(absoluteUrls).toEqual([]);
     [
-      'home.webp',
-      'home-portrait.webp',
-      'projects.webp',
-      'projects-portrait.webp',
-      'experiences.webp',
-      'experiences-portrait.webp',
+      'chess-480.webp',
+      'connect-four-960.webp',
+      'CV - Adam Issoufi.pdf',
+      'CV - Adam Issoufi (EN).pdf',
       'favicon.ico',
       'favicon.svg',
       'apple-touch-icon.png',
@@ -277,7 +278,7 @@ describe('standalone build', () => {
 
     // Vite's copy of public/ never shows in this output, written in memory only
     expect(copiesPublicDir).toBe(false);
-    expect(publicFiles).toEqual(expect.arrayContaining(['home.webp', ...fontFiles]));
+    expect(publicFiles).toEqual(expect.arrayContaining(['chess-480.webp', ...fontFiles]));
     expect(fileNames).toEqual(expect.arrayContaining(publicFiles));
   });
 

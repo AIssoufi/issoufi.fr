@@ -10,6 +10,8 @@ import {
   REDIRECT_STATUS,
   REDIRECTED_ROUTES,
   ROBOTS_META_SELECTOR,
+  SECTION_REDIRECT_ROUTES,
+  SECTION_REDIRECT_STATUS,
   SHORT_LINK_ROUTES,
   SHORT_LINK_STATUS,
 } from './constants.ts';
@@ -32,6 +34,27 @@ for (const { path: route, location } of REDIRECTED_ROUTES) {
 
     expect(response?.ok(), 'page served').toBe(true);
     expect(page.url()).toBe(new URL(location, baseURL).href);
+  });
+}
+
+// A shared link to a former page still opens its content, now a section of the home page
+for (const { path: route, location } of SECTION_REDIRECT_ROUTES) {
+  test(`${route} redirects to ${location} with the status ${SECTION_REDIRECT_STATUS}`, async ({
+    request,
+  }) => {
+    const response = await request.get(route, { maxRedirects: 0 });
+
+    expect(response.status(), 'status of the response').toBe(SECTION_REDIRECT_STATUS);
+    expect(response.headers()[LOCATION_HEADER], 'location of the redirect').toBe(location);
+  });
+
+  test(`a visit of ${route} ends at its section, ${location}`, async ({ page, baseURL }) => {
+    const response = await gotoRoute({ page, route });
+    const { href, hash } = new URL(location, baseURL);
+
+    expect(response?.ok(), 'page served').toBe(true);
+    expect(page.url()).toBe(href);
+    await expect(page.locator(hash)).toBeInViewport();
   });
 }
 

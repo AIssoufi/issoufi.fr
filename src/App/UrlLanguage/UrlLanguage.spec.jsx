@@ -6,9 +6,9 @@ import i18n from '../../i18n/index.ts';
 import UrlLanguage from './UrlLanguage.tsx';
 
 /** Text translated in the current language, rendered next to the component as a page would. */
-const ProjectsLink = () => {
+const ProjectsLabel = () => {
   const { t } = useTranslation();
-  return <span>{t('nav.projects')}</span>;
+  return <span>{t('sections.projects')}</span>;
 };
 
 /** Renders the component in a router opened at a path, and returns the router to navigate. */
@@ -20,7 +20,7 @@ const renderAt = path => {
         element: (
           <>
             <UrlLanguage />
-            <ProjectsLink />
+            <ProjectsLabel />
           </>
         ),
       },
@@ -46,7 +46,7 @@ describe('UrlLanguage', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it.each(['/en/', '/en/projects', '/en/page-inconnue'])(
+  it.each(['/en/', '/en/#projects', '/en/page-inconnue'])(
     'switches to English at the English URL %s',
     path => {
       renderAt(path);
@@ -59,16 +59,16 @@ describe('UrlLanguage', () => {
   it('switches back to French at a French URL', async () => {
     await act(() => i18n.changeLanguage('en'));
 
-    renderAt('/projects');
+    renderAt('/');
 
     expect(i18n.language).toBe('fr');
     expect(screen.getByText('Projets')).toBeInTheDocument();
   });
 
   it('follows the language of the URL on each navigation, back and forward included', async () => {
-    const router = renderAt('/projects');
+    const router = renderAt('/');
 
-    await act(() => router.navigate('/en/projects'));
+    await act(() => router.navigate('/en/'));
     expect(screen.getByText('Projects')).toBeInTheDocument();
 
     await act(() => router.navigate(-1));
@@ -79,7 +79,7 @@ describe('UrlLanguage', () => {
   });
 
   it('brings back the language of the URL when the language changes otherwise', async () => {
-    renderAt('/en/projects');
+    renderAt('/en/');
 
     await act(() => i18n.changeLanguage('fr'));
 

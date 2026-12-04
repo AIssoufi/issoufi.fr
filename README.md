@@ -3,7 +3,7 @@
 [![CI](https://github.com/AIssoufi/issoufi.fr/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/AIssoufi/issoufi.fr/actions/workflows/ci.yml)
 [![Deploy to production](https://github.com/AIssoufi/issoufi.fr/actions/workflows/deploy-production.yml/badge.svg)](https://github.com/AIssoufi/issoufi.fr/actions/workflows/deploy-production.yml)
 
-The portfolio of **ADAM Issoufi**, fullstack Node.js, TypeScript and React developer.
+The portfolio of **Issoufi ADAM**, fullstack Node.js, TypeScript and React developer.
 A bilingual React app, built and maintained with a team of AI agents.
 
 **Live: [issoufi.fr](https://issoufi.fr/)** · [English version](https://issoufi.fr/en/)
@@ -16,7 +16,7 @@ A bilingual React app, built and maintained with a team of AI agents.
 
 - **Fast and accessible**: Lighthouse 100 in accessibility, best practices and SEO, 98 to 100 in performance.
 - **Tested in depth**: over 5,000 unit tests at 100 % coverage, and over 600 browser tests in Chromium, from phones to large screens, with those of phones in WebKit too. Each pull request compares the screenshots of every page with `develop`.
-- **A page per route**: each page gets its own HTML file in each language, rendered at build time so it shows before any script runs, with its title, description, preview image and structured data, for search engines and link previews.
+- **One page per language**: the home page, in four sections, gets its own HTML file in each language, rendered at build time so it shows before any script runs, with its title, description, preview image and structured data, for search engines and link previews.
 - **Shipped every morning**: a Cloudflare Worker starts the workflow that releases `develop` and deploys it to production.
 - **Built with AI agents**: one Claude agent per ticket, each change reviewed by other agents.
 

@@ -1,0 +1,38 @@
+import styled, { css, th } from '@xstyled/styled-components';
+
+import List from '../List/index.ts';
+
+/** Looks of the tags of a `TagList`. */
+export type TagVariant = 'accent' | 'outline';
+
+export const Tags = styled(List)`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${th.space(6)};
+`;
+
+/* Lime text on a dark olive pill. Its transparent border shows in forced colors mode, which
+   removes the fill */
+const accentTag = css`
+  padding: ${th.space(3)} ${th.space(10)};
+  border-color: transparent;
+  background-color: ${th.color('accent-surface')};
+  color: ${th.color('accent-foreground')};
+`;
+
+/* Soft text in a gray outline */
+const outlineTag = css`
+  padding: ${th.space(5)} ${th.space(11)};
+  border-color: ${th.color('border-control')};
+  color: ${th.color('foreground-soft')};
+`;
+
+export const Tag = styled.li<{ $variant: TagVariant }>`
+  border-width: ${th.borderWidth('thin')};
+  border-style: solid;
+  border-radius: ${th.radius('pill')};
+  font-family: ${th.font('mono')};
+  font-size: ${th.fontSize(12)};
+  line-height: ${th.lineHeight(160)};
+  ${({ $variant }) => ($variant === 'outline' ? outlineTag : accentTag)}
+`;

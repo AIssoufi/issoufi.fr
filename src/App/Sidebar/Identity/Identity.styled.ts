@@ -1,0 +1,71 @@
+import styled, { th } from '@xstyled/styled-components';
+
+import TagList from '../../../components/TagList/index.ts';
+
+export const Location = styled.p`
+  display: inline-flex;
+  align-items: center;
+  gap: ${th.space(8)};
+  margin: 0;
+  padding: ${th.space(5)} ${th.space(11)};
+  border: ${th('borders.card')};
+  border-radius: ${th.radius('pill')};
+  background-color: ${th.color('surface')};
+  color: ${th.color('foreground-soft')};
+  font-family: ${th.font('mono')};
+  font-size: ${th.fontSize(12)};
+  line-height: ${th.lineHeight(160)};
+`;
+
+/* A decoration, which forced colors mode removes with its fill */
+export const Dot = styled.span`
+  flex-shrink: 0;
+  width: ${th.size('location-dot')};
+  height: ${th.size('location-dot')};
+  border-radius: ${th.radius('circle')};
+  background-color: ${th.color('accent')};
+`;
+
+export const Name = styled.p`
+  margin: ${th.space(22)} 0 0;
+  color: ${th.color('foreground')};
+  font-family: ${th.font('heading')};
+  font-size: ${th.fontSize(38)};
+  font-weight: ${th.fontWeight('semibold')};
+  line-height: ${th.lineHeight(100)};
+  letter-spacing: ${th.letterSpacing('display')};
+
+  @media (min-width: ${th('screens.tablet')}) {
+    font-size: ${th.fontSize(52)};
+  }
+
+  @media (min-width: ${th('screens.desktop')}) {
+    font-size: ${th.fontSize(60)};
+  }
+`;
+
+export const Title = styled.p`
+  margin: ${th.space(14)} 0 0;
+  color: ${th.color('foreground')};
+  font-family: ${th.font('heading')};
+  font-size: ${th.fontSize(19)};
+  font-weight: ${th.fontWeight('medium')};
+  line-height: ${th.lineHeight(140)};
+  letter-spacing: ${th.letterSpacing('tight')};
+
+  @media (min-width: ${th('screens.tablet')}) {
+    font-size: ${th.fontSize(22)};
+  }
+
+  @media (min-width: ${th('screens.desktop')}) {
+    font-size: ${th.fontSize(24)};
+  }
+`;
+
+export const Accent = styled.span`
+  color: ${th.color('accent-foreground')};
+`;
+
+export const Technologies = styled(TagList)`
+  margin-top: ${th.space(18)};
+`;

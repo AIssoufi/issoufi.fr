@@ -46,7 +46,7 @@ const padNumber = ({ value, digits }) => String(value).padStart(digits, '0');
  * @returns {Record<string, string>} The entries, by their key in the PDF.
  * @example
  * buildPdfInfo(content);
- * // { Author: 'ADAM Issoufi', Subject: 'CV of a senior frontend engineer…', Keywords: 'React, …' }
+ * // { Author: 'Issoufi ADAM', Subject: 'CV of a senior frontend engineer…', Keywords: 'React, …' }
  */
 export const buildPdfInfo = content => ({
   Author: content.name,
@@ -61,7 +61,7 @@ export const buildPdfInfo = content => ({
  * @param {CvContent} content - Content of the CV, from `buildCvContent`.
  * @returns {Record<string, string>} The entries, by their key in the PDF.
  * @example
- * listCvPdfInfo(content).Title; // 'CV - ADAM Issoufi - Développeur Fullstack Senior'
+ * listCvPdfInfo(content).Title; // 'CV - Issoufi ADAM - Développeur Fullstack Senior'
  */
 export const listCvPdfInfo = content => ({ Title: content.title, ...buildPdfInfo(content) });
 

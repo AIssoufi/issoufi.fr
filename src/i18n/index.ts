@@ -24,15 +24,15 @@ i18n.use(initReactI18next).init({
 
 /**
  * Adds groups of texts to every language, each replacing the group of the same name if there is
- * one. A lazy page adds its own from its chunk, before it renders, so that the initial load carries
- * the texts of the app only. Every language comes at once: the language toggle then switches
- * without loading anything. The texts are copied, never merged into {@link APP_TRANSLATIONS},
- * which a deep merge of i18next would change.
+ * one, as the setup of the tests adds the full texts of the experiences, which only the CV prints
+ * and the app never loads. Every language comes at once, so that a switch of language finds them.
+ * The texts are copied, never merged into {@link APP_TRANSLATIONS}, which a deep merge of i18next
+ * would change.
  *
  * @param translations - Groups of texts of each language, of the shape of {@link Translations}. A
  * missing language gets none.
  * @example
- * addTranslations({ fr: { projects: frProjects }, en: { projects: enProjects } });
+ * addTranslations({ fr: { exp: frExperiences }, en: { exp: enExperiences } });
  */
 export const addTranslations = (translations: Record<Language, Partial<Translations>>) =>
   LANGUAGES.forEach(language =>

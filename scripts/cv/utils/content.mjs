@@ -137,7 +137,8 @@ const isOnCv = experience => experience.cvHidden !== true;
  * Parameters of {@link buildExperiences}.
  * @typedef {object} BuildExperiencesParams
  * @property {Translate} translate - Translates a key in the language of the CV.
- * @property {unknown} experiences - Companies of `src/pages/Experiences/.data/experiences.json`.
+ * @property {unknown} experiences - Companies of
+ * `src/pages/Home/Experiences/.data/experiences.json`.
  * @property {string} [labelSeparator] - What separates the name of a project from its
  * description.
  * @default ': '
@@ -232,7 +233,8 @@ const buildProfiles = ({ siteUrl, siteDomain, linkedInUrl }) => {
  * @property {HomeTexts} homeTexts - Texts of the home page in that language, from
  * `getHomeTexts`.
  * @property {any} cvData - Data of the CV, `scripts/cv/.data/cv.json`.
- * @property {unknown} experiences - Companies of `src/pages/Experiences/.data/experiences.json`.
+ * @property {unknown} experiences - Companies of
+ * `src/pages/Home/Experiences/.data/experiences.json`.
  * @property {string} siteUrl - URL of the home page of the site in that language.
  * @property {unknown} linkedInUrl - LinkedIn profile of the site owner.
  * @property {number} years - Years of experience of the author, from `getYearsOfExperience`
@@ -263,7 +265,7 @@ export const buildCvContent = ({
 }) => {
   const texts = isEntry(cvData?.languages?.[language]) ? cvData.languages[language] : {};
   const contact = isEntry(cvData?.contact) ? cvData.contact : {};
-  const documentName = translate('cvLink.documentName');
+  const documentName = translate('cv.documentName');
   // The CV gives its own job title, more senior than the one of the home page
   const jobTitle = toText(texts.jobTitle);
   const labelSeparator = toText(texts.labelSeparator);

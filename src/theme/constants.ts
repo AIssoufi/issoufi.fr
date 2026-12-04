@@ -40,19 +40,35 @@ export const FONT_DISPLAY = 'swap';
  */
 export const FONT_FACES: readonly FontFaceDeclaration[] = [
   {
-    family: 'Montserrat',
-    url: '/fonts/montserrat-latin.woff2',
-    // A variable font: one file draws every weight, up to the 900 of a <strong> in bold text
+    family: 'Inter',
+    url: '/fonts/inter-latin.woff2',
+    // A variable font: one file draws every weight
     weight: '100 900',
+    style: 'normal',
+    unicodeRange: LATIN_UNICODE_RANGE,
+  },
+  {
+    family: 'Space Grotesk',
+    url: '/fonts/space-grotesk-latin.woff2',
+    // A variable font: one file draws every weight of the family
+    weight: '300 700',
+    style: 'normal',
+    unicodeRange: LATIN_UNICODE_RANGE,
+  },
+  {
+    family: 'JetBrains Mono',
+    url: '/fonts/jetbrains-mono-latin.woff2',
+    // A variable font cut down to the weights that the site asked Google Fonts for, a lighter file
+    // than the one of every weight
+    weight: '400 500',
     style: 'normal',
     unicodeRange: LATIN_UNICODE_RANGE,
   },
 ];
 
 /**
- * Web font of the logo, the display font of the theme, which no page loads for its two letters:
- * the header draws the logo as their outline, which `pnpm icons` writes from this file with the
- * icons, and `pnpm og-image` draws the logo in it. Its file sits with the other fonts in
+ * Web font of the logo, the display font of the theme, which no page loads: `pnpm icons` draws
+ * the favicons and the app icons from this file. Its file sits with the other fonts in
  * `public/fonts/`, next to its license, as Google Fonts served it.
  */
 export const LOGO_FONT_FACE: FontFaceDeclaration = {
@@ -66,8 +82,7 @@ export const LOGO_FONT_FACE: FontFaceDeclaration = {
 /**
  * Media query of the visitors who asked their system to reduce motion, for instance because of a
  * vestibular disorder. With it, `GlobalStyle` makes every animation and transition instant, and
- * the effects that follow the pointer or loop in JavaScript stand still (`usePrefersReducedMotion`,
- * `src/hooks`).
+ * an effect that moves in JavaScript reads it with `useMediaQuery` (`src/hooks`) and stands still.
  */
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -77,14 +92,6 @@ export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
  * control that grows under the pointer, sits in a block of it, so that the others never see it.
  */
 export const FULL_MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
-
-/**
- * Scale of a control under a pointer that hovers it, unless the visitor asked to reduce motion: a
- * growth of 6% shows which control the pointer is on, without pushing its neighbours or blurring
- * its text. The buttons (`GlobalStyle`), the links of the header bar (`NavMenu`), the language
- * links (`LangToggle`) and the like button of a project card read it.
- */
-export const CONTROL_HOVER_SCALE = 1.06;
 
 /**
  * Media query of the screens whose main pointer hovers, precisely, such as a mouse or a trackpad.
