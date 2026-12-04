@@ -9,7 +9,7 @@ The build also writes one HTML file per page and language, so that search engine
 - French at the root (`/`), English under `/en/`. A section is a fragment of the URL (`/en/#projects`).
 - The former pages of the projects and the experiences redirect with a 301 to their section (`/projects` to `/#projects`, `public/_redirects`), since shared links and search engines still point to them. The app itself knows no such path.
 - The paths match with case, as Cloudflare serves the files: `/EN/` shows the not found page, in French.
-- The language toggle, in the footer, opens the home page in the other language at the same section, and remembers the choice for the root URL.
+- The language toggle, under the buttons of the header, which stays on screen on desktop, opens the home page in the other language at the same section, and remembers the choice for the root URL.
 - The texts live in `src/i18n/fr/` and `en/`: the type-check refuses a text missing from either.
   Those of the app sit in `app.ts`; the full texts of the experiences, which only the CV prints, in `experiences.ts`.
   `src/i18n/fr.ts` and `en.ts` gather every text, for the tests and the scripts.
@@ -36,7 +36,7 @@ A new route needs its entry in `src/utils/pages.ts`: without its HTML file, a re
 - React then hydrates it: it takes over the elements of the page instead of drawing them again.
 - The render runs in Node.js, in a thread of its own, through a Vite environment with the plugins that the app needs (`vite/prerender/`).
 - What depends on the visitor waits for the hydration: the year of the footer and the years of experience of the About section, which the build counts up to its own month (`useToday`), the section that the language links keep, and the path typed on the not found page, whose language links lead to the home until then (`useIsHydrated`).
-- Without JavaScript, the menu still leads to every section and the footer to the other language: the language switch is made of links, and on phones two links stand for the burger button, which open and close the menu through the fragment of the URL (`#menu`).
+- Without JavaScript, the menu still leads to every section and the toggle of the header to the other language: the language switch is made of links, and on phones two links stand for the burger button, which open and close the menu through the fragment of the URL (`#menu`).
   Their styles sit in a `(scripting: none)` media query, which a browser that runs scripts never matches, so nothing changes there; a browser that does not know it, such as Safari before 17, shows the burger button, which then does nothing, and Firefox 113 to 120, which knows it but not `:has()`, opens the menu but shows no cross to close it.
   Such a browser downloads every thumbnail at once, since browsers lazy load no image without scripts.
 - Each styled component gets an id from its module and its place in it, so the classes of the build are those that the browser computes.
@@ -61,9 +61,9 @@ A new route needs its entry in `src/utils/pages.ts`: without its HTML file, a re
 - The menu marks the section on screen, which two `IntersectionObserver`s tell while the page scrolls.
 - A link of the menu scrolls to its section, smoothly unless the visitor reduces motion, and moves the keyboard focus there.
 - Behind the page, a canvas follows the mouse (`PointerField`): a grid of dots shows around it only, lit in the accent near it and bent away from it, under a soft glow that trails it, and a click sends a ripple through the dots. It draws only while something moves. It stays empty on a touch screen and hidden in forced colors mode; with reduced motion, it lights the dots under the mouse without moving them.
-- The cards of the jobs and the projects, and the contact panel, glow under the mouse around the point that it hovers: faint on their fill, bright on their border.
+- The cards of the jobs and the projects, and the contact panel, glow under the mouse around the point that it hovers: faint on their fill, bright on their border. They also rise and tilt in 3D, the side under the mouse coming forward, follow it as it moves, and settle back flat with a small overshoot once it leaves. A touch screen and a visitor who reduces motion keep them flat.
 - A skip link, first in the page, leads the keyboard to the content.
-- The footer holds the copyright, with the year of the visitor, and the language toggle.
+- The footer holds the copyright, with the year of the visitor.
 
 ## Browsers
 

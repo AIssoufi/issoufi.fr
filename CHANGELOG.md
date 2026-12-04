@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.16.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.15.0...v1.16.0) (2026-12-04)
+
+
+### Features
+
+* make the cards tilt towards the mouse ([a603593](https://github.com/AIssoufi/issoufi.fr/commit/a603593071006a6f81c367ad2b188675e2afd07b))
+* move the language toggle to the column of the header ([66297de](https://github.com/AIssoufi/issoufi.fr/commit/66297de09db699a2e522949b685ea873dcd5817a))
+
 ## [1.15.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.14.0...v1.15.0) (2026-12-04)
 
 

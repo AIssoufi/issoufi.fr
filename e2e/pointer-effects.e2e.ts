@@ -1,7 +1,8 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { SPOTLIGHT_X_PROPERTY, SPOTLIGHT_Y_PROPERTY } from '../src/theme/constants.ts';
 import {
+  AWAY_FROM_CARDS_POINT,
   FIELD_AREA_HALF_SIDE_PX,
   FIELD_FAR_CORNER,
   FIELD_POINTER,
@@ -10,6 +11,7 @@ import {
   PROJECT_CARD_SELECTOR,
   SPOTLIGHT_CARD_SELECTORS,
   SPOTLIGHT_POINT,
+  TILT_POINT_FRACTIONS,
 } from './constants.ts';
 import { waitForReactTakeover } from './loading.ts';
 import { gotoRoute } from './navigation.ts';
@@ -55,6 +57,46 @@ const countPixelsAround = (page: Page, point: { x: number; y: number }) =>
     halfSide: FIELD_AREA_HALF_SIDE_PX,
   });
 
+/**
+ * Depth of points of a card under its transform: the `w` that its perspective divides them by,
+ * 1 on the page, below 1 for a point that comes closer to the eye.
+ */
+interface CardDepths {
+  /** The point under the mouse. */
+  hovered: number;
+  /** The point opposite to it through the center of the card. */
+  opposite: number;
+  /** The center of the card. */
+  center: number;
+}
+
+/**
+ * Reads the depth of the point of a card at the given fractions of its size, of the opposite point
+ * and of its center, through the matrix of its transform, whose origin is its center. Runs in the
+ * browser, passed to `card.evaluate`, so it uses nothing from outside its own body.
+ */
+const readDepths = (card: Locator, fractions: { x: number; y: number }): Promise<CardDepths> =>
+  card.evaluate((element: HTMLElement, { x, y }) => {
+    const { transform } = getComputedStyle(element);
+    const matrix = transform === 'none' ? new DOMMatrix() : new DOMMatrix(transform);
+    const width = element.offsetWidth;
+    const height = element.offsetHeight;
+    const depthAt = (fractionX: number, fractionY: number) =>
+      matrix.transformPoint(
+        new DOMPoint(width * (fractionX - 0.5), height * (fractionY - 0.5), 0, 1),
+      ).w;
+
+    return {
+      hovered: depthAt(x, y),
+      opposite: depthAt(1 - x, 1 - y),
+      center: depthAt(0.5, 0.5),
+    };
+  }, fractions);
+
+/** Reads the transform that the styles give a card, `none` while it is flat. */
+const readTransform = (card: Locator): Promise<string> =>
+  card.evaluate(element => getComputedStyle(element).transform);
+
 // jsdom draws nothing on a canvas and has no pointer: only a real browser shows what the mouse
 // lights, and which pointer the media queries of the site see
 test.describe('with a mouse', () => {
@@ -76,11 +118,48 @@ test.describe('with a mouse', () => {
     expect(await countPixelsAround(page, FIELD_FAR_CORNER), 'far from the mouse').toBe(0);
   });
 
+  test.describe('for a visitor who did not ask to reduce motion', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    for (const selector of SPOTLIGHT_CARD_SELECTORS) {
+      test(`${selector} tilts its side under the mouse towards the eye, then settles back flat`, async ({
+        page,
+      }) => {
+        await gotoRoute({ page, route: HOME_ROUTE });
+        await waitForReactTakeover(page);
+        const card = page.locator(selector).first();
+        await card.scrollIntoViewIfNeeded();
+        const box = await card.boundingBox();
+        if (!box) throw new Error(`No box for ${selector}`);
+        expect(await readTransform(card), 'before the mouse comes').toBe('none');
+
+        await page.mouse.move(
+          box.x + box.width * TILT_POINT_FRACTIONS.x,
+          box.y + box.height * TILT_POINT_FRACTIONS.y,
+        );
+
+        // The card rises, and the point under the mouse comes closer than the opposite one
+        await expect
+          .poll(async () => {
+            const { hovered, opposite, center } = await readDepths(card, TILT_POINT_FRACTIONS);
+            return center < 1 && hovered < opposite;
+          })
+          .toBe(true);
+
+        await page.mouse.move(AWAY_FROM_CARDS_POINT.x, AWAY_FROM_CARDS_POINT.y);
+
+        await expect.poll(() => readTransform(card)).toBe('none');
+      });
+    }
+  });
+
   test.describe('with reduced motion, which shows the glow of a card at once', () => {
     test.use({ reducedMotion: 'reduce' });
 
     for (const selector of SPOTLIGHT_CARD_SELECTORS) {
-      test(`${selector} glows around the point under the mouse`, async ({ page }) => {
+      test(`${selector} glows around the point under the mouse, and stays flat`, async ({
+        page,
+      }) => {
         await gotoRoute({ page, route: HOME_ROUTE });
         await waitForReactTakeover(page);
         const card = page.locator(selector).first();
@@ -108,6 +187,7 @@ test.describe('with a mouse', () => {
         expect(
           await card.evaluate(element => getComputedStyle(element, '::after').maskComposite),
         ).toMatch(/^exclude/);
+        expect(await readTransform(card), 'tilt').toBe('none');
       });
     }
   });
@@ -116,12 +196,15 @@ test.describe('with a mouse', () => {
 test.describe('on a touch screen', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true });
 
-  test('a tap lights nothing on the background', async ({ page }) => {
+  test('a tap lights nothing on the background, and tilts no card', async ({ page }) => {
     await gotoRoute({ page, route: HOME_ROUTE });
     await waitForReactTakeover(page);
+    const card = page.locator(PROJECT_CARD_SELECTOR).first();
 
     // Its name, which is no link: a tap there leaves the page where it is
-    await page.locator(PROJECT_CARD_SELECTOR).first().getByRole('heading').tap();
+    await card.getByRole('heading').tap();
+
+    expect(await readTransform(card), 'tilt of the tapped card').toBe('none');
 
     // Taps scroll nothing: the whole screen, which the canvas covers
     const viewport = page.viewportSize();

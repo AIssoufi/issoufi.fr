@@ -13,6 +13,12 @@ import { LANGUAGE_NAMES } from './constants.ts';
 import { getRenderedPagePath, isPlainClick } from './utils.ts';
 import { LanguageLink, Separator, Wrapper } from './LangToggle.styled.ts';
 
+/** Props of {@link LangToggle}. */
+interface LangToggleProps {
+  /** Class name, so that a parent can place the toggle with `styled(LangToggle)`. */
+  className?: string;
+}
+
 /** Parameters of the click handler of a language link. */
 interface SelectLanguageParams {
   /** Click on the link. */
@@ -24,8 +30,9 @@ interface SelectLanguageParams {
 /**
  * FR/EN switch whose links lead to the same page in each language, `/` to `/en/` and back,
  * keeping the query string and the fragment, so the section stays (`/#projects` to
- * `/en/#projects`), as `FR / EN` at the end of the footer, with the language of the URL
- * underlined in the accent. They are plain links, which work without
+ * `/en/#projects`), as `FR / EN` in the mono capitals of the section menu, with the language of
+ * the URL underlined in the accent. It sits in the header (see `Sidebar`), so that it stays on
+ * screen on desktop. They are plain links, which work without
  * JavaScript and which crawlers follow; with it, the router follows them without reloading the
  * page, and the texts follow the new URL (see `UrlLanguage` in `src/App`). The chosen
  * language is also stored, so the root URL opens in it on the next visit (see
@@ -43,7 +50,7 @@ interface SelectLanguageParams {
  * visible text, so that a voice control user who says "EN" finds the link (WCAG 2.5.3, Label in
  * Name).
  */
-const LangToggle = () => {
+const LangToggle = ({ className }: LangToggleProps) => {
   const { t } = useTranslation();
   const { pathname, search, hash } = useLocation();
   const isHydrated = useIsHydrated();
@@ -61,6 +68,7 @@ const LangToggle = () => {
 
   return (
     <Wrapper
+      className={className}
       role="group"
       aria-label={t('langToggle.label')}
     >

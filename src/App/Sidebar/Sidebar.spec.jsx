@@ -1,9 +1,10 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
 import i18n from '../../i18n/index.ts';
-import { declaredStyle } from '../../styleTestUtils.js';
+import { declaredStyle, serializeCssValue } from '../../styleTestUtils.js';
+import { theme } from '../../theme/index.ts';
 import { DESKTOP_MEDIA_QUERY } from './constants.ts';
 import Sidebar from './Sidebar.tsx';
 
@@ -109,6 +110,34 @@ describe('Sidebar', () => {
     );
     expect(screen.getByRole('link', { name: /^GitHub/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^LinkedIn/ })).toBeInTheDocument();
+  });
+
+  it('shows the language toggle under the actions, as wide as its links', () => {
+    renderSidebar();
+
+    const toggle = within(screen.getByTestId('sidebar')).getByRole('group', { name: 'Langue' });
+    expect(getCvLink().compareDocumentPosition(toggle)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(toggle).getByRole('link', { name: 'EN – English' })).toHaveAttribute(
+      'href',
+      '/en/',
+    );
+    expect(declaredStyle({ element: toggle, property: 'align-self' })).toBe('flex-start');
+  });
+
+  it('leaves room around the language toggle for its finger targets, in line with the menu labels on desktop', () => {
+    renderSidebar();
+
+    const toggle = screen.getByRole('group', { name: 'Langue' });
+    expect(declaredStyle({ element: toggle.parentElement, property: 'gap' })).toBe(theme.space[20]);
+    expect(declaredStyle({ element: toggle, property: 'padding-left' })).toBe('');
+    expect(
+      declaredStyle({ element: toggle, property: 'padding-left', media: DESKTOP_MEDIA_QUERY }),
+    ).toBe(
+      serializeCssValue({
+        property: 'padding-left',
+        value: `calc(${theme.space[14]} + ${theme.borderWidths.thin})`,
+      }),
+    );
   });
 
   it('stays in place as high as the screen on desktop, while the sections scroll', () => {
