@@ -20,7 +20,7 @@ import { FONT_SUBSET_PREFIX_PATTERN, PDF_DATE_PATTERN, TYPE3_FONT_TYPE } from '.
  * @property {string[]} links - URL of every link, in the order of the pages.
  * @property {PdfFont[]} fonts - Fonts that draw the text, each one once.
  * @property {Record<string, string>} info - Texts of the document information, by their key in
- * the PDF, e.g. `{ Title: 'CV - ADAM Issoufi', Subject: '…' }`.
+ * the PDF, e.g. `{ Title: 'CV - Issoufi ADAM', Subject: '…' }`.
  */
 
 /**
@@ -165,7 +165,7 @@ const findTextsOutOfOrder = ({ searchableText, texts }) => {
  * @property {string} fontFamily - Family of every font of the PDF, e.g. `Montserrat`: another one
  * means that the browser drew some characters in a fallback font.
  * @property {Record<string, string>} info - Texts the document information must hold, by their
- * key in the PDF, e.g. `{ Title: 'CV - ADAM Issoufi', Subject: '…' }`.
+ * key in the PDF, e.g. `{ Title: 'CV - Issoufi ADAM', Subject: '…' }`.
  */
 
 /**

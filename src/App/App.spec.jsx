@@ -370,7 +370,7 @@ describe('App', () => {
 
       expect(screen.getByRole('heading', HOME_TITLE)).toBeInTheDocument();
       expect(document.documentElement.lang).toBe('fr');
-      expect(document.title).toBe('ADAM Issoufi - Développeur Fullstack');
+      expect(document.title).toBe('Issoufi ADAM - Développeur Fullstack');
     });
 
     it('opens an English URL in English, metadata included', async () => {
@@ -385,7 +385,7 @@ describe('App', () => {
         'true',
       );
       expect(document.documentElement.lang).toBe('en');
-      expect(document.title).toBe('ADAM Issoufi - Fullstack Developer');
+      expect(document.title).toBe('Issoufi ADAM - Fullstack Developer');
       expect(description()).toMatch(
         /^Fullstack Node\.js, TypeScript and React developer with \d+ years of experience\.$/,
       );
@@ -465,7 +465,7 @@ describe('App', () => {
 
       expect(window.location.pathname + window.location.hash).toBe('/en/#projects');
       expect(screen.getByRole('heading', ENGLISH_HOME_TITLE)).toBeInTheDocument();
-      expect(document.title).toBe('ADAM Issoufi - Fullstack Developer');
+      expect(document.title).toBe('Issoufi ADAM - Fullstack Developer');
       // Only the language changed: the focus stays on the toggle
       expect(screen.getByRole('link', { name: 'EN – English' })).toHaveFocus();
 

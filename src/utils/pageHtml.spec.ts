@@ -71,7 +71,7 @@ describe('renderPageHtml', () => {
 
   it('fills the home page metadata with the years of experience', () => {
     expect(renderPageHtml({ template, page: home, years: 8 })).toBe(
-      '<title>ADAM Issoufi - Développeur Fullstack</title>' +
+      '<title>Issoufi ADAM - Développeur Fullstack</title>' +
         '<meta content="Développeur fullstack Node.js, TypeScript et React avec 8 ans d’expérience.">' +
         '<link href="https://issoufi.fr/">',
     );
@@ -97,7 +97,7 @@ describe('renderPageHtml', () => {
 
   it('leaves an unknown placeholder as it is', () => {
     expect(renderPageHtml({ template: '%PAGE_AUTHOR% %PAGE_TITLE%', page: home, years: 8 })).toBe(
-      '%PAGE_AUTHOR% ADAM Issoufi - Développeur Fullstack',
+      '%PAGE_AUTHOR% Issoufi ADAM - Développeur Fullstack',
     );
   });
 });
@@ -114,9 +114,9 @@ describe('renderPageHtml in English', () => {
 
   it('fills the English metadata, language and locale', () => {
     expect(page).toContain('<html lang="en">');
-    expect(page).toContain('<title>ADAM Issoufi - Fullstack Developer</title>');
+    expect(page).toContain('<title>Issoufi ADAM - Fullstack Developer</title>');
     expect(getMetaContent({ html: page, property: 'og:title' })).toBe(
-      'ADAM Issoufi - Fullstack Developer',
+      'Issoufi ADAM - Fullstack Developer',
     );
     expect(getMetaContent({ html: page, property: 'og:locale' })).toBe('en_US');
     expect(getMetaContent({ html: page, property: 'og:image' })).toBe(
@@ -177,7 +177,7 @@ describe('links between the translations of a page', () => {
 
   it('adds no link to a template without a head', () => {
     expect(renderPageHtml({ template: '<p>%PAGE_TITLE%</p>', page: home, years: 8 })).toBe(
-      '<p>ADAM Issoufi - Développeur Fullstack</p>',
+      '<p>Issoufi ADAM - Développeur Fullstack</p>',
     );
   });
 });
@@ -221,7 +221,7 @@ describe('link to the web app manifest', () => {
 
   it('adds no link to a template without a head', () => {
     expect(renderNotFoundHtml({ template: '<p>%PAGE_TITLE%</p>', years: 8 })).toBe(
-      '<p>Page introuvable - ADAM Issoufi</p>',
+      '<p>Page introuvable - Issoufi ADAM</p>',
     );
   });
 });
@@ -321,7 +321,7 @@ describe('Open Graph image of index.html', () => {
     const page = renderPageHtml({ template: html, page: home, years: 8 });
 
     expect(getMetaContent({ html: page, property: 'og:image:alt' })).toBe(
-      'ADAM Issoufi, développeur fullstack Node.js, TypeScript et React',
+      'Issoufi ADAM, développeur fullstack Node.js, TypeScript et React',
     );
   });
 
@@ -356,7 +356,7 @@ describe('renderNotFoundHtml', () => {
   it('uses the not found title and description', () => {
     const page = renderNotFoundHtml({ template: html, years: 8 });
 
-    expect(page).toContain('<title>Page introuvable - ADAM Issoufi</title>');
+    expect(page).toContain('<title>Page introuvable - Issoufi ADAM</title>');
     expect(page).toContain('content="Cette page n’existe pas."');
     expect(page).not.toMatch(/%PAGE_\w+%/);
   });
@@ -374,7 +374,7 @@ describe('renderNotFoundHtml', () => {
     const page = renderNotFoundHtml({ template: html, language: 'en', years: 8 });
 
     expect(page).toContain('<html lang="en">');
-    expect(page).toContain('<title>Page not found - ADAM Issoufi</title>');
+    expect(page).toContain('<title>Page not found - Issoufi ADAM</title>');
     expect(page).toContain('content="This page does not exist."');
     expect(getMetaContent({ html: page, property: 'og:locale' })).toBe('en_US');
   });
@@ -396,7 +396,7 @@ describe('renderNotFoundHtml', () => {
   describe('edge cases', () => {
     it('does not fail on a template without canonical, og:url or head', () => {
       expect(renderNotFoundHtml({ template: '<p>%PAGE_TITLE%</p>', years: 8 })).toBe(
-        '<p>Page introuvable - ADAM Issoufi</p>',
+        '<p>Page introuvable - Issoufi ADAM</p>',
       );
     });
 

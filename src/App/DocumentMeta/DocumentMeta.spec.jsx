@@ -30,7 +30,7 @@ describe('DocumentMeta', () => {
     renderAt('/');
 
     expect(document.documentElement.lang).toBe('fr');
-    expect(document.title).toBe('ADAM Issoufi - Développeur Fullstack');
+    expect(document.title).toBe('Issoufi ADAM - Développeur Fullstack');
     expect(description()).toBe(
       'Développeur fullstack Node.js, TypeScript et React avec 9 ans d’expérience.',
     );
@@ -39,20 +39,20 @@ describe('DocumentMeta', () => {
   it('keeps the metadata of the home page at the URL of one of its sections', () => {
     renderAt('/#projects');
 
-    expect(document.title).toBe('ADAM Issoufi - Développeur Fullstack');
+    expect(document.title).toBe('Issoufi ADAM - Développeur Fullstack');
   });
 
   it('sets the not found metadata for unknown pages', () => {
     renderAt('/skills');
 
-    expect(document.title).toBe('Page introuvable - ADAM Issoufi');
+    expect(document.title).toBe('Page introuvable - Issoufi ADAM');
     expect(description()).toBe('Cette page n’existe pas.');
   });
 
   it.each([
-    ['/en/#contact', 'ADAM Issoufi - Fullstack Developer'],
-    ['/en/', 'ADAM Issoufi - Fullstack Developer'],
-    ['/en/skills', 'Page not found - ADAM Issoufi'],
+    ['/en/#contact', 'Issoufi ADAM - Fullstack Developer'],
+    ['/en/', 'Issoufi ADAM - Fullstack Developer'],
+    ['/en/skills', 'Page not found - Issoufi ADAM'],
   ])('finds the page of the English URL %s', async (path, title) => {
     renderAt(path);
     await act(() => i18n.changeLanguage('en'));
@@ -65,7 +65,7 @@ describe('DocumentMeta', () => {
     await act(() => i18n.changeLanguage('en'));
 
     expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe('ADAM Issoufi - Fullstack Developer');
+    expect(document.title).toBe('Issoufi ADAM - Fullstack Developer');
     expect(description()).toBe(
       'Fullstack Node.js, TypeScript and React developer with 9 years of experience.',
     );
@@ -102,7 +102,7 @@ describe('DocumentMeta', () => {
       await act(() => i18n.changeLanguage('en'));
 
       expect(document.querySelector('link[rel="manifest"]')).toBeNull();
-      expect(document.title).toBe('ADAM Issoufi - Fullstack Developer');
+      expect(document.title).toBe('Issoufi ADAM - Fullstack Developer');
     });
   });
 });

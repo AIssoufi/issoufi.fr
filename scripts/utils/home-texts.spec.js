@@ -13,7 +13,7 @@ describe('getHomeTexts', () => {
   it('reads the texts of the identity in the French translations', () => {
     expect(getHomeTexts({ translations: fr, siteUrl: SITE_URL })).toEqual({
       location: 'Paris, France',
-      name: 'ADAM Issoufi',
+      name: 'Issoufi ADAM',
       jobTitle: 'Développeur fullstack <accent>senior</accent>',
       stack: STACK,
       site: 'issoufi.fr',
@@ -23,7 +23,7 @@ describe('getHomeTexts', () => {
   it('reads the texts of the identity in the English translations', () => {
     expect(getHomeTexts({ translations: en, siteUrl: SITE_URL })).toEqual({
       location: 'Paris, France',
-      name: 'ADAM Issoufi',
+      name: 'Issoufi ADAM',
       jobTitle: '<accent>Senior</accent> fullstack developer',
       stack: STACK,
       site: 'issoufi.fr',

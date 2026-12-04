@@ -4,20 +4,20 @@ import type { AppTranslations } from '../types.ts';
 export const enApp = {
   meta: {
     home: {
-      title: 'ADAM Issoufi - Fullstack Developer',
+      title: 'Issoufi ADAM - Fullstack Developer',
       description:
         'Fullstack Node.js, TypeScript and React developer with {{years}} years of experience.',
     },
     notFound: {
-      title: 'Page not found - ADAM Issoufi',
+      title: 'Page not found - Issoufi ADAM',
       description: 'This page does not exist.',
     },
-    ogImageAlt: 'ADAM Issoufi, fullstack Node.js, TypeScript and React developer',
-    siteName: 'ADAM Issoufi',
-    ownerName: 'ADAM Issoufi',
+    ogImageAlt: 'Issoufi ADAM, fullstack Node.js, TypeScript and React developer',
+    siteName: 'Issoufi ADAM',
+    ownerName: 'Issoufi ADAM',
     webApp: {
-      name: 'ADAM Issoufi - Fullstack Developer',
-      shortName: 'ADAM Issoufi',
+      name: 'Issoufi ADAM - Fullstack Developer',
+      shortName: 'Issoufi ADAM',
       description:
         'Fullstack Node.js, TypeScript and React developer with {{years}} years of experience.',
     },

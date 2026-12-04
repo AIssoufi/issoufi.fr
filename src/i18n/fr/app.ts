@@ -2,25 +2,25 @@
 export const frApp = {
   meta: {
     home: {
-      title: 'ADAM Issoufi - Développeur Fullstack',
+      title: 'Issoufi ADAM - Développeur Fullstack',
       description:
         'Développeur fullstack Node.js, TypeScript et React avec {{years}} ans d’expérience.',
     },
     notFound: {
-      title: 'Page introuvable - ADAM Issoufi',
+      title: 'Page introuvable - Issoufi ADAM',
       description: 'Cette page n’existe pas.',
     },
-    ogImageAlt: 'ADAM Issoufi, développeur fullstack Node.js, TypeScript et React',
+    ogImageAlt: 'Issoufi ADAM, développeur fullstack Node.js, TypeScript et React',
     // The names of the site and of its owner, which link previews (og:site_name), search engines
     // (the structured data of the pages) and the CV show: the same for now, kept apart so that
     // either can change alone
-    siteName: 'ADAM Issoufi',
-    ownerName: 'ADAM Issoufi',
+    siteName: 'Issoufi ADAM',
+    ownerName: 'Issoufi ADAM',
     // The texts of the installed app (its web app manifest): the title and the description of the
     // home page for now, kept apart so that either can change alone
     webApp: {
-      name: 'ADAM Issoufi - Développeur Fullstack',
-      shortName: 'ADAM Issoufi',
+      name: 'Issoufi ADAM - Développeur Fullstack',
+      shortName: 'Issoufi ADAM',
       description:
         'Développeur fullstack Node.js, TypeScript et React avec {{years}} ans d’expérience.',
     },

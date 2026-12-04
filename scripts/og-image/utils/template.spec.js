@@ -133,7 +133,7 @@ describe('renderOgImageHtml', () => {
 
     expect(getTexts({ page, selector: '.location, .name, h1, .technology, .site' })).toEqual([
       'Paris, France',
-      'ADAM Issoufi',
+      'Issoufi ADAM',
       'Développeur fullstack senior',
       'Node.js',
       'TypeScript',

@@ -6,7 +6,7 @@ import { IDENTITY_TECHNOLOGIES } from './constants.mjs';
  * @typedef {object} HomeTexts
  * @property {string} location - City of the site owner, in the badge above the name.
  * @property {string} name - Name of the site owner, as the titles of the pages write it
- * (`meta.ownerName` of the translations), e.g. `ADAM Issoufi`.
+ * (`meta.ownerName` of the translations), e.g. `Issoufi ADAM`.
  * @property {string} jobTitle - Job title, with the `<accent>` tags of its translation around the
  * words in the accent color, e.g. `Développeur fullstack <accent>senior</accent>`.
  * @property {string[]} stack - Main technologies under the job title, in order, as on the site.
