@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { LANGUAGE_NAMES } from '../src/App/Sidebar/LangToggle/constants.ts';
 import { HOME_SECTION_IDS } from '../src/constants/sections.ts';
 import { LANGUAGES } from '../src/i18n/constants.ts';
 import { en } from '../src/i18n/en.ts';
@@ -68,13 +69,21 @@ interface GetActionLinksParams {
 
 /**
  * Links of the actions of the header, in their order: the CV, then the profiles, each named by
- * its label and the notice that it opens a new tab.
+ * its label and the notice that it opens a new tab, then the links of the language toggle under
+ * them, in the order of the languages.
  */
-const getActionLinks = ({ header, translations }: GetActionLinksParams) => [
-  header.getByRole('link', { name: translations.cv.download, exact: true }),
-  header.getByRole('link', { name: translations.profiles.github }),
-  header.getByRole('link', { name: translations.profiles.linkedIn }),
-];
+const getActionLinks = ({ header, translations }: GetActionLinksParams) => {
+  const languageToggle = header.getByRole('group', { name: translations.langToggle.label });
+
+  return [
+    header.getByRole('link', { name: translations.cv.download, exact: true }),
+    header.getByRole('link', { name: translations.profiles.github }),
+    header.getByRole('link', { name: translations.profiles.linkedIn }),
+    ...LANGUAGES.map(language =>
+      languageToggle.getByRole('link', { name: LANGUAGE_NAMES[language] }),
+    ),
+  ];
+};
 
 for (const language of LANGUAGES) {
   const translations = TRANSLATIONS[language];
@@ -121,8 +130,8 @@ for (const language of LANGUAGES) {
           page,
           element: page.getByRole('link', { name: translations.skipLink.text }),
         });
-        // The menu, then the actions at the bottom of the column, in the order of reading: the
-        // buttons of the actions share rows
+        // The menu, then the actions and the language toggle at the bottom of the column, in the
+        // order of reading: the buttons of the actions share rows, and so do the languages
         let previousBox: ScreenBox | null = null;
         for (const element of [...sectionLinks, ...getActionLinks({ header, translations })]) {
           await expectTabToFocus({ page, element });
@@ -146,7 +155,7 @@ for (const language of LANGUAGES) {
     test.describe(`in ${language}, on a ${width} px wide screen`, () => {
       test.use({ viewport: { width, height: SCREEN_HEIGHT_PX } });
 
-      test('Tab reaches the burger button, skips the closed menu, then reaches the actions and the content', async ({
+      test('Tab reaches the burger button, skips the closed menu, then reaches the actions, the languages and the content', async ({
         page,
       }) => {
         await openPage({ page, route: homeRoute });

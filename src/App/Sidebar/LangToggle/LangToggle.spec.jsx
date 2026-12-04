@@ -231,6 +231,21 @@ describe('LangToggle', () => {
     );
   });
 
+  it('writes in the mono capitals of the section menu, whatever the font around it', () => {
+    renderAt();
+    const group = screen.getByRole('group');
+    const style = property => declaredStyle({ element: group, property });
+
+    expect(style('font-family')).toBe(
+      serializeCssValue({ property: 'font-family', value: theme.fonts.mono }),
+    );
+    expect(style('font-size')).toBe(theme.fontSizes[13]);
+    expect(style('letter-spacing')).toBe(theme.letterSpacings.label);
+    expect(style('color')).toBe(
+      serializeCssValue({ property: 'color', value: theme.colors['foreground-secondary'] }),
+    );
+  });
+
   it('keeps the inactive language at 4.5:1 on the dark background, hovered or not', () => {
     renderAt();
     const inactiveColor = ({ pseudo = '', media = '' } = {}) =>

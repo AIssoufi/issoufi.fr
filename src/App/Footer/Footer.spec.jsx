@@ -37,17 +37,12 @@ describe('Footer', () => {
     expect(getFooter()).toBeInTheDocument();
   });
 
-  it('writes the copyright of the current year, then the language toggle', () => {
+  it('writes the copyright of the current year alone, and leaves the language toggle to the header', () => {
     renderFooter();
 
-    expect(getFooter()).toHaveTextContent(/^© 2027 Issoufi ADAM · FR – Français\/EN – English$/);
-    expect(within(getFooter()).getByRole('group', { name: 'Langue' })).toBeInTheDocument();
-  });
-
-  it('hides the dot between them from screen readers', () => {
-    renderFooter();
-
-    expect(within(getFooter()).getByText('·')).toHaveAttribute('aria-hidden', 'true');
+    expect(getFooter()).toHaveTextContent(/^© 2027 Issoufi ADAM$/);
+    expect(within(getFooter()).queryByRole('group')).not.toBeInTheDocument();
+    expect(within(getFooter()).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('writes the year of the build in the page the build renders, then the year of the visitor', () => {
@@ -69,11 +64,11 @@ describe('Footer', () => {
     expect(getFooter()).toHaveTextContent('© 2027 Issoufi ADAM');
   });
 
-  it('writes the texts in English', async () => {
+  it('writes the copyright in English', async () => {
     await act(() => i18n.changeLanguage('en'));
     renderFooter('/en/');
 
-    expect(within(getFooter()).getByRole('group', { name: 'Language' })).toBeInTheDocument();
+    expect(getFooter()).toHaveTextContent(/^© 2027 Issoufi ADAM$/);
   });
 
   it('writes in small mono letters, in the secondary text color', () => {

@@ -30,7 +30,7 @@ They run in both languages, on screens from small phones to large desktops:
 | Images        | each screen downloads the right screenshot sizes                                                                                                                                          |
 | Server        | each page in its language, the redirects to the canonical path of a page and of the former pages to their section, the short links, the security headers and policy, no request to Google |
 | Hydration     | each page shows without JavaScript, then React takes it over with no error, for a visitor whose state differs from the build                                                              |
-| No JavaScript | from each page, on a phone and a laptop, the menu leads to every section of the home page and the footer to the other language                                                            |
+| No JavaScript | from each page, on a phone and a laptop, the menu leads to every section of the home page and the toggle to the other language                                                            |
 
 The required `browser-test` check of the CI passes once every Chromium and WebKit shard passed. When one did not, its error names each such shard after its browser, which it reads in the jobs of the run: `The browser tests did not pass in WebKit: shard 2/3 ended with 'failure'.`
 
