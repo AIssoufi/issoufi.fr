@@ -1,63 +1,59 @@
-import { CAREER_START_DATE, getFullYearsSince, getYearsOfExperience } from './career.ts';
+import { CAREER_START_YEAR, getYearsOfExperience, getYearsSince } from './career.ts';
 
-describe('getFullYearsSince', () => {
-  const start = new Date(2018, 5, 1);
+describe('getYearsSince', () => {
+  const startYear = 2017;
 
-  it('does not count the current year before the anniversary', () => {
-    expect(getFullYearsSince({ start, now: new Date(2026, 4, 31) })).toBe(7);
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it('counts the current year on the anniversary day', () => {
-    expect(getFullYearsSince({ start, now: new Date(2026, 5, 1) })).toBe(8);
+  it('counts the difference of the calendar years', () => {
+    expect(getYearsSince({ startYear, now: new Date(2026, 11, 4) })).toBe(9);
   });
 
-  it('counts the current year after the anniversary', () => {
-    expect(getFullYearsSince({ start, now: new Date(2026, 5, 2) })).toBe(8);
-    expect(getFullYearsSince({ start, now: new Date(2026, 9, 17) })).toBe(8);
+  it('goes up on 1 January, at midnight', () => {
+    expect(getYearsSince({ startYear, now: new Date(2026, 11, 31, 23, 59, 59) })).toBe(9);
+    expect(getYearsSince({ startYear, now: new Date(2027, 0, 1, 0, 0, 0) })).toBe(10);
   });
 
-  it('switches exactly at midnight on the anniversary', () => {
-    expect(getFullYearsSince({ start, now: new Date(2026, 4, 31, 23, 59, 59) })).toBe(7);
-    expect(getFullYearsSince({ start, now: new Date(2026, 5, 1, 0, 0, 0) })).toBe(8);
+  it('counts the same number all year long', () => {
+    expect(getYearsSince({ startYear, now: new Date(2026, 0, 1) })).toBe(9);
+    expect(getYearsSince({ startYear, now: new Date(2026, 5, 15) })).toBe(9);
   });
 
-  it('handles the turn of the year', () => {
-    expect(getFullYearsSince({ start, now: new Date(2025, 11, 31) })).toBe(7);
-    expect(getFullYearsSince({ start, now: new Date(2026, 0, 1) })).toBe(7);
+  it('returns 0 in the start year', () => {
+    expect(getYearsSince({ startYear, now: new Date(2017, 0, 1) })).toBe(0);
+    expect(getYearsSince({ startYear, now: new Date(2017, 11, 31) })).toBe(0);
   });
 
-  it('returns 0 on the start date and during the first year', () => {
-    expect(getFullYearsSince({ start, now: new Date(2018, 5, 1) })).toBe(0);
-    expect(getFullYearsSince({ start, now: new Date(2019, 4, 31) })).toBe(0);
-    expect(getFullYearsSince({ start, now: new Date(2019, 5, 1) })).toBe(1);
+  it('returns 0 before the start year', () => {
+    expect(getYearsSince({ startYear, now: new Date(2016, 11, 31) })).toBe(0);
   });
 
-  it('returns 0 when the date is before the start date', () => {
-    expect(getFullYearsSince({ start, now: new Date(2017, 0, 1) })).toBe(0);
-  });
-
-  it('treats a 29 February start as reached on 1 March in non-leap years', () => {
-    const leapStart = new Date(2020, 1, 29);
-    expect(getFullYearsSince({ start: leapStart, now: new Date(2021, 1, 28) })).toBe(0);
-    expect(getFullYearsSince({ start: leapStart, now: new Date(2021, 2, 1) })).toBe(1);
-    expect(getFullYearsSince({ start: leapStart, now: new Date(2024, 1, 29) })).toBe(4);
+  it('counts across centuries', () => {
+    expect(getYearsSince({ startYear: 1999, now: new Date(2100, 0, 1) })).toBe(101);
   });
 
   describe('edge cases', () => {
-    const invalid = new Date('not a date');
+    const now = new Date(2026, 0, 1);
 
     it.each([
-      ['an invalid start', { start: invalid, now: new Date(2026, 0, 1) }],
-      ['an invalid now', { start, now: invalid }],
-      ['both invalid', { start: invalid, now: invalid }],
+      ['an invalid date', { startYear, now: new Date('not a date') }],
+      ['a date that is not a Date', { startYear, now: '2026-01-01' }],
+      ['a decimal start year', { startYear: 2017.5, now }],
+      ['a start year of NaN', { startYear: Number.NaN, now }],
+      ['an infinite start year', { startYear: Number.POSITIVE_INFINITY, now }],
+      ['a start year that is a string', { startYear: '2017', now }],
+      ['a missing start year', { now }],
     ])('returns 0 for %s instead of NaN', (_, params) => {
-      expect(getFullYearsSince(params)).toBe(0);
+      expect(getYearsSince(params as Parameters<typeof getYearsSince>[0])).toBe(0);
     });
 
-    it('counts across centuries', () => {
-      expect(
-        getFullYearsSince({ start: new Date(1999, 11, 31), now: new Date(2100, 11, 31) }),
-      ).toBe(101);
+    it('defaults to the current date', () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2030, 6, 1));
+
+      expect(getYearsSince({ startYear })).toBe(13);
     });
   });
 });
@@ -67,18 +63,23 @@ describe('getYearsOfExperience', () => {
     vi.useRealTimers();
   });
 
-  it('starts on 1 June 2018', () => {
-    expect(CAREER_START_DATE).toEqual(new Date(2018, 5, 1));
+  it('counts from 2017, when the owner discovered Node.js and React', () => {
+    expect(CAREER_START_YEAR).toBe(2017);
   });
 
-  it('computes the years from the career start date', () => {
-    expect(getYearsOfExperience(new Date(2026, 4, 31))).toBe(7);
-    expect(getYearsOfExperience(new Date(2026, 5, 1))).toBe(8);
+  it('counts the calendar years since the start year', () => {
+    expect(getYearsOfExperience(new Date(2026, 11, 4))).toBe(9);
+    expect(getYearsOfExperience(new Date(2027, 0, 1))).toBe(10);
   });
 
   it('defaults to the current date', () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date(2030, 5, 1));
-    expect(getYearsOfExperience()).toBe(12);
+    vi.setSystemTime(new Date(2030, 0, 1));
+
+    expect(getYearsOfExperience()).toBe(13);
+  });
+
+  it('returns 0 for an invalid date', () => {
+    expect(getYearsOfExperience(new Date('not a date'))).toBe(0);
   });
 });

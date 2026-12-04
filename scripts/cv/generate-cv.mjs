@@ -4,8 +4,8 @@
 // name and the technologies of the home page, the experiences of the Experiences page, and
 // the job title, the contact details, the profile, the skills, the education and the spoken
 // languages of scripts/cv/.data/cv.json, which the site does not show. The profile writes the
-// years of experience of the author, which change every 1 June (src/utils/career.ts): the CVs
-// need a new run then too. Run `pnpm cv` after changing one of them, then commit the PDFs
+// years of experience of the author, which change every 1 January (src/utils/career.ts): the
+// CVs need a new run then too. Run `pnpm cv` after changing one of them, then commit the PDFs
 // and the fingerprints of their content (scripts/cv/fingerprints.json): scripts/cv/cvs.spec.js
 // fails while a CV no longer says what the site says. Chromium, from Playwright, prints each CV,
 // in the font and colors of the site: the static font files of scripts/cv/fonts, so it needs no

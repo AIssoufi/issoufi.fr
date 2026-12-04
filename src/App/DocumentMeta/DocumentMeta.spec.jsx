@@ -32,7 +32,7 @@ describe('DocumentMeta', () => {
     expect(document.documentElement.lang).toBe('fr');
     expect(document.title).toBe('ADAM Issoufi - Développeur Fullstack');
     expect(description()).toBe(
-      'Développeur fullstack Node.js, TypeScript et React avec 8 ans d’expérience.',
+      'Développeur fullstack Node.js, TypeScript et React avec 9 ans d’expérience.',
     );
   });
 
@@ -70,7 +70,7 @@ describe('DocumentMeta', () => {
     expect(document.documentElement.lang).toBe('en');
     expect(document.title).toBe('ADAM Issoufi - Fullstack Developer');
     expect(description()).toBe(
-      'Fullstack Node.js, TypeScript and React developer with 8 years of experience.',
+      'Fullstack Node.js, TypeScript and React developer with 9 years of experience.',
     );
   });
 
