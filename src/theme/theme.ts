@@ -68,6 +68,12 @@ const colors = {
   'accent-surface': palette.olive950,
   /** Text on an `accent` fill, such as a primary button: the page background, 15.8:1. */
   'on-accent': palette.ink950,
+  /**
+   * Glows of the accent that follow the pointer: faint around the pointer on the background of the
+   * page and on the fill of a card, bright on the border of a card, and transparent at the edge of
+   * the glow of the page, which a canvas blends without darkening it as `transparent` would.
+   */
+  ...alphaVariants({ name: 'accent', rgb: rgb.lime, opacities: [0, 6, 10, 70] as const }),
   /** Background of the full-screen mobile menu, over the page. */
   ...alphaVariants({ name: 'background', rgb: rgb.ink950, opacities: [96] as const }),
   /**
@@ -130,6 +136,8 @@ export const theme = {
     'job-period': sizes[140],
     /** Height of the screenshot of a project card. */
     'project-thumbnail': sizes[140],
+    /** Radius of the glow that follows the pointer over a card (`pointerSpotlight`). */
+    spotlight: sizes[320],
     /** Side of the dot of the location badge. */
     'location-dot': sizes[7],
     /**

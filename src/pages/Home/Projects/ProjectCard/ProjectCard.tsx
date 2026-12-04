@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import ActionLink from '../../../../components/ActionLink/index.ts';
 import VisuallyHidden from '../../../../components/VisuallyHidden/index.ts';
+import { followPointer } from '../../../../utils/spotlight.ts';
 import { isNonBlankString } from '../../../../utils/strings.ts';
 import { THUMBNAIL_SIZES } from './constants.ts';
 import {
@@ -55,7 +56,7 @@ const ProjectCard = ({
   const projectName = isNonBlankString(name) && <VisuallyHidden>, {name}</VisuallyHidden>;
 
   return (
-    <Card>
+    <Card onPointerMove={followPointer}>
       {thumbnail && (
         <ThumbnailBox>
           <Thumbnail

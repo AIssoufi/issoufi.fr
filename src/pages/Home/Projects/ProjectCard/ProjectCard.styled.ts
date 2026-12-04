@@ -2,14 +2,18 @@ import styled, { th } from '@xstyled/styled-components';
 
 import TagList from '../../../../components/TagList/index.ts';
 import { HOVER_POINTER_QUERY } from '../../../../theme/constants.ts';
+import { pointerSpotlight } from '../../../../theme/spotlight.styled.ts';
 
-/* Clips the screenshot to its rounded top corners */
+/* A column, so that its body fills the height of its row. It clips nothing, which would hide the
+   glow of its border: its screenshot clips itself */
 export const Card = styled.li`
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   border: ${th('borders.card')};
   border-radius: ${th.radius('card')};
   background-color: ${th.color('surface')};
   transition: border-color ${th.duration('base')} ${th.timingFunction('standard')};
+  ${pointerSpotlight}
 
   @media ${HOVER_POINTER_QUERY} {
     &:hover {
@@ -18,10 +22,14 @@ export const Card = styled.li`
   }
 `;
 
-/* The sizes of the screenshots (THUMBNAIL_SIZES) read the width of the card: change both */
+/* The sizes of the screenshots (THUMBNAIL_SIZES) read the width of the card: change both. Clips
+   the screenshot to the rounded top corners of the card, inside its border */
 export const ThumbnailBox = styled.div`
   height: ${th.size('project-thumbnail')};
+  overflow: hidden;
   border-bottom: ${th('borders.card')};
+  border-radius: calc(${th.radius('card')} - ${th.borderWidth('thin')})
+    calc(${th.radius('card')} - ${th.borderWidth('thin')}) 0 0;
 `;
 
 /* Covers its box, cropped from the top of the page that it shows */
@@ -33,7 +41,11 @@ export const Thumbnail = styled.img`
   object-position: top;
 `;
 
+/* Fills the rest of the card, as tall as the longer card of its row */
 export const Body = styled.div`
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
   padding: ${th.space(20)};
 `;
 
@@ -55,11 +67,14 @@ export const Technologies = styled(TagList)`
   margin-top: ${th.space(12)};
 `;
 
+/* Sits at the bottom of the card, so that the buttons of a row line up, whatever the length of
+   the content above them */
 export const Actions = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: ${th.space(8)};
-  margin-top: ${th.space(18)};
+  margin-top: auto;
+  padding-top: ${th.space(18)};
 
   &:empty {
     display: none;

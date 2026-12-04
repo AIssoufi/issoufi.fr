@@ -11,6 +11,7 @@ import DocumentMeta from './DocumentMeta/index.ts';
 import Footer from './Footer/index.ts';
 import { useReloadOnStaleChunk } from './hooks/useReloadOnStaleChunk/index.ts';
 import PageHeadingFocus from './PageHeadingFocus/index.ts';
+import PointerField from './PointerField/index.ts';
 import RouteErrorBoundary from './RouteErrorBoundary/index.ts';
 import Sidebar from './Sidebar/index.ts';
 import SkipLink from './SkipLink/index.ts';
@@ -50,6 +51,7 @@ function App({ location }: AppProps) {
         <UrlLanguage />
         <DocumentMeta />
         <SkipLink />
+        <PointerField />
         <WebApp data-testid="app">
           <Sidebar />
           <Content>

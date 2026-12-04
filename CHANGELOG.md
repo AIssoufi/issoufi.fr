@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.15.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.14.0...v1.15.0) (2026-12-04)
+
+
+### Features
+
+* make the background and the cards react to the mouse ([8e2f7ee](https://github.com/AIssoufi/issoufi.fr/commit/8e2f7ee82a8aabf0459e68d5a3a9eb6715086a99))
+
+
+### Bug Fixes
+
+* keep the buttons of a project card at its bottom ([2975147](https://github.com/AIssoufi/issoufi.fr/commit/29751478f04b0b6582de906da2cd9851fdc1c31f))
+* show the current Connect Four game in its project card ([3f98e46](https://github.com/AIssoufi/issoufi.fr/commit/3f98e4644c1d38a2d4a07985e06702194d50439a))
+
 ## [1.14.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.13.0...v1.14.0) (2026-12-04)
 
 
