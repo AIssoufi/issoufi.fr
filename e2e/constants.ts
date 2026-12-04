@@ -161,8 +161,9 @@ export const PROJECT_CARD_SELECTOR = '#projects > ul > li';
 export const PROJECT_THUMBNAIL_SELECTOR = `${PROJECT_CARD_SELECTOR} img`;
 
 /**
- * Cards of the home page that light up under the pointer (`pointerSpotlight`): a job of the
- * experiences section, whose first item is its first card, a project, and the contact panel.
+ * Cards of the home page that light up and tilt under the pointer (`pointerSpotlight`,
+ * `pointerTilt`): a job of the experiences section, whose first item is its first card, a project,
+ * and the contact panel.
  */
 export const SPOTLIGHT_CARD_SELECTORS = [
   '#experiences li',
@@ -172,6 +173,16 @@ export const SPOTLIGHT_CARD_SELECTORS = [
 
 /** Point of a card that the pointer hovers in the spotlight test, from its top left corner. */
 export const SPOTLIGHT_POINT = { x: 50, y: 30 } as const;
+
+/**
+ * Point of a card that the mouse hovers in the tilt test, as fractions of its width and height
+ * from its top left corner: near its top right corner, so that its right and top sides come
+ * forward.
+ */
+export const TILT_POINT_FRACTIONS = { x: 0.85, y: 0.2 } as const;
+
+/** Point of a 1440 x 900 screen beside the sections, which the mouse leaves a card for. */
+export const AWAY_FROM_CARDS_POINT = { x: 20, y: 20 } as const;
 
 /** Background canvas of the site, which follows the pointer (`PointerField`): its only canvas. */
 export const POINTER_FIELD_SELECTOR = 'canvas';

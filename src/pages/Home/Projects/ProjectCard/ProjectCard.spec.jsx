@@ -3,9 +3,12 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import List from '../../../../components/List/index.ts';
 import { declaredStyle, serializeCssValue } from '../../../../styleTestUtils.js';
 import {
+  FULL_MOTION_QUERY,
   HOVER_POINTER_QUERY,
   SPOTLIGHT_X_PROPERTY,
   SPOTLIGHT_Y_PROPERTY,
+  TILT_X_PROPERTY,
+  TILT_Y_PROPERTY,
 } from '../../../../theme/constants.ts';
 import { theme } from '../../../../theme/index.ts';
 import { THUMBNAIL_SIZES } from './constants.ts';
@@ -155,5 +158,27 @@ describe('ProjectCard', () => {
         media: HOVER_POINTER_QUERY,
       }),
     ).toBe('1');
+  });
+
+  it('tilts towards the point under the pointer, and keeps the transition of its border', () => {
+    renderCard(CHESS);
+    const card = getCard();
+    vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(
+      DOMRect.fromRect({ width: 400, height: 200 }),
+    );
+
+    fireEvent.pointerMove(card, { clientX: 300, clientY: 50 });
+
+    expect(card.style.getPropertyValue(TILT_X_PROPERTY)).toBe('0.5');
+    expect(card.style.getPropertyValue(TILT_Y_PROPERTY)).toBe('-0.5');
+    expect(
+      declaredStyle({
+        element: card,
+        property: 'transform',
+        pseudo: ':hover',
+        media: `${HOVER_POINTER_QUERY} and ${FULL_MOTION_QUERY}`,
+      }),
+    ).toContain(`rotateY(calc(var(${TILT_X_PROPERTY}, 0)`);
+    expect(declaredStyle({ element: card, property: 'transition' })).toContain('border-color');
   });
 });

@@ -132,3 +132,17 @@ export const MIN_FONT_SIZE_PX = 12;
  */
 export const SPOTLIGHT_X_PROPERTY = '--spotlight-x';
 export const SPOTLIGHT_Y_PROPERTY = '--spotlight-y';
+
+/**
+ * Custom properties of an element that hold where the pointer is over it, from -1 at its left or
+ * top edge to 1 at its right or bottom edge, 0 at its center, which `followPointer` writes as the
+ * pointer moves over it and `pointerTilt` (`src/theme/tilt.styled.ts`) turns it by.
+ */
+export const TILT_X_PROPERTY = '--tilt-x';
+export const TILT_Y_PROPERTY = '--tilt-y';
+
+/**
+ * Largest angle, in degrees, by which `pointerTilt` turns a card on each axis, with the pointer on
+ * its edge: enough to see the card move, little enough to keep its text easy to read.
+ */
+export const MAX_TILT_DEG = 5;

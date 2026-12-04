@@ -3,6 +3,7 @@ import styled, { css, th } from '@xstyled/styled-components';
 import TagList from '../../../../components/TagList/index.ts';
 import { HOVER_POINTER_QUERY } from '../../../../theme/constants.ts';
 import { pointerSpotlight } from '../../../../theme/spotlight.styled.ts';
+import { pointerTilt } from '../../../../theme/tilt.styled.ts';
 
 interface CurrentProps {
   $isCurrent: boolean;
@@ -33,8 +34,8 @@ export const Card = styled.li<CurrentProps>`
   border-style: solid;
   border-radius: ${th.radius('card')};
   background-color: ${th.color('surface')};
-  transition: border-color ${th.duration('base')} ${th.timingFunction('standard')};
   ${pointerSpotlight}
+  ${pointerTilt}
   ${({ $isCurrent }) => ($isCurrent ? currentCardBorder : otherCardBorder)}
 
   @media (min-width: ${th('screens.tablet')}) {
