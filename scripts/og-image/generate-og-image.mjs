@@ -1,10 +1,9 @@
 // @ts-check
 // Regenerates the link preview image of each language, public/og-image.jpg in French and
 // public/og-image-en.jpg in English (`OG_IMAGE_PATHS` of src/utils/pages.ts), from the texts of the
-// home page in that language, the design tokens, the background photo and the particle field of
-// the home page: run `pnpm og-image` after changing one of them. Chromium, from Playwright,
-// renders each image in the web fonts of the site, read from public/fonts/, and saves it as a
-// JPEG.
+// identity of the site in that language and the design tokens: run `pnpm og-image` after changing
+// one of them. Chromium, from Playwright, renders each image in the web fonts of the site, read
+// from public/fonts/, and saves it as a JPEG.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -22,11 +21,8 @@ import {
   OG_IMAGE_JPEG_QUALITY,
   OG_IMAGE_MAX_BYTES,
   OG_IMAGE_WIDTH_PX,
-  PARTICLE_SEED,
   SOURCE_MODULES,
 } from './constants.mjs';
-import { findDotLinks, renderParticlesSvg } from './utils/particles.mjs';
-import { createSeededRandom } from './utils/random.mjs';
 import { renderOgImageHtml, renderOgImageStyles } from './utils/template.mjs';
 
 /**
@@ -65,7 +61,6 @@ const { sources, translations } = await loadSiteModules({
   translations: TRANSLATION_MODULES,
 });
 const { theme } = sources.theme;
-const particles = { ...sources.particleConstants, ...sources.particleUtils };
 
 /** @type {Record<string, string>} */
 const imagePaths = sources.pages.OG_IMAGE_PATHS;
@@ -85,58 +80,23 @@ images.forEach(({ language, texts }) => {
   }
 });
 
-// The web fonts of the pages and the one of the logo, which the image draws as text, whose files
-// the page reads as data URLs, like the photo
+// The web fonts of the pages, whose files the page reads as data URLs
 const fontFaceStyles = sources.fonts.renderFontFaces({
-  fontFaces: [...sources.fontFaces.FONT_FACES, sources.fontFaces.LOGO_FONT_FACE],
+  fontFaces: sources.fontFaces.FONT_FACES,
   getUrl: (/** @type {string} */ url) =>
     toDataUrl({ content: readFileSync(join(PUBLIC_DIR, url)), fileName: url }),
 });
 if (!fontFaceStyles) throw new Error('No web font to load in src/theme/constants.ts');
 
-// The whole background photo of the home page, which wide screens show
-const backgroundImageFile = join(PUBLIC_DIR, sources.pages.HOME_PAGE.backgroundPhoto.url);
-const backgroundImageUrl = toDataUrl({
-  content: readFileSync(backgroundImageFile),
-  fileName: backgroundImageFile,
-});
-const dots = particles.createParticles({
-  width: OG_IMAGE_WIDTH_PX,
-  height: OG_IMAGE_HEIGHT_PX,
-  random: createSeededRandom(PARTICLE_SEED),
-});
-
 const styles = renderOgImageStyles(theme);
-const particlesSvg = renderParticlesSvg({
-  width: OG_IMAGE_WIDTH_PX,
-  height: OG_IMAGE_HEIGHT_PX,
-  dots,
-  links: findDotLinks({
-    dots,
-    getLinkStrength: particles.getLinkStrength,
-    maxDistance: particles.LINK_DISTANCE_PX,
-  }),
-  dotColor: particles.PARTICLE_COLOR,
-  linkRgb: particles.LINK_RGB,
-  linkMaxOpacity: particles.LINK_MAX_OPACITY,
-  linkMaxWidth: particles.LINK_MAX_WIDTH_PX,
-});
-// The theme and the particle settings are read untyped: a renamed one shows as undefined or NaN
+// The theme is read untyped: a renamed token shows as undefined
 if (hasUnresolvedValue(styles)) throw new Error('A design token of the image is missing');
-if (hasUnresolvedValue(particlesSvg)) throw new Error('A setting of the particles is missing');
 
 /** @type {{ fileName: string, file: Buffer }[]} */
 const files = [];
 // One after the other, so that only one Chromium runs at a time
 for (const { language, fileName, texts } of images) {
-  const html = renderOgImageHtml({
-    language,
-    texts,
-    styles,
-    backgroundImageUrl,
-    fontFaceStyles,
-    particlesSvg,
-  });
+  const html = renderOgImageHtml({ language, texts, styles, fontFaceStyles });
   const file = await takeScreenshot({
     html,
     fonts: listFontsInUse({ theme, fontsInUse: FONTS_IN_USE }),

@@ -1,4 +1,4 @@
-/** French texts of the app, loaded with it: every text but those of the lazy pages. */
+/** French texts of the app, loaded with it: every text of the site but those of the CV alone. */
 export const frApp = {
   meta: {
     home: {
@@ -6,22 +6,13 @@ export const frApp = {
       description:
         'Développeur fullstack Node.js, TypeScript et React avec {{years}} ans d’expérience.',
     },
-    projects: {
-      title: 'Projets - ADAM Issoufi',
-      description: 'Projets personnels et freelance d’ADAM Issoufi, développeur fullstack.',
-    },
-    experiences: {
-      title: 'Expériences - ADAM Issoufi',
-      description:
-        'Parcours professionnel d’ADAM Issoufi, développeur fullstack\u00a0: Sewan, Wibilong, Supralog et Beepeers.',
-    },
     notFound: {
       title: 'Page introuvable - ADAM Issoufi',
       description: 'Cette page n’existe pas.',
     },
     ogImageAlt: 'ADAM Issoufi, développeur fullstack Node.js, TypeScript et React',
-    // The names of the site and of its owner, which link previews (og:site_name) and search
-    // engines (the structured data of the pages) show: the same for now, kept apart so that
+    // The names of the site and of its owner, which link previews (og:site_name), search engines
+    // (the structured data of the pages) and the CV show: the same for now, kept apart so that
     // either can change alone
     siteName: 'ADAM Issoufi',
     ownerName: 'ADAM Issoufi',
@@ -48,11 +39,6 @@ export const frApp = {
       reload: 'Recharger la page',
     },
   },
-  nav: {
-    home: 'Accueil',
-    projects: 'Projets',
-    experience: 'Expériences',
-  },
   langToggle: {
     label: 'Langue',
   },
@@ -60,31 +46,119 @@ export const frApp = {
     open: 'Ouvrir le menu',
     close: 'Fermer le menu',
   },
-  header: {
-    buildVersion: 'build {{version}}',
-  },
   skipLink: {
     text: 'Aller au contenu',
-  },
-  githubLink: {
-    label: 'Profil GitHub d’ADAM Issoufi',
-  },
-  linkedInLink: {
-    label: 'Profil LinkedIn d’ADAM Issoufi',
-  },
-  cvLink: {
-    text: 'Télécharger CV',
-    // Name of the document that the link downloads, which `pnpm cv` writes in its title
-    documentName: 'CV',
   },
   newTabLink: {
     // Read by screen readers after the text of every link that opens a new tab
     notice: '(nouvel onglet)',
   },
+  cv: {
+    download: 'Télécharger le CV',
+    // Link under the experiences, which opens the PDF
+    fullCv: 'Voir le CV complet',
+    // Link of the contact section, which opens the PDF
+    short: 'CV',
+    // Name of the document, which `pnpm cv` writes in the title of the PDF
+    documentName: 'CV',
+  },
+  profiles: {
+    github: 'GitHub',
+    linkedIn: 'LinkedIn',
+  },
+  // Titles of the sections of the home page, which the section menu lists, by their id
+  sections: {
+    navLabel: 'Sections',
+    about: 'À propos',
+    experiences: 'Expériences',
+    projects: 'Projets',
+    contact: 'Contact',
+  },
+  identity: {
+    location: 'Paris, France',
+    name: 'Issoufi ADAM',
+    // The words between the accent tags take the accent color
+    title: 'Développeur fullstack <accent>senior</accent>',
+    technologies: 'Technologies principales',
+  },
   home: {
-    title1: 'Développeur Fullstack',
-    subtitle: 'SaaS, site e-commerce, site vitrine et design\u00a0system',
-    cta: 'Voir mes projets',
-    secondary: 'Expériences professionnelles',
+    // The heading of the page, read by screen readers only: the identity shows the same on screen
+    heading: 'Issoufi ADAM, développeur fullstack senior',
+  },
+  // The words between the accent tags take the accent color, those between the highlight tags the
+  // color of the main text
+  about: {
+    lead: 'J’aime construire des sites / applications web <accent>depuis 2014</accent>.',
+    // Counted from 2017, by getYearsOfExperience (src/utils/career.ts)
+    discovery_one:
+      'En 2017, j’ai découvert <highlight>Node.js et React</highlight> lors d’un stage, et j’en suis tout de suite tombé amoureux. Je me suis donc spécialisé, et cela fait maintenant <highlight>{{count}} an</highlight> que je fais du React.',
+    discovery_other:
+      'En 2017, j’ai découvert <highlight>Node.js et React</highlight> lors d’un stage, et j’en suis tout de suite tombé amoureux. Je me suis donc spécialisé, et cela fait maintenant <highlight>{{count}} ans</highlight> que je fais du React.',
+    react:
+      'Ce qui me plaît dans React, c’est sa philosophie, qui me laisse une grande liberté architecturale, et le JSX, qui me permet de penser et de découper une interface de façon naturelle. C’est une approche qui me correspond et que je ne retrouve dans aucun autre framework ou bibliothèque.',
+    ai: 'Depuis 2023, j’intègre l’IA dans ma façon de travailler pour améliorer ma productivité. J’ai commencé par utiliser GitHub Copilot comme autocomplétion intelligente, puis je suis passé à Cursor. Et aujourd’hui, j’utilise <highlight>Claude Code</highlight> pour le développement agentique.',
+  },
+  experiences: {
+    current: 'En poste',
+    // Years of a job, from its first one to its last one
+    period: '{{start}} à {{end}}',
+    periodToNow: '{{start}} à aujourd’hui',
+    technologies: 'Technologies',
+    // Short texts of each job, by the summary of its company in
+    // src/pages/Home/Experiences/.data/experiences.json; the CV prints the long ones (exp.*)
+    jobs: {
+      sewan: {
+        title: 'Développeur fullstack senior',
+        company: 'Sewan Groupe',
+        text: 'Équipe core de Sophia GO, le SaaS B2B en marque blanche de Sewan pour les opérateurs et revendeurs télécom\u00a0: socle applicatif commun, sujets produit de bout en bout de l’API GraphQL aux écrans React (facturation électronique, permissions, prix temporels), services Python et bibliothèque de composants partagée, dont je suis le référent.',
+      },
+      wibilong: {
+        title: 'Développeur fullstack',
+        company: 'Wibilong',
+        text: 'Back et front de trois solutions SaaS (WiService V3, WiManager, WiSell) dans une équipe de deux développeurs\u00a0: API REST Node.js, fonctions serverless AWS documentées avec Swagger, écrans React à partir des maquettes produit.',
+      },
+      supralog: {
+        title: 'Développeur fullstack, alternance',
+        company: 'Supralog',
+        text: 'Refonte complète de l’espace licencié de la Fédération française de badminton (microservices NestJS sur Google Cloud, SPA React) et refonte en React du système d’information CLARIS d’Eurovent Certita.',
+      },
+      juniorMiageConcept: {
+        title: 'Développeur PHP',
+        company: 'Junior MIAGE Concept',
+        text: 'Refonte de la plateforme de réservation de cours de Study SARL et développement de son nouveau module de réservation.',
+      },
+      beepeers: {
+        title: 'Développeur React, stage',
+        company: 'Beepeers',
+        text: 'Site du Dream Nation Festival 2017, avec paiement en ligne (Weezevent) et réservation de billets et d’hôtels (Fasticket).',
+      },
+      espeNice: {
+        title: 'Administrateur Moodle',
+        company: 'ESPE de Nice',
+        text: 'Administration de la plateforme d’apprentissage en ligne Moodle\u00a0: gestion du CMS et des cours.',
+      },
+    },
+  },
+  projects: {
+    visitSite: 'Voir le site',
+    sourceCode: 'GitHub',
+    technologies: 'Technologies',
+    // Names and types of the projects, by the nameKey and typeKey of
+    // src/pages/Home/Projects/.data/projects.json
+    names: {
+      chess: 'Jeu d’échecs',
+      connectFour: 'Puissance 4',
+      audioPluginStore: 'Magasin de plugins audio',
+      calculator: 'Calculatrice',
+    },
+    types: {
+      webApp: 'Application web',
+    },
+  },
+  contact: {
+    intro: 'Écrivez-moi directement\u00a0:',
+  },
+  footer: {
+    copyright: '© {{year}} Issoufi ADAM',
   },
 } as const;

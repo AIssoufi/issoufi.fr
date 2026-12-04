@@ -6,3 +6,14 @@
 /code/ https://github.com/AIssoufi/issoufi.fr 302
 /method https://github.com/AIssoufi/issoufi.fr/tree/develop/docs/ai-workflow 302
 /method/ https://github.com/AIssoufi/issoufi.fr/tree/develop/docs/ai-workflow 302
+
+# The former pages of the projects and the experiences, now sections of the home page, which
+# shared links and search engines still point to: 301, since the sections stay there.
+/projects /#projects 301
+/projects/ /#projects 301
+/experiences /#experiences 301
+/experiences/ /#experiences 301
+/en/projects /en/#projects 301
+/en/projects/ /en/#projects 301
+/en/experiences /en/#experiences 301
+/en/experiences/ /en/#experiences 301

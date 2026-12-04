@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CV_URLS } from '../../src/App/Header/NavMenu/CvLink/constants.ts';
+import { CV_URLS } from '../../src/constants/cv.ts';
 import { theme } from '../../src/theme/theme.ts';
 import { PUBLIC_DIR } from '../utils/constants.mjs';
 import { getFirstFontFamily } from '../utils/fonts.mjs';

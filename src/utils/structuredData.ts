@@ -3,6 +3,7 @@ import { APP_TRANSLATIONS, DEFAULT_LANGUAGE } from '../i18n/constants.ts';
 import type { Language } from '../i18n/types.ts';
 import { isLanguage } from '../i18n/utils.ts';
 import { getOgImageUrl, getPageUrl, HOME_PAGE, type Page, SITE_URL } from './pages.ts';
+import { removeTranslationTags } from './strings.ts';
 
 /** Vocabulary of the structured data of the pages, the `@context` of each of them. */
 export const SCHEMA_ORG_CONTEXT = 'https://schema.org';
@@ -105,8 +106,8 @@ export interface StructuredData {
 
 /**
  * Describes the owner of the site in a language, as the home page of that language declares them:
- * their name, the job title that the home page shows, the home page itself, the link preview image
- * of the language, and the profiles that the header links to.
+ * their name, the job title that the identity of the header shows, the home page itself, the
+ * link preview image of the language, and the profiles that the header links to.
  *
  * @param language - Language of the job title, the home page and the image.
  */
@@ -114,7 +115,7 @@ const getPersonNode = (language: Language): PersonNode => ({
   '@type': 'Person',
   '@id': PERSON_ID,
   name: APP_TRANSLATIONS[language].meta.ownerName,
-  jobTitle: APP_TRANSLATIONS[language].home.title1,
+  jobTitle: removeTranslationTags(APP_TRANSLATIONS[language].identity.title),
   url: getPageUrl({ path: HOME_PAGE.path, language }),
   image: getOgImageUrl(language),
   sameAs: [GITHUB_PROFILE_URL, LINKEDIN_PROFILE_URL],
@@ -139,18 +140,18 @@ interface GetStructuredDataParams {
  * to by {@link PERSON_ID}. Every text and URL is the one of the language of the page.
  *
  * @example
- * getStructuredData({ page: PROJECTS_PAGE, language: 'en' });
+ * getStructuredData({ page: HOME_PAGE, language: 'en' });
  * // {
  * //   '@context': 'https://schema.org',
- * //   '@graph': [{
- * //     '@type': 'WebPage',
- * //     '@id': 'https://issoufi.fr/en/projects',
- * //     url: 'https://issoufi.fr/en/projects',
- * //     name: 'Projects - ADAM Issoufi',
- * //     inLanguage: 'en',
- * //     isPartOf: { '@id': 'https://issoufi.fr/en/#website' },
- * //     about: { '@id': 'https://issoufi.fr/#person' },
- * //   }],
+ * //   '@graph': [
+ * //     { '@type': 'WebSite', '@id': 'https://issoufi.fr/en/#website', … },
+ * //     {
+ * //       '@type': 'ProfilePage',
+ * //       '@id': 'https://issoufi.fr/en/',
+ * //       …
+ * //       mainEntity: { '@type': 'Person', jobTitle: 'Senior fullstack developer', … },
+ * //     },
+ * //   ],
  * // }
  */
 export function getStructuredData({ page, language }: GetStructuredDataParams): StructuredData {
@@ -215,7 +216,7 @@ export const serializeStructuredData = (data: StructuredData): string =>
  * engines read it.
  *
  * @example
- * renderStructuredDataScript({ page: PROJECTS_PAGE, language: 'en' });
+ * renderStructuredDataScript({ page: HOME_PAGE, language: 'en' });
  * // '<script type="application/ld+json">{"@context":"https://schema.org",…}</script>'
  */
 export const renderStructuredDataScript = ({ page, language }: GetStructuredDataParams): string => {

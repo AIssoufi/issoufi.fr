@@ -145,14 +145,41 @@ describe('theme', () => {
     expect(smallSizes).toEqual([]);
   });
 
-  it('gives the accent of the texts 4.5:1 on the background, which the plum of backgrounds lacks', () => {
-    const contrastOnBackground = color =>
-      getContrastRatio({ foreground: theme.colors[color], background: theme.colors.background });
+  it.each([
+    'foreground',
+    'foreground-secondary',
+    'foreground-soft',
+    'foreground-muted',
+    'accent-foreground',
+  ])('gives the text color %s 4.5:1 on the background of the page', color => {
+    expect(
+      getContrastRatio({ foreground: theme.colors[color], background: theme.colors.background }),
+    ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST_RATIO);
+  });
 
-    expect(contrastOnBackground('accent-foreground')).toBeGreaterThanOrEqual(
-      MIN_TEXT_CONTRAST_RATIO,
+  it.each(['foreground', 'foreground-secondary', 'accent-foreground'])(
+    'gives the text color %s 4.5:1 on the cards and on the technologies',
+    color => {
+      ['surface', 'accent-surface'].forEach(background =>
+        expect(
+          getContrastRatio({
+            foreground: theme.colors[color],
+            background: theme.colors[background],
+          }),
+        ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST_RATIO),
+      );
+    },
+  );
+
+  it('gives the text of the primary buttons 4.5:1 on their lime fill, hovered or not', () => {
+    ['accent', 'accent-hover'].forEach(background =>
+      expect(
+        getContrastRatio({
+          foreground: theme.colors['on-accent'],
+          background: theme.colors[background],
+        }),
+      ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST_RATIO),
     );
-    expect(contrastOnBackground('accent')).toBeLessThan(MIN_TEXT_CONTRAST_RATIO);
   });
 
   it('has no empty token', () => {
@@ -165,7 +192,7 @@ describe('theme', () => {
   it('renders tokens through the xstyled th helpers', () => {
     const Card = styled.div`
       color: ${th.color('accent')};
-      background-color: ${th.color('foreground-a10')};
+      background-color: ${th.color('background-a96')};
       padding: ${th.space(16)};
       margin-top: ${th.space(-8)};
       width: ${th.size(1)};
@@ -183,8 +210,8 @@ describe('theme', () => {
     );
     const style = getComputedStyle(container.firstChild);
 
-    expect(style.color).toBe('rgb(139, 49, 104)');
-    expect(style.backgroundColor).toBe('rgba(255, 255, 255, 0.1)');
+    expect(style.color).toBe('rgb(200, 245, 96)');
+    expect(style.backgroundColor).toBe('rgba(9, 9, 11, 0.96)');
     expect(style.padding).toBe('16px');
     expect(style.marginTop).toBe('-8px');
     // Without the theme, xstyled would turn a size of 1 into 100%
@@ -195,6 +222,6 @@ describe('theme', () => {
     expect(style.lineHeight).toBe('1.5');
     expect(style.borderRadius).toBe('12px');
     expect(style.zIndex).toBe('1');
-    expect(style.transitionDuration).toBe('0.25s');
+    expect(style.transitionDuration).toBe('0.2s');
   });
 });

@@ -1,4 +1,4 @@
-import { isNonBlankString, listUniqueNonBlankStrings } from './strings.ts';
+import { isNonBlankString, listUniqueNonBlankStrings, removeTranslationTags } from './strings.ts';
 
 describe('isNonBlankString', () => {
   it.each(['/home.webp', 'a', ' padded ', '\tx\n'])('is true for %j', value => {
@@ -58,5 +58,22 @@ describe('listUniqueNonBlankStrings', () => {
     ['nothing', undefined],
   ])('lists no name for %s', (_case, values) => {
     expect(listUniqueNonBlankStrings(values)).toEqual([]);
+  });
+});
+
+describe('removeTranslationTags', () => {
+  it.each([
+    ['Développeur fullstack <accent>senior</accent>', 'Développeur fullstack senior'],
+    ['<accent>Senior</accent> fullstack developer', 'Senior fullstack developer'],
+    ['<highlight>Node.js</highlight> et <accent>React</accent>', 'Node.js et React'],
+    ['No tags', 'No tags'],
+    ['1 < 2 > 0', '1 < 2 > 0'],
+    ['', ''],
+  ])('reads %j as %j', (text, expected) => {
+    expect(removeTranslationTags(text)).toBe(expected);
+  });
+
+  it.each([undefined, null, 42, {}])('reads %j as an empty text', value => {
+    expect(removeTranslationTags(value)).toBe('');
   });
 });

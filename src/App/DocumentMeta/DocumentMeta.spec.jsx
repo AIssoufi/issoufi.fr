@@ -36,13 +36,10 @@ describe('DocumentMeta', () => {
     );
   });
 
-  it('sets the metadata of the current page', () => {
-    renderAt('/projects');
+  it('keeps the metadata of the home page at the URL of one of its sections', () => {
+    renderAt('/#projects');
 
-    expect(document.title).toBe('Projets - ADAM Issoufi');
-    expect(description()).toBe(
-      'Projets personnels et freelance d’ADAM Issoufi, développeur fullstack.',
-    );
+    expect(document.title).toBe('ADAM Issoufi - Développeur Fullstack');
   });
 
   it('sets the not found metadata for unknown pages', () => {
@@ -53,7 +50,7 @@ describe('DocumentMeta', () => {
   });
 
   it.each([
-    ['/en/projects', 'Projects - ADAM Issoufi'],
+    ['/en/#contact', 'ADAM Issoufi - Fullstack Developer'],
     ['/en/', 'ADAM Issoufi - Fullstack Developer'],
     ['/en/skills', 'Page not found - ADAM Issoufi'],
   ])('finds the page of the English URL %s', async (path, title) => {
@@ -83,13 +80,13 @@ describe('DocumentMeta', () => {
     });
 
     it('links the manifest of the language of the page', () => {
-      renderAt('/projects');
+      renderAt('/');
 
       expect(manifestUrl()).toBe('/manifest.webmanifest');
     });
 
     it('links the manifest of the language that the toggle moves to, and back', async () => {
-      renderAt('/en/projects');
+      renderAt('/en/');
       await act(() => i18n.changeLanguage('en'));
 
       expect(manifestUrl()).toBe('/en/manifest.webmanifest');

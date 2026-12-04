@@ -9,7 +9,7 @@ describe('loadSiteModules', () => {
   it('loads TypeScript and JSON modules of the site, by group and by name', async () => {
     const modules = await loadSiteModules({
       sources: { pages: '/src/utils/pages.ts' },
-      data: { experiences: '/src/pages/Experiences/.data/experiences.json' },
+      data: { experiences: '/src/pages/Home/Experiences/.data/experiences.json' },
     });
 
     expect(modules.sources.pages.SITE_URL).toBe('https://issoufi.fr');

@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { getPage, NOT_FOUND_PATH } from '../../../src/utils/pages.ts';
+import { HOME_SECTION_IDS } from '../../../src/constants/sections.ts';
+import { getPage, HOME_PAGE, NOT_FOUND_PATH } from '../../../src/utils/pages.ts';
 import { MAX_REDIRECT_HOPS, PUBLIC_DIR, REDIRECT_STATUSES, REDIRECTS_FILE } from '../constants.mjs';
 import { getErrorMessage } from './errors.mjs';
 import {
@@ -533,11 +534,40 @@ describe(`the ${REDIRECTS_FILE} of ${PUBLIC_DIR}/`, () => {
   const hasNoTrailingSlash = source => !source.endsWith('/');
   const findTarget = source => rules.find(rule => rule.source === source)?.target;
 
+  /** Rules of the short links of the earlier CVs, which lead out of the site. */
+  const shortLinkRules = rules.filter(({ target }) => URL.canParse(target));
+  /** Rules of the former pages, which lead to a section of the home page. */
+  const formerPageRules = rules.filter(({ target }) => !URL.canParse(target));
+
   it('serves the short links of the earlier CVs, with a 302 to an address of their own', () => {
-    expect(sources).toEqual(['/code', '/code/', '/method', '/method/']);
-    rules.forEach(({ target, status }) => {
+    expect(shortLinkRules.map(({ source }) => source)).toEqual([
+      '/code',
+      '/code/',
+      '/method',
+      '/method/',
+    ]);
+    shortLinkRules.forEach(({ target, status }) => {
       expect(status).toBe(302);
       expect(new URL(target).protocol).toBe('https:');
+    });
+  });
+
+  it('sends the former pages to their section of the home page, in their language, with a 301', () => {
+    expect(formerPageRules.map(({ source, target }) => `${source} ${target}`)).toEqual([
+      '/projects /#projects',
+      '/projects/ /#projects',
+      '/experiences /#experiences',
+      '/experiences/ /#experiences',
+      '/en/projects /en/#projects',
+      '/en/projects/ /en/#projects',
+      '/en/experiences /en/#experiences',
+      '/en/experiences/ /en/#experiences',
+    ]);
+    formerPageRules.forEach(({ target, status }) => {
+      expect(status).toBe(301);
+      const [path, sectionId] = target.split('#');
+      expect(getPage(path)).toBe(HOME_PAGE);
+      expect(HOME_SECTION_IDS).toContain(sectionId);
     });
   });
 

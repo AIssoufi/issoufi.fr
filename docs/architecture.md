@@ -5,14 +5,15 @@ The build also writes one HTML file per page and language, so that search engine
 
 ## Pages and languages
 
-- Three pages: Home, Projects and Experiences, plus an error page for unknown paths.
-- French at the root (`/projects`), English under `/en/` (`/en/projects`).
-- The paths match with case, as Cloudflare serves the files: `/Projects`, `/en/Projects` and `/EN/` show the not found page, `/EN/` in French.
-- The language toggle opens the same page in the other language, and remembers the choice for the root URL.
+- One page per language, the home page, in four sections: About, Experiences, Projects and Contact; plus an error page for unknown paths.
+- French at the root (`/`), English under `/en/`. A section is a fragment of the URL (`/en/#projects`).
+- The former pages of the projects and the experiences redirect with a 301 to their section (`/projects` to `/#projects`, `public/_redirects`), since shared links and search engines still point to them. The app itself knows no such path.
+- The paths match with case, as Cloudflare serves the files: `/EN/` shows the not found page, in French.
+- The language toggle, in the footer, opens the home page in the other language at the same section, and remembers the choice for the root URL.
 - The texts live in `src/i18n/fr/` and `en/`: the type-check refuses a text missing from either.
-  Those of the app sit in `app.ts`; those of a lazy page in a file of their own (`projects.ts`, `experiences.ts`), which the `index.ts` of the page adds with `addTranslations` when its chunk loads.
+  Those of the app sit in `app.ts`; the full texts of the experiences, which only the CV prints, in `experiences.ts`.
   `src/i18n/fr.ts` and `en.ts` gather every text, for the tests and the scripts.
-- The data of a page (projects, experiences) lives in JSON files next to it, with translation keys instead of texts.
+- The data of a section (projects, experiences) lives in a JSON file next to it, with translation keys instead of texts.
 
 ## Static pages
 
@@ -34,56 +35,35 @@ A new route needs its entry in `src/utils/pages.ts`: without its HTML file, a re
 - The build renders the app at the path of each page, in its language, and writes it into the HTML file with its styles: the page shows before any script runs, and without JavaScript.
 - React then hydrates it: it takes over the elements of the page instead of drawing them again.
 - The render runs in Node.js, in a thread of its own, through a Vite environment with the plugins that the app needs (`vite/prerender/`).
-- What depends on the visitor waits for the hydration (`useIsHydrated`): the likes, the durations of the jobs, which the build counts up to its own month, and the path typed on the not found page, whose language links lead to the home until then.
-- Without JavaScript, the header still leads to every page and to the other language: the language switch is made of links, and on phones two links stand for the burger button, which open and close the menu through the fragment of the URL (`#menu`).
+- What depends on the visitor waits for the hydration: the year of the footer and the years of experience of the About section, which the build counts up to its own month (`useToday`), the section that the language links keep, and the path typed on the not found page, whose language links lead to the home until then (`useIsHydrated`).
+- Without JavaScript, the menu still leads to every section and the footer to the other language: the language switch is made of links, and on phones two links stand for the burger button, which open and close the menu through the fragment of the URL (`#menu`).
   Their styles sit in a `(scripting: none)` media query, which a browser that runs scripts never matches, so nothing changes there; a browser that does not know it, such as Safari before 17, shows the burger button, which then does nothing, and Firefox 113 to 120, which knows it but not `:has()`, opens the menu but shows no cross to close it.
-- The projects page opens each section with every card shown, on as many rows as they need, so the build renders every project, and the page shows them all without JavaScript too. "Show less" folds a section into one row of cards, with its arrows and "Show all".
-  Under the same media query, a browser without scripts hides "Show less", which would do nothing; the like buttons stay, inert. Such a browser downloads every thumbnail at once, since browsers lazy load no image without scripts. A browser that does not know the query shows "Show less", which then does nothing.
+  Such a browser downloads every thumbnail at once, since browsers lazy load no image without scripts.
 - Each styled component gets an id from its module and its place in it, so the classes of the build are those that the browser computes.
 - Every Suspense boundary stays in place: React would move a large one to the end of the page, with an inline script that the Content Security Policy blocks.
 - The browser renders the app from scratch where the file holds another page than the one of its path: at the root URL that redirects to the stored language, on the not found pages, rendered without a path, and in the standalone build, whose page holds no render.
 
 ## Loading
 
-- The home page ships in the main bundle; the other pages load on demand, each from its own chunk, with their texts in every language.
+- The home page ships in the main bundle; the not found page loads on demand, from its own chunk.
 - Each HTML file preloads the chunks of its page.
-- The libraries sit in a chunk of their own, which changes less often than the site, so browsers keep it longer.
+- The libraries sit in a chunk of their own, which changes less often than the site, so browsers keep it longer. The runtime of Rolldown, which the main chunk and the one of the not found page both use, sits in a small chunk of its own.
 - The build drops the comments and the indentation of the CSS templates of the app, which styled-components reads in the scripts (`minifyStyledCss`). The render at build time runs it too, since the classes derive from the text of each template. A template with a `//` comment or an escape stays as it is.
-- The first paint of a page that the build rendered needs only its HTML, its font and its largest image: its scripts download at a low priority, since they only hydrate what already shows.
-- The HTML of a page that the build rendered preloads its background photo at a low priority, in a lighter portrait version on phones, with a media query that gives each screen one version; elsewhere, the main script of the app adds that preload.
-- On the projects page, the first thumbnail, at the top, downloads at a high priority, and the others at a low one, each once it nears the screen.
-- A tiny placeholder shows until the photo arrives, so a page never goes from black to its photo.
+- The first paint of a page that the build rendered needs only its HTML and its fonts: its scripts download at a low priority, since they only hydrate what already shows.
+- The thumbnails of the projects download at a low priority, each once it nears the screen.
 - A page opened before a deployment reloads once when its chunk is gone.
 
 ## Behavior
 
-- A page that fails shows a message with a reload button, below a header that keeps working.
-- After a navigation, the keyboard focus moves to the title of the new page.
+- A page that fails shows a message with a reload button, beside a header that keeps working.
+- On desktop, from 1200 px wide, the header is the left column of the page, as high as the screen, which stays in place while the sections scroll beside it: the identity, the menu of the sections, then the CV and the profiles.
+- Below, the header sits at the top of the page, and the menu hides behind a burger button that stays at the top right corner of the screen. Open, the menu covers the page, stops it from scrolling, and closes with `Escape`, the burger or one of its links.
+- The menu marks the section on screen, which two `IntersectionObserver`s tell while the page scrolls.
+- A link of the menu scrolls to its section, smoothly unless the visitor reduces motion, and moves the keyboard focus there.
 - A skip link, first in the page, leads the keyboard to the content.
-- The header stays on screen. On mobile, its menu covers the page and stops it from scrolling.
-- The likes of the projects stay in the browser of the visitor, with no counter.
+- The footer holds the copyright, with the year of the visitor, and the language toggle.
 
 ## Browsers
 
 - The build targets the browsers of 2023 on: Chrome and Edge 111, Firefox 114, Safari 16.4.
 - The app is type-checked against these browsers, and the tests and tools against Node.js 26.
-
-## Project structure
-
-```
-src/
-  App/          root component, router, header
-  components/   components shared by the pages
-  constants/    constants shared across the app
-  hooks/        hooks shared across the app
-  pages/        Home, Projects, Experiences and the error pages
-  i18n/         translations and language helpers
-  theme/        design tokens, global styles and fonts
-  utils/        pages, generated HTML, sitemap and manifests
-e2e/            browser tests and the screenshot comparison
-scripts/        CI scripts, the Worker of the daily deploy, the link preview, icon and CV generators
-vite/           build helpers, the render at build time and the standalone build
-public/         images, fonts, icons and CVs
-docs/           these guides
-.github/        CI, release and deploy workflows, shared actions, Dependabot
-```

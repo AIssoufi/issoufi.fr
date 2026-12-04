@@ -8,13 +8,10 @@ import { declaredStyle } from '../styleTestUtils.js';
 import { theme } from '../theme/index.ts';
 import App from './App.tsx';
 
-/** Media query of the wide screens, from the `wide` breakpoint. */
-const WIDE_MEDIA = `(min-width: ${theme.screens.wide})`;
+/** Media query of the desktop layout, where the header becomes a column beside the sections. */
+const DESKTOP_MEDIA = `(min-width: ${theme.screens.desktop})`;
 
-/**
- * Runs the i18n setup again, as on a new page load, then adds the texts of the lazy pages: React
- * loads each page once for the whole file, so a page loaded before adds them no more.
- */
+/** Runs the i18n setup again, as on a new page load, then adds the texts of the CV as well. */
 const reloadI18n = async () => {
   vi.resetModules();
   const { addTranslations } = await import('../i18n/index.ts');
@@ -24,30 +21,32 @@ const reloadI18n = async () => {
 const description = () =>
   document.querySelector('meta[name="description"]').getAttribute('content');
 
-/** Query of the French page title of /projects, which only screen readers announce. */
-const PROJECTS_PAGE_TITLE = { level: 1, name: 'Projets' };
+/** Query of the French title of the home page, which only screen readers announce. */
+const HOME_TITLE = { level: 1, name: fr.home.heading };
+
+/** Query of the English title of the home page. */
+const ENGLISH_HOME_TITLE = { level: 1, name: en.home.heading };
 
 /**
- * Timeout of the `findBy` queries, in milliseconds: the app loads its pages lazily, and evaluates
- * them again after `vi.resetModules`, which can outlast the default of 1 s while the whole suite
- * runs with coverage. The pages grew heavier with the readability work (#243), and 3 s no longer
- * held once several suites shared the machine, so it waits up to 8 s, under the 10 s that a test
- * may last (`TEST_TIMEOUT_MS`, `vite.config.ts`).
+ * Timeout of the `findBy` queries, in milliseconds: the app loads its not found page lazily, and
+ * evaluates it again after `vi.resetModules`, which can outlast the default of 1 s while the whole
+ * suite runs with coverage. It waits up to 8 s, under the 10 s that a test may last
+ * (`TEST_TIMEOUT_MS`, `vite.config.ts`).
  */
 const PAGE_LOAD_TIMEOUT_MS = 8000;
+
+/** Opens the menu of the narrow screens, which jsdom shows, since it ignores media queries. */
+const openMenu = ({ user, name = 'Ouvrir le menu' }) =>
+  user.click(screen.getByRole('button', { name }));
 
 describe('App', () => {
   const { asyncUtilTimeout } = getConfig();
 
   beforeAll(() => {
     configure({ asyncUtilTimeout: PAGE_LOAD_TIMEOUT_MS });
-    // Vite transforms a lazily loaded page on its first import: import them once before the
-    // tests, which still load them through React.lazy
-    return Promise.all([
-      import('../pages/Projects/index.ts'),
-      import('../pages/Experiences/index.ts'),
-      import('../pages/NotFound/index.ts'),
-    ]);
+    // Vite transforms a lazily loaded page on its first import: import it once before the tests,
+    // which still load it through React.lazy
+    return import('../pages/NotFound/index.ts');
   });
 
   afterAll(() => {
@@ -59,7 +58,9 @@ describe('App', () => {
     window.history.pushState({}, '', '/');
   });
 
-  it.each(['/page-inconnue', '/skills', '/projects/inconnu', '/experiences/inconnu/2'])(
+  // The server sends the former pages, /projects and /experiences, to their section of the home
+  // page (public/_redirects): the app never sees them, and would answer them as any unknown path
+  it.each(['/page-inconnue', '/skills', '/projects', '/experiences/inconnu/2'])(
     'shows the not found page at %s without redirecting',
     async path => {
       window.history.pushState({}, '', path);
@@ -71,25 +72,15 @@ describe('App', () => {
     },
   );
 
-  it('does not render the not found page for known routes', async () => {
-    window.history.pushState({}, '', '/experiences');
+  it('shows the home page at the URL of one of its sections, not the not found page', async () => {
+    window.history.pushState({}, '', '/#experiences');
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'Expériences' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Expériences' })).toBeInTheDocument();
     expect(screen.queryByText('404')).not.toBeInTheDocument();
   });
 
-  it.each([
-    ['/projects', 'Projets personnels'],
-    ['/experiences', 'Expériences'],
-  ])('loads the page at %s on a direct visit', async (path, heading) => {
-    window.history.pushState({}, '', path);
-    render(<App />);
-
-    expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
-  });
-
-  it.each(['/', '/projects', '/experiences', '/page-inconnue', '/en/', '/en/experiences'])(
+  it.each(['/', '/#projects', '/page-inconnue', '/en/', '/en/page-inconnue'])(
     'gives the page at %s a single main landmark and a single level 1 heading, with the header',
     async path => {
       window.history.pushState({}, '', path);
@@ -97,27 +88,34 @@ describe('App', () => {
 
       expect(await screen.findAllByRole('main')).toHaveLength(1);
       expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(screen.getByRole('banner')).toBeInTheDocument();
+      expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     },
   );
 
-  it('renders the home page at once, without waiting for a chunk', () => {
+  it('renders the home page and its four sections at once, without waiting for a chunk', () => {
     render(<App />);
 
-    expect(screen.getByRole('link', { name: 'Voir mes projets' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', HOME_TITLE)).toBeInTheDocument();
+    expect(screen.getAllByRole('region').map(region => region.id)).toEqual([
+      'about',
+      'experiences',
+      'projects',
+      'contact',
+    ]);
   });
 
-  it.each([
-    ['/en/', 'link', 'View my projects'],
-    ['/en', 'link', 'View my projects'],
-    ['/en/projects', 'heading', 'Personal projects'],
-    ['/en/experiences', 'heading', 'Experience'],
-  ])('shows the English page at %s on a direct visit', async (path, role, name) => {
-    window.history.pushState({}, '', path);
-    render(<App />);
+  it.each(['/en/', '/en', '/en/#contact'])(
+    'shows the English home page at %s on a direct visit',
+    path => {
+      window.history.pushState({}, '', path);
+      render(<App />);
 
-    expect(await screen.findByRole(role, { name })).toBeInTheDocument();
-    expect(document.documentElement.lang).toBe('en');
-  });
+      expect(screen.getByRole('heading', ENGLISH_HOME_TITLE)).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Experience' })).toBeInTheDocument();
+      expect(document.documentElement.lang).toBe('en');
+    },
+  );
 
   it.each(['/en/page-inconnue', '/en/projects/inconnu'])(
     'shows the not found page in English at %s',
@@ -149,14 +147,20 @@ describe('App', () => {
     },
   );
 
-  it('loads the other pages on navigation', async () => {
+  it('goes to a section from the menu, on the same page, and closes the menu', async () => {
     const user = userEvent.setup();
     render(<App />);
+    const page = screen.getByRole('main');
 
-    await user.click(screen.getByRole('link', { name: 'Voir mes projets' }));
+    await openMenu({ user });
+    await user.click(screen.getByRole('link', { name: 'Projets' }));
 
-    expect(await screen.findByRole('heading', { name: 'Projets personnels' })).toBeInTheDocument();
-    expect(window.location.pathname).toBe('/projects');
+    expect(window.location.pathname + window.location.hash).toBe('/#projects');
+    expect(screen.getByRole('main')).toBe(page);
+    expect(screen.getByRole('button', { name: 'Ouvrir le menu' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 
   it('lets the page column shrink to the screen width', () => {
@@ -166,8 +170,20 @@ describe('App', () => {
     expect(getComputedStyle(screen.getByTestId('app')).gridTemplateColumns).toBe('minmax(0, 1fr)');
   });
 
-  it('grows with the page, so the sticky header stays on screen down to its end', () => {
-    // The header sticks within the grid: a grid one screen high would let it leave the screen
+  it('puts the header in a column beside the sections on desktop, which shrink to the rest', () => {
+    render(<App />);
+
+    expect(
+      declaredStyle({
+        element: screen.getByTestId('app'),
+        property: 'grid-template-columns',
+        media: DESKTOP_MEDIA,
+      }),
+    ).toBe(`${theme.sizes.sidebar} minmax(0, 1fr)`);
+  });
+
+  it('grows with the page, so the column of the header stays on screen down to its end', () => {
+    // The column sticks within the grid: a grid one screen high would let it leave the screen
     render(<App />);
     const app = screen.getByTestId('app');
 
@@ -175,102 +191,85 @@ describe('App', () => {
     expect(declaredStyle({ element: app, property: 'height' })).toBe('');
   });
 
-  it('widens its container from the wide breakpoint, and only there', () => {
+  it('keeps the page within the width of its container, centered on wider screens', () => {
     render(<App />);
     const app = screen.getByTestId('app');
 
     expect(declaredStyle({ element: app, property: 'max-width' })).toBe(theme.sizes.container);
-    expect(declaredStyle({ element: app, property: 'max-width', media: WIDE_MEDIA })).toBe(
-      theme.sizes['container-wide'],
-    );
+    expect(declaredStyle({ element: app, property: 'margin' })).toBe('0px auto');
   });
 
   describe('skip link', () => {
-    it('is the first element that Tab reaches, before the logo', async () => {
+    it('is the first element that Tab reaches, before the menu button', async () => {
       const user = userEvent.setup();
-      window.history.pushState({}, '', '/projects');
       render(<App />);
-      await screen.findByRole('heading', PROJECTS_PAGE_TITLE);
 
       await user.tab();
       expect(screen.getByRole('link', { name: 'Aller au contenu' })).toHaveFocus();
 
       await user.tab();
-      expect(screen.getByRole('link', { name: 'AI' })).toHaveFocus();
+      expect(screen.getByRole('button', { name: 'Ouvrir le menu' })).toHaveFocus();
     });
 
     it('moves the focus to the heading of the page with Enter', async () => {
       const user = userEvent.setup();
-      window.history.pushState({}, '', '/projects');
       render(<App />);
-      const heading = await screen.findByRole('heading', PROJECTS_PAGE_TITLE);
+      const heading = screen.getByRole('heading', HOME_TITLE);
 
       await user.tab();
       await user.keyboard('{Enter}');
 
       expect(heading).toHaveFocus();
-      expect(window.location.pathname + window.location.hash).toBe('/projects');
+      expect(window.location.pathname + window.location.hash).toBe('/');
     });
   });
 
   describe('focus after a navigation', () => {
-    it('leaves the focus alone on the first load', async () => {
-      window.history.pushState({}, '', '/projects');
+    it('leaves the focus alone on the first load, even at the URL of a section', () => {
+      window.history.pushState({}, '', '/#projects');
       render(<App />);
 
-      expect(await screen.findByRole('heading', PROJECTS_PAGE_TITLE)).not.toHaveFocus();
+      expect(screen.getByRole('region', { name: 'Projets' })).not.toHaveFocus();
       expect(document.body).toHaveFocus();
     });
 
-    it('moves the focus to the new page after a link of the mobile menu is chosen with the keyboard', async () => {
+    it('moves the focus to the section of a link of the menu chosen with the keyboard', async () => {
       const user = userEvent.setup();
       render(<App />);
-      screen.getByRole('button', { name: 'Ouvrir le menu' }).focus();
+      await openMenu({ user });
+      screen.getByRole('link', { name: 'Contact' }).focus();
 
       await user.keyboard('{Enter}');
-      await user.tab();
-      await user.tab();
-      expect(screen.getByRole('link', { name: 'Projets' })).toHaveFocus();
-      await user.keyboard('{Enter}');
 
-      expect(await screen.findByRole('heading', PROJECTS_PAGE_TITLE)).toHaveFocus();
+      expect(screen.getByRole('region', { name: 'Contact' })).toHaveFocus();
       expect(screen.getByRole('button', { name: 'Ouvrir le menu' })).toHaveAttribute(
         'aria-expanded',
         'false',
       );
     });
 
-    it('moves the focus to the new page after a link of the page is chosen with the keyboard', async () => {
+    it('draws no focus ring around the section, which is not a control', async () => {
       const user = userEvent.setup();
       render(<App />);
-      screen.getByRole('link', { name: 'Expériences professionnelles' }).focus();
+      await openMenu({ user });
+      screen.getByRole('link', { name: 'Expériences' }).focus();
 
       await user.keyboard('{Enter}');
 
-      expect(await screen.findByRole('heading', { name: 'Expériences' })).toHaveFocus();
-    });
-
-    it('draws no focus ring around the heading, which is not a control', async () => {
-      const user = userEvent.setup();
-      render(<App />);
-      screen.getByRole('link', { name: 'Voir mes projets' }).focus();
-
-      await user.keyboard('{Enter}');
-
-      const heading = await screen.findByRole('heading', PROJECTS_PAGE_TITLE);
-      expect(heading).toHaveFocus();
-      expect(getComputedStyle(heading).outline).toBe('none');
+      const section = screen.getByRole('region', { name: 'Expériences' });
+      expect(section).toHaveFocus();
+      expect(getComputedStyle(section).outline).toBe('none');
     });
   });
 
   describe('when a page fails', () => {
     /** Error of a chunk that cannot be fetched, as the browser reports it. */
     const CHUNK_ERROR = new TypeError(
-      'Failed to fetch dynamically imported module: https://issoufi.fr/assets/Projects-abc123.js',
+      'Failed to fetch dynamically imported module: https://issoufi.fr/assets/NotFound-abc123.js',
     );
 
     /**
-     * Imports the app again with one of its pages replaced, so that its lazy pages load anew.
+     * Imports the app again with one of its pages replaced, so that its lazy page loads anew.
      * `page` is the path of the page module, as `App` imports it.
      */
     const importAppWith = async ({ page, factory }) => {
@@ -288,24 +287,23 @@ describe('App', () => {
     afterEach(async () => {
       // Unmounts first, so that the language reset below updates no mounted page
       cleanup();
-      vi.doUnmock('../pages/Experiences/index.ts');
-      vi.doUnmock('../pages/Projects/index.ts');
+      vi.doUnmock('../pages/Home/index.ts');
+      vi.doUnmock('../pages/NotFound/index.ts');
       vi.restoreAllMocks();
       localStorage.clear();
       await reloadI18n();
     });
 
-    it('shows the error below a header that still works when a page throws', async () => {
+    it('shows the error beside a header that still works when the home page throws', async () => {
       const user = userEvent.setup();
       const AppWithFailingPage = await importAppWith({
-        page: '../pages/Experiences/index.ts',
+        page: '../pages/Home/index.ts',
         factory: () => ({
-          default: () => {
+          Home: () => {
             throw new Error('Broken page');
           },
         }),
       });
-      window.history.pushState({}, '', '/experiences');
       render(<AppWithFailingPage />);
 
       expect(
@@ -313,26 +311,24 @@ describe('App', () => {
       ).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Recharger la page' })).toBeInTheDocument();
 
-      // The navigation is hidden on the narrow jsdom screen, hence a query by text
-      await user.click(screen.getByText('Projets'));
+      await openMenu({ user });
 
-      expect(
-        await screen.findByRole('heading', { name: 'Projets personnels' }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole('heading', { name: 'Une erreur est survenue' }),
-      ).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Fermer le menu' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+      expect(screen.getByRole('link', { name: 'Télécharger le CV' })).toBeInTheDocument();
     });
 
     it('shows the error when a page fails to load, in English after the toggle', async () => {
       const user = userEvent.setup();
       const AppWithFailingPage = await importAppWith({
-        page: '../pages/Projects/index.ts',
+        page: '../pages/NotFound/index.ts',
         factory: () => {
           throw CHUNK_ERROR;
         },
       });
-      window.history.pushState({}, '', '/projects');
+      window.history.pushState({}, '', '/page-inconnue');
       render(<AppWithFailingPage />);
 
       expect(
@@ -344,16 +340,20 @@ describe('App', () => {
       expect(screen.getByRole('heading', { name: 'Something went wrong' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Reload the page' })).toBeInTheDocument();
 
-      await user.click(screen.getByText('Experience'));
+      await openMenu({ user, name: 'Open menu' });
+      await user.click(screen.getByRole('link', { name: 'Experience' }));
 
-      expect(await screen.findByRole('heading', { name: 'Experience' })).toBeInTheDocument();
+      expect(await screen.findByRole('region', { name: 'Experience' })).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: 'Something went wrong' }),
+      ).not.toBeInTheDocument();
     });
   });
 
   describe('language', () => {
     beforeEach(() => {
       document.head.innerHTML = '<meta name="description" content="" />';
-      window.history.pushState({}, '', '/projects');
+      window.history.pushState({}, '', '/');
     });
 
     afterEach(async () => {
@@ -368,37 +368,35 @@ describe('App', () => {
       await reloadI18n();
       render(<App />);
 
-      expect(
-        await screen.findByRole('heading', { name: 'Projets personnels' }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', HOME_TITLE)).toBeInTheDocument();
       expect(document.documentElement.lang).toBe('fr');
-      expect(document.title).toBe('Projets - ADAM Issoufi');
+      expect(document.title).toBe('ADAM Issoufi - Développeur Fullstack');
     });
 
     it('opens an English URL in English, metadata included', async () => {
-      window.history.pushState({}, '', '/en/projects');
+      window.history.pushState({}, '', '/en/');
 
       await reloadI18n();
       render(<App />);
 
-      expect(await screen.findByRole('heading', { name: 'Personal projects' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', ENGLISH_HOME_TITLE)).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'EN – English' })).toHaveAttribute(
         'aria-current',
         'true',
       );
       expect(document.documentElement.lang).toBe('en');
-      expect(document.title).toBe('Projects - ADAM Issoufi');
-      expect(description()).toBe(
-        'Personal and freelance projects by ADAM Issoufi, fullstack developer.',
+      expect(document.title).toBe('ADAM Issoufi - Fullstack Developer');
+      expect(description()).toMatch(
+        /^Fullstack Node\.js, TypeScript and React developer with \d+ years of experience\.$/,
       );
     });
 
-    it('moves the focus to the heading of an English page with "Skip to content"', async () => {
+    it('moves the focus to the heading of the English page with "Skip to content"', async () => {
       const user = userEvent.setup();
-      window.history.pushState({}, '', '/en/projects');
+      window.history.pushState({}, '', '/en/');
       await reloadI18n();
       render(<App />);
-      const heading = await screen.findByRole('heading', { level: 1, name: 'Projects' });
+      const heading = screen.getByRole('heading', ENGLISH_HOME_TITLE);
 
       await user.tab();
       expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveFocus();
@@ -409,29 +407,38 @@ describe('App', () => {
 
     it('opens the root at the English home page when English was chosen before', async () => {
       localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
-      window.history.pushState({}, '', '/');
 
       await reloadI18n();
       render(<App />);
 
       expect(window.location.pathname).toBe('/en/');
-      expect(screen.getByRole('link', { name: 'View my projects' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: 'Projects', hidden: true })).toHaveAttribute(
         'href',
-        '/en/projects',
+        '/en/#projects',
       );
       expect(document.documentElement.lang).toBe('en');
     });
 
-    it('opens a French URL in French, whatever the language chosen before', async () => {
+    it('keeps the section of a shared root URL when it opens it in the language chosen before', async () => {
       localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+      window.history.pushState({}, '', '/#contact');
 
       await reloadI18n();
       render(<App />);
 
-      expect(window.location.pathname).toBe('/projects');
-      expect(
-        await screen.findByRole('heading', { name: 'Projets personnels' }),
-      ).toBeInTheDocument();
+      expect(window.location.pathname + window.location.hash).toBe('/en/#contact');
+      expect(screen.getByRole('region', { name: 'Contact' })).toBeInTheDocument();
+    });
+
+    it('opens a French URL other than the root in French, whatever the language chosen before', async () => {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+      window.history.pushState({}, '', '/page-inconnue');
+
+      await reloadI18n();
+      render(<App />);
+
+      expect(window.location.pathname).toBe('/page-inconnue');
+      expect(await screen.findByText('La page /page-inconnue n’existe pas.')).toBeInTheDocument();
       expect(document.documentElement.lang).toBe('fr');
     });
 
@@ -440,47 +447,46 @@ describe('App', () => {
       vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
         throw new DOMException('The operation is insecure.', 'SecurityError');
       });
-      window.history.pushState({}, '', '/');
 
       await reloadI18n();
       render(<App />);
 
       expect(window.location.pathname).toBe('/');
-      expect(screen.getByRole('link', { name: 'Voir mes projets' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', HOME_TITLE)).toBeInTheDocument();
       expect(document.documentElement.lang).toBe('fr');
     });
 
     it('switches the URL and the language with the toggle, and back with the back button', async () => {
       const user = userEvent.setup();
+      window.history.pushState({}, '', '/#projects');
       render(<App />);
-      await screen.findByRole('heading', { name: 'Projets personnels' });
 
       await user.click(screen.getByRole('link', { name: 'EN – English' }));
 
-      expect(window.location.pathname).toBe('/en/projects');
-      expect(await screen.findByRole('heading', { name: 'Personal projects' })).toBeInTheDocument();
-      expect(document.title).toBe('Projects - ADAM Issoufi');
+      expect(window.location.pathname + window.location.hash).toBe('/en/#projects');
+      expect(screen.getByRole('heading', ENGLISH_HOME_TITLE)).toBeInTheDocument();
+      expect(document.title).toBe('ADAM Issoufi - Fullstack Developer');
       // Only the language changed: the focus stays on the toggle
       expect(screen.getByRole('link', { name: 'EN – English' })).toHaveFocus();
 
       await act(async () => window.history.back());
 
-      expect(
-        await screen.findByRole('heading', { name: 'Projets personnels' }),
-      ).toBeInTheDocument();
-      expect(window.location.pathname).toBe('/projects');
+      expect(await screen.findByRole('heading', HOME_TITLE)).toBeInTheDocument();
+      expect(window.location.pathname + window.location.hash).toBe('/#projects');
       expect(document.documentElement.lang).toBe('fr');
     });
 
-    it('keeps the English pages when following their links', async () => {
+    it('keeps the English page when following the links of its menu', async () => {
       const user = userEvent.setup();
       window.history.pushState({}, '', '/en/');
       render(<App />);
 
-      await user.click(screen.getByRole('link', { name: 'Professional experience' }));
+      await openMenu({ user, name: 'Open menu' });
+      await user.click(screen.getByRole('link', { name: 'Experience' }));
 
-      expect(await screen.findByRole('heading', { name: 'Experience' })).toBeInTheDocument();
-      expect(window.location.pathname).toBe('/en/experiences');
+      expect(window.location.pathname + window.location.hash).toBe('/en/#experiences');
+      expect(screen.getByRole('region', { name: 'Experience' })).toHaveFocus();
+      expect(document.documentElement.lang).toBe('en');
     });
   });
 });

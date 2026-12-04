@@ -1,11 +1,10 @@
 // @ts-check
 // Regenerates the icons of the site in public/ (`APP_ICONS` of src/utils/icons.ts): the SVG and
 // ICO favicons, the Apple touch icon and the icons of the installed app, maskable one included,
-// and the logo of the header (`HEADER_LOGO_FILE`), from the "AI" logo, in its font (the display
-// font of the theme, read from public/fonts/), its letter spacing and the colors of the theme:
-// run `pnpm icons` after changing one of them. The logo is drawn from the outlines of its glyphs,
-// so the SVG favicon and the header need no font, and Chromium, from Playwright, saves each other
-// icon as a PNG.
+// from the "AI" logo, in its font (the display font of the theme, read from public/fonts/), its
+// letter spacing and the colors of the theme: run `pnpm icons` after changing one of them. The
+// logo is drawn from the outlines of its glyphs, so the SVG favicon needs no font, and Chromium,
+// from Playwright, saves each other icon as a PNG.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -17,7 +16,6 @@ import { toDataUrl } from '../utils/html.mjs';
 import { loadSiteModules } from '../utils/site-modules.mjs';
 import {
   FAVICON_SIZE,
-  HEADER_LOGO_FILE,
   ICO_SIZES_PX,
   ICON_LAYOUTS,
   INK_ALPHA_THRESHOLD,
@@ -30,7 +28,6 @@ import {
   TILE_CORNER_RADIUS_RATIO,
 } from './constants.mjs';
 import {
-  getHeaderLogo,
   getMismatchRatio,
   layoutLogo,
   parseEmLength,
@@ -219,20 +216,11 @@ try {
       files.push({ fileName, file: await renderPng({ role, size: sizePx }), dimensions });
     }
   }
-
-  // The same outline, in font units, which the header draws at the size of its text
-  const headerLogo = getHeaderLogo({ outlines, logo });
-  files.push({
-    fileName: HEADER_LOGO_FILE,
-    file: `${JSON.stringify(headerLogo, null, 2)}\n`,
-    dimensions: `${headerLogo.widthEm} × ${headerLogo.heightEm} em`,
-  });
 } finally {
   await browser.close();
 }
 
-// Written once every icon and the logo of the header are drawn, so a failure leaves none of them
-// changed
+// Written once every icon is drawn, so a failure leaves none of them changed
 files.forEach(({ fileName, file, dimensions }) => {
   writeFileSync(fileName, file);
   console.log(`Wrote ${fileName}: ${dimensions}, ${Buffer.byteLength(file)} bytes`);

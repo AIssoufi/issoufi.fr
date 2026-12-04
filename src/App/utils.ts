@@ -59,8 +59,8 @@ export function isStaleChunkReloadAllowed({
  * @returns The module itself, or a promise that never settles when it is `undefined` or `null`.
  *
  * @example
- * const Projects = lazy(() =>
- *   import('../pages/Projects/index.ts').then(keepPendingWhileReloading),
+ * const NotFound = lazy(() =>
+ *   import('../pages/NotFound/index.ts').then(keepPendingWhileReloading),
  * );
  */
 export function keepPendingWhileReloading<Module>(
@@ -91,4 +91,66 @@ export function focusPageHeading({ root = document }: FocusPageHeadingParams = {
   const hasOwnTabIndex = heading.hasAttribute('tabindex');
   if (!hasOwnTabIndex) heading.tabIndex = SCRIPT_ONLY_TAB_INDEX;
   heading.focus();
+}
+
+/**
+ * Reads the id that the fragment of a URL names: the fragment without its `#`, decoded, since the
+ * router gives it as written in the URL (`#%C3%A0-propos`).
+ *
+ * @param hash - Fragment of the URL, with or without its `#`, as `useLocation` gives it.
+ * @returns The id, or an empty string for a missing or empty fragment. A fragment that is not
+ * valid percent-encoding is returned as it is.
+ *
+ * @example
+ * getFragmentId('#projects'); // 'projects'
+ * getFragmentId(''); // ''
+ */
+export function getFragmentId(hash?: unknown): string {
+  if (typeof hash !== 'string') return '';
+
+  const fragment = hash.startsWith('#') ? hash.slice(1) : hash;
+  try {
+    return decodeURIComponent(fragment);
+  } catch {
+    return fragment;
+  }
+}
+
+/** Parameters of {@link focusFragmentTarget}. */
+interface FocusFragmentTargetParams {
+  /** Fragment of the URL, with or without its `#`, such as `#projects`. */
+  hash?: unknown;
+  /** Document holding the page. Nothing is focused when `null`. @default document */
+  root?: Pick<Document, 'getElementById'> | null;
+}
+
+/**
+ * Leads to the element that the fragment of the URL names, as the browser does for a link to a
+ * fragment that the router follows without it: scrolls it to the top of the screen, below its
+ * `scroll-margin-top`, smoothly unless the visitor asked to reduce motion (`GlobalStyle`), then
+ * moves the focus to it without scrolling again, so that the next `Tab` starts from that section.
+ * A section cannot take the focus by itself: it gets `tabindex="-1"`, as the heading of
+ * {@link focusPageHeading}, unless it already has a `tabindex`.
+ *
+ * @returns True when the element exists and took the focus, false when the fragment is empty or
+ * names no element of `root`, so that the caller can focus the page heading instead.
+ *
+ * @example
+ * focusFragmentTarget({ hash: '#projects' }); // the section #projects is at the top, focused
+ */
+export function focusFragmentTarget({
+  hash,
+  root = document,
+}: FocusFragmentTargetParams = {}): boolean {
+  const id = getFragmentId(hash);
+  if (!id) return false;
+
+  const target = root?.getElementById(id);
+  if (!target) return false;
+
+  const hasOwnTabIndex = target.hasAttribute('tabindex');
+  if (!hasOwnTabIndex) target.tabIndex = SCRIPT_ONLY_TAB_INDEX;
+  target.scrollIntoView({ block: 'start' });
+  target.focus({ preventScroll: true });
+  return true;
 }

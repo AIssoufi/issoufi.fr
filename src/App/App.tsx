@@ -8,41 +8,37 @@ import { Home } from '../pages/Home/index.ts';
 import { GlobalStyle, theme } from '../theme/index.ts';
 import AppRouter from './AppRouter/index.ts';
 import DocumentMeta from './DocumentMeta/index.ts';
-import Header from './Header/index.ts';
+import Footer from './Footer/index.ts';
 import { useReloadOnStaleChunk } from './hooks/useReloadOnStaleChunk/index.ts';
 import PageHeadingFocus from './PageHeadingFocus/index.ts';
 import RouteErrorBoundary from './RouteErrorBoundary/index.ts';
+import Sidebar from './Sidebar/index.ts';
 import SkipLink from './SkipLink/index.ts';
 import UrlLanguage from './UrlLanguage/index.ts';
 import { keepPendingWhileReloading } from './utils.ts';
 
-import { WebApp } from './App.styled.ts';
+import { Content, WebApp } from './App.styled.ts';
 
-// The other pages are loaded on their first visit, each from its own chunk, so the home page
-// only downloads its own code. Import them from their folder, never through a shared barrel,
-// which would put them back in the main bundle. A page stays loading while the page reloads for a
-// missing chunk.
-const Projects = lazy(() => import('../pages/Projects/index.ts').then(keepPendingWhileReloading));
-const Experiences = lazy(() =>
-  import('../pages/Experiences/index.ts').then(keepPendingWhileReloading),
-);
+// The not found page is loaded on its first visit, from its own chunk, so the home page only
+// downloads its own code. Import it from its folder, never through a shared barrel, which would
+// put it back in the main bundle. It stays loading while the page reloads for a missing chunk.
 const NotFound = lazy(() => import('../pages/NotFound/index.ts').then(keepPendingWhileReloading));
 
 /**
- * Root of the application: the design-token theme and global styles, the router, the header,
- * the document metadata, the skip link to the content (see {@link SkipLink}) and the routes. Each
- * page exists in every language, at its path in the default language (`/projects`) and behind the
- * prefix of each other language (`/en/projects`); the texts follow the language of the URL (see
- * {@link UrlLanguage}). Every page but the home page
- * is loaded on its first visit; the header stays on screen meanwhile. Unknown paths render
- * {@link NotFound} at the requested URL, in the language of its prefix, without redirecting. The
- * routes match with case, as Cloudflare Pages serves the files: `/Projects` is not found either.
- * Reloads the page once when a page was deployed again since it was opened (see
+ * Root of the application: the design-token theme and global styles, the router, the document
+ * metadata, the skip link to the content (see {@link SkipLink}), then the header (see
+ * {@link Sidebar}) beside the routes and the footer under them. The site is one home page in each
+ * language, at `/` and behind the prefix of each other language (`/en/`), whose sections the menu
+ * of the header scrolls to; the texts follow the language of the URL (see {@link UrlLanguage}).
+ * Unknown paths render {@link NotFound}, loaded on its first visit, at the requested URL, in the
+ * language of its prefix, without redirecting; the header stays on screen meanwhile. The routes
+ * match with case, as Cloudflare Pages serves the files: `/EN/` is not found either. Reloads the
+ * page once when the site was deployed again since it was opened (see
  * {@link useReloadOnStaleChunk}). A page that fails to render or to load shows an error with a
- * reload button below the header, which stays usable (see {@link RouteErrorBoundary}). After a
- * navigation by link, the heading of the new page takes the keyboard focus, unless only the
- * language changed (see {@link PageHeadingFocus}). The build renders it at the path of each page,
- * which the browser then hydrates (see {@link AppRouter}).
+ * reload button beside the header, which stays usable (see {@link RouteErrorBoundary}). After a
+ * navigation by link, the heading of the new page or section takes the keyboard focus, unless only
+ * the language changed (see {@link PageHeadingFocus}). The build renders it at the path of each
+ * page, which the browser then hydrates (see {@link AppRouter}).
  */
 function App({ location }: AppProps) {
   useReloadOnStaleChunk();
@@ -55,40 +51,33 @@ function App({ location }: AppProps) {
         <DocumentMeta />
         <SkipLink />
         <WebApp data-testid="app">
-          <Header />
-          <RouteErrorBoundary>
-            <Suspense fallback={null}>
-              <Routes>
-                {LANGUAGES.map(language => (
-                  <Route
-                    key={language}
-                    path={localizePath({ path: ROOT_PATH, language })}
-                    caseSensitive
-                  >
+          <Sidebar />
+          <Content>
+            <RouteErrorBoundary>
+              <Suspense fallback={null}>
+                <Routes>
+                  {LANGUAGES.map(language => (
                     <Route
-                      index
-                      element={<Home />}
-                    />
-                    <Route
-                      path="projects"
-                      element={<Projects />}
+                      key={language}
+                      path={localizePath({ path: ROOT_PATH, language })}
                       caseSensitive
-                    />
-                    <Route
-                      path="experiences"
-                      element={<Experiences />}
-                      caseSensitive
-                    />
-                    <Route
-                      path="*"
-                      element={<NotFound />}
-                    />
-                  </Route>
-                ))}
-              </Routes>
-              <PageHeadingFocus />
-            </Suspense>
-          </RouteErrorBoundary>
+                    >
+                      <Route
+                        index
+                        element={<Home />}
+                      />
+                      <Route
+                        path="*"
+                        element={<NotFound />}
+                      />
+                    </Route>
+                  ))}
+                </Routes>
+                <PageHeadingFocus />
+              </Suspense>
+            </RouteErrorBoundary>
+            <Footer />
+          </Content>
         </WebApp>
       </AppRouter>
     </ThemeProvider>
@@ -100,7 +89,7 @@ export default App;
 /** Props of {@link App}. */
 interface AppProps {
   /**
-   * Path of the page to render, such as `/en/projects`, when the build prerenders it
+   * Path of the page to render, such as `/en/`, when the build prerenders it
    * (`src/prerender.tsx`). Missing, the routes follow the address of the browser.
    */
   location?: string;

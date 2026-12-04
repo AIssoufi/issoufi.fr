@@ -1,22 +1,17 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { CLOSED_MENU_FRAGMENT } from '../src/App/Header/BurgerMenu/constants.ts';
-import { MOBILE_MENU_ID } from '../src/App/Header/constants.ts';
-import { LANGUAGE_NAMES } from '../src/App/Header/LangToggle/constants.ts';
+import { LANGUAGE_NAMES } from '../src/App/Footer/LangToggle/constants.ts';
+import { CLOSED_MENU_FRAGMENT } from '../src/App/Sidebar/BurgerMenu/constants.ts';
+import { MOBILE_MENU_ID } from '../src/App/Sidebar/constants.ts';
+import { HOME_SECTION_IDS } from '../src/constants/sections.ts';
 import { DEFAULT_LANGUAGE, LANGUAGES } from '../src/i18n/constants.ts';
 import { en } from '../src/i18n/en.ts';
 import { fr } from '../src/i18n/fr.ts';
 import type { Language, Translations } from '../src/i18n/types.ts';
 import { localizePath } from '../src/i18n/utils.ts';
+import { NOT_FOUND_PATH, PAGES } from '../src/utils/pages.ts';
 import {
-  getPage,
-  HOME_PAGE,
-  NOT_FOUND_PATH,
-  PAGES,
-  type Page as SitePage,
-} from '../src/utils/pages.ts';
-import {
-  LONG_PAGE_ROUTE,
+  HOME_ROUTE,
   MENU_OPENING_SCROLL_Y_PX,
   NO_SCRIPT_SCREENS,
   PAGE_HEADINGS,
@@ -27,14 +22,7 @@ import { getPageScrollY } from './scroll.ts';
 /** Translations of each language, to find the links of the header by their names. */
 const TRANSLATIONS = { fr, en } satisfies Record<Language, Translations>;
 
-/** Name of the link of the navigation to each page, by the folder of the page. */
-const NAVIGATION_LINK_NAMES: Record<SitePage['folder'], (translations: Translations) => string> = {
-  Home: ({ nav }) => nav.home,
-  Projects: ({ nav }) => nav.projects,
-  Experiences: ({ nav }) => nav.experience,
-};
-
-/** A page that a link of the header leads to, and how to find that link. */
+/** Where a link of the page leads to, how to find that link, and how to tell it got there. */
 interface Destination {
   /** Name of the link, which names the step of the test. */
   name: string;
@@ -42,47 +30,56 @@ interface Destination {
   getLink: (page: Page) => Locator;
   /** Path of the URL that the link leads to. */
   path: string;
-  /** Text of the `h1` of the page that the link leads to. */
-  heading: string;
-}
-
-/** Parameters of {@link getDestinations}. */
-interface GetDestinationsParams {
-  /** Route of the page that the test opens. */
-  route: string;
-  /** Language of that page. */
-  language: Language;
+  /** Fragment of that URL, `''` for none. */
+  hash: string;
+  /**
+   * Whether the link sits in the menu of the sections, which hides behind the burger button on
+   * phones, rather than in the footer, which the open menu would cover.
+   */
+  isInMenu: boolean;
+  /** Checks that the page shows what the link leads to. */
+  expectReached: (page: Page) => Promise<void>;
 }
 
 /**
- * Lists what the header of a page leads to: every page of the navigation, in the language of the
- * page, then the same page in the other language. The not found page, which the build renders
- * once for every path of no page, leads to the home of the other language.
+ * Lists what a page leads to: each section of the home page, through the menu of the header, in
+ * the language of the page, then the home page in the other language, through the toggle of the
+ * footer. The not found page, which the build renders once for every path of no page, has the same
+ * menu and toggle.
  */
-const getDestinations = ({ route, language }: GetDestinationsParams): Destination[] => {
+const getDestinations = (language: Language): Destination[] => {
   const translations = TRANSLATIONS[language];
   const otherLanguage = LANGUAGES.find(other => other !== language) ?? DEFAULT_LANGUAGE;
-  const otherLanguagePage = getPage(route) ?? HOME_PAGE;
-  const navigationPages = PAGES.map(sitePage => {
-    const name = NAVIGATION_LINK_NAMES[sitePage.folder](translations);
+  const homePath = localizePath({ path: HOME_ROUTE, language });
+  const sections = HOME_SECTION_IDS.map(id => {
+    const name = translations.sections[id];
     return {
       name,
       getLink: (page: Page) =>
-        page.getByRole('navigation').getByRole('link', { name, exact: true }),
-      path: localizePath({ path: sitePage.path, language }),
-      heading: PAGE_HEADINGS[sitePage.folder](translations),
+        page
+          .getByRole('navigation', { name: translations.sections.navLabel })
+          .getByRole('link', { name, exact: true }),
+      path: homePath,
+      hash: `#${id}`,
+      isInMenu: true,
+      expectReached: (page: Page) => expect(page.locator(`#${id}`)).toBeInViewport(),
     };
   });
   return [
-    ...navigationPages,
+    ...sections,
     {
       name: LANGUAGE_NAMES[otherLanguage],
       getLink: (page: Page) =>
         page
           .getByRole('group', { name: translations.langToggle.label })
           .getByRole('link', { name: LANGUAGE_NAMES[otherLanguage] }),
-      path: localizePath({ path: otherLanguagePage.path, language: otherLanguage }),
-      heading: PAGE_HEADINGS[otherLanguagePage.folder](TRANSLATIONS[otherLanguage]),
+      path: localizePath({ path: HOME_ROUTE, language: otherLanguage }),
+      hash: '',
+      isInMenu: false,
+      expectReached: (page: Page) =>
+        expect(page.getByRole('heading', { level: 1 })).toContainText(
+          PAGE_HEADINGS.Home(TRANSLATIONS[otherLanguage]),
+        ),
     },
   ];
 };
@@ -102,7 +99,7 @@ interface OpenMenuParams {
  */
 const openMenu = async ({ page, translations }: OpenMenuParams): Promise<Locator> => {
   await page.getByRole('link', { name: translations.burgerMenu.open }).click();
-  const navigation = page.getByRole('navigation');
+  const navigation = page.getByRole('navigation', { name: translations.sections.navLabel });
   await expect(navigation).toBeVisible();
   return navigation;
 };
@@ -123,21 +120,21 @@ for (const { width, height, isMobileLayout } of NO_SCRIPT_SCREENS) {
       );
 
       for (const route of routes) {
-        test(`${route} leads to every page of the navigation and to the other language`, async ({
+        test(`${route} leads to every section of the home page and to the other language`, async ({
           page,
         }) => {
-          for (const destination of getDestinations({ route, language })) {
+          for (const destination of getDestinations(language)) {
             await test.step(destination.name, async () => {
               await gotoRoute({ page, route });
-              if (isMobileLayout) await openMenu({ page, translations });
+              if (isMobileLayout && destination.isInMenu) await openMenu({ page, translations });
 
               // A click fails when the link is hidden or covered
               await destination.getLink(page).click();
 
-              await page.waitForURL(url => url.pathname === destination.path && url.hash === '');
-              await expect(page.getByRole('heading', { level: 1 })).toContainText(
-                destination.heading,
+              await page.waitForURL(
+                url => url.pathname === destination.path && url.hash === destination.hash,
               );
+              await destination.expectReached(page);
             });
           }
         });
@@ -148,7 +145,7 @@ for (const { width, height, isMobileLayout } of NO_SCRIPT_SCREENS) {
       test('the cross closes the menu that the burger opened, and leaves the page where it was', async ({
         page,
       }) => {
-        await gotoRoute({ page, route: LONG_PAGE_ROUTE });
+        await gotoRoute({ page, route: HOME_ROUTE });
         // Playwright turns no mouse wheel in mobile WebKit, so the test scrolls the page itself
         await page.evaluate(top => window.scrollTo(0, top), MENU_OPENING_SCROLL_Y_PX);
         await expect.poll(() => page.evaluate(getPageScrollY)).toBe(MENU_OPENING_SCROLL_Y_PX);
@@ -167,12 +164,12 @@ for (const { width, height, isMobileLayout } of NO_SCRIPT_SCREENS) {
         expect(await page.evaluate(getPageScrollY)).toBe(MENU_OPENING_SCROLL_Y_PX);
       });
     } else {
-      test('shows no link of the burger, whose navigation is a bar of the header', async ({
+      test('shows no link of the burger, whose menu is part of the column of the header', async ({
         page,
       }) => {
-        await gotoRoute({ page, route: LONG_PAGE_ROUTE });
+        await gotoRoute({ page, route: HOME_ROUTE });
 
-        await expect(page.getByRole('navigation')).toBeVisible();
+        await expect(page.getByRole('navigation', { name: fr.sections.navLabel })).toBeVisible();
         await expect(page.getByRole('link', { name: fr.burgerMenu.open })).toBeHidden();
         await expect(page.getByRole('link', { name: fr.burgerMenu.close })).toBeHidden();
       });

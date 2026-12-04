@@ -2,7 +2,7 @@ import { buildCvContent, buildExperiences } from './content.mjs';
 
 /** Translations of a tiny site, by key. */
 const TEXTS = {
-  'cvLink.documentName': 'CV',
+  'cv.documentName': 'CV',
   'exp.pageTitle': 'Expériences',
   'exp.acme.name': 'Acme',
   'exp.acme.title': 'Développeur',
@@ -65,11 +65,10 @@ const buildProjectBullets = ({ projects, labelSeparator = ' : ' }) => {
 
 /** Texts of the home page, from `getHomeTexts`. */
 const HOME_TEXTS = {
-  logo: 'AI',
+  location: 'Paris, France',
   name: 'ADAM Issoufi',
-  jobTitle: 'Développeur Fullstack',
+  jobTitle: 'Développeur fullstack <accent>senior</accent>',
   stack: ['Node.js', 'TypeScript', 'React'],
-  subtitle: 'SaaS, e-commerce et vitrine',
   site: 'issoufi.fr',
 };
 
@@ -480,7 +479,7 @@ describe('buildCvContent', () => {
   it('names the document after its author and the job title when the CV has no name', () => {
     const content = buildCvContent({
       ...PARAMS,
-      translate: key => (key === 'cvLink.documentName' ? '' : translate(key)),
+      translate: key => (key === 'cv.documentName' ? '' : translate(key)),
     });
 
     expect(content.title).toBe('ADAM Issoufi - Développeur Front-End Senior');

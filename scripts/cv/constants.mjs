@@ -43,7 +43,7 @@ export const SOURCE_MODULES = {
   pages: '/src/utils/pages.ts',
   i18nConstants: '/src/i18n/constants.ts',
   i18nUtils: '/src/i18n/utils.ts',
-  cvLink: '/src/App/Header/NavMenu/CvLink/constants.ts',
+  cvLink: '/src/constants/cv.ts',
   profiles: '/src/constants/profiles.ts',
   career: '/src/utils/career.ts',
 };
@@ -53,7 +53,7 @@ export const SOURCE_MODULES = {
  * page and the data of the CV ({@link CV_DATA_MODULE}).
  */
 export const DATA_MODULES = {
-  experiences: '/src/pages/Experiences/.data/experiences.json',
+  experiences: '/src/pages/Home/Experiences/.data/experiences.json',
   cv: CV_DATA_MODULE,
 };
 
@@ -79,15 +79,14 @@ export const CV_FONT_FILES = {
 
 /**
  * File of each icon of the contact details, relative to the project root, by its name: a
- * monochrome drawing in the color of its text, drawn for the CV, but the LinkedIn logo, which the
- * menu of the site shows too.
+ * monochrome drawing in the color of its text.
  */
 export const CV_ICON_FILES = {
   email: 'scripts/cv/icons/email.svg',
   phone: 'scripts/cv/icons/phone.svg',
   location: 'scripts/cv/icons/location.svg',
   site: 'scripts/cv/icons/site.svg',
-  linkedin: 'src/App/Header/NavMenu/ProfileLinks/icons/linkedin.svg',
+  linkedin: 'scripts/cv/icons/linkedin.svg',
 };
 
 /** Format of the font files of {@link CV_FONT_FILES}, in the `src` of their `@font-face` rules. */

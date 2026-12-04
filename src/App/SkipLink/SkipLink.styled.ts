@@ -8,7 +8,7 @@ export const Link = styled.a`
   left: ${th.space('page')};
   z-index: ${th.zIndex('skipLink')};
   padding: ${th.space(10)} ${th.space(20)};
-  border: ${th.borderWidth('thin')} solid ${th.color('accent-a55')};
+  border: ${th.borderWidth('thin')} solid ${th.color('accent')};
   border-radius: ${th.radius('pill')};
   background-color: ${th.color('background')};
   font-size: ${th.fontSize(15)};

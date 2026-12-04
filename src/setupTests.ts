@@ -23,10 +23,9 @@ if (hasDom) {
     nativeFocus.call(this, options);
   };
 
-  // jsdom has no canvas and logs "Not implemented" for each context asked: like a browser
-  // without canvas support, give none, as the ParticleField of the home page expects. Its specs
-  // replace it with a fake 2D context to check the drawing.
-  HTMLCanvasElement.prototype.getContext = () => null;
+  // jsdom has no layout, and no scrollIntoView: scroll nowhere, as a page without overflow
+  // would. The specs that check the scroll replace it with a spy.
+  Element.prototype.scrollIntoView = () => {};
 
   // styled-components inserts its rules with insertRule (SC_DISABLE_SPEEDY in vite.config.ts): a
   // test whose component inserts a rule that browsers drop logs it, and fails

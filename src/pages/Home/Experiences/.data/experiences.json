@@ -1,0 +1,226 @@
+{
+  "experiences": [
+    {
+      "id": "sewan",
+      "nameKey": "exp.sewan.name",
+      "contractKey": "exp.sewan.contract",
+      "cityKey": "exp.sewan.city",
+      "roles": [
+        {
+          "titleKey": "exp.sewan.title",
+          "startKey": "exp.sewan.start",
+          "endKey": "exp.sewan.end",
+          "intro": [
+            {
+              "key": "exp.sewan.intro1"
+            },
+            {
+              "key": "exp.sewan.introStrong",
+              "isStrong": true
+            },
+            {
+              "key": "exp.sewan.intro2"
+            }
+          ],
+          "bulletKeys": [
+            "exp.sewan.b1",
+            "exp.sewan.b2",
+            "exp.sewan.b3",
+            "exp.sewan.b4",
+            "exp.sewan.b5"
+          ],
+          "technologies": [
+            "Node.js",
+            "TypeScript",
+            "React",
+            "GraphQL",
+            "Python",
+            "PHP",
+            "styled-components",
+            "Storybook",
+            "TanStack Table",
+            "Formik",
+            "Vite",
+            "Vitest",
+            "Testing Library",
+            "Playwright",
+            "pnpm",
+            "Verdaccio",
+            "Optimizely",
+            "Keycloak",
+            "GitLab CI/CD",
+            "Docker",
+            "AWS",
+            "Claude Code",
+            "MCP"
+          ]
+        }
+      ],
+      "summary": {
+        "titleKey": "experiences.jobs.sewan.title",
+        "companyKey": "experiences.jobs.sewan.company",
+        "textKey": "experiences.jobs.sewan.text",
+        "startYear": 2021,
+        "technologies": [
+          "Node.js",
+          "TypeScript",
+          "React",
+          "GraphQL",
+          "Apollo Server",
+          "Python",
+          "Storybook",
+          "Playwright",
+          "Docker",
+          "AWS",
+          "Claude Code"
+        ]
+      }
+    },
+    {
+      "id": "wibilong",
+      "nameKey": "exp.wibilong.name",
+      "contractKey": "exp.wibilong.contract",
+      "cityKey": "exp.wibilong.city",
+      "roles": [
+        {
+          "titleKey": "exp.wibilong.title",
+          "startKey": "exp.wibilong.start",
+          "endKey": "exp.wibilong.end",
+          "intro": [
+            {
+              "key": "exp.wibilong.intro"
+            }
+          ],
+          "bulletKeys": ["exp.wibilong.b1", "exp.wibilong.b2", "exp.wibilong.b3"],
+          "technologies": ["Node.js", "AWS Lambda", "API Gateway", "Swagger", "React", "Redux"]
+        }
+      ],
+      "summary": {
+        "titleKey": "experiences.jobs.wibilong.title",
+        "companyKey": "experiences.jobs.wibilong.company",
+        "textKey": "experiences.jobs.wibilong.text",
+        "startYear": 2019,
+        "endYear": 2021,
+        "technologies": ["Node.js", "AWS Lambda", "API Gateway", "Swagger", "React", "Redux"]
+      }
+    },
+    {
+      "id": "supralog",
+      "nameKey": "exp.supralog.name",
+      "contractKey": "exp.supralog.contract",
+      "cityKey": "exp.supralog.city",
+      "roles": [
+        {
+          "titleKey": "exp.supralog.title",
+          "startKey": "exp.supralog.start",
+          "endKey": "exp.supralog.end",
+          "projects": [
+            {
+              "titleKey": "exp.supralog.proj1Title",
+              "description": [
+                {
+                  "key": "exp.supralog.proj1Desc"
+                }
+              ]
+            },
+            {
+              "titleKey": "exp.supralog.proj2Title",
+              "description": [
+                {
+                  "key": "exp.supralog.proj2Desc"
+                }
+              ]
+            }
+          ],
+          "technologies": [
+            "NestJS",
+            "Docker",
+            "Kubernetes",
+            "Google Cloud Platform",
+            "React",
+            "Redux",
+            "TypeScript"
+          ]
+        }
+      ],
+      "summary": {
+        "titleKey": "experiences.jobs.supralog.title",
+        "companyKey": "experiences.jobs.supralog.company",
+        "textKey": "experiences.jobs.supralog.text",
+        "startYear": 2018,
+        "endYear": 2019,
+        "technologies": [
+          "NestJS",
+          "TypeScript",
+          "Docker",
+          "Kubernetes",
+          "Google Cloud",
+          "React",
+          "Redux"
+        ]
+      }
+    },
+    {
+      "id": "juniorMiageConcept",
+      "cvHidden": true,
+      "summary": {
+        "titleKey": "experiences.jobs.juniorMiageConcept.title",
+        "companyKey": "experiences.jobs.juniorMiageConcept.company",
+        "textKey": "experiences.jobs.juniorMiageConcept.text",
+        "startYear": 2018,
+        "endYear": 2018,
+        "technologies": ["PHP"]
+      }
+    },
+    {
+      "id": "beepeers",
+      "nameKey": "exp.beepeers.name",
+      "contractKey": "exp.beepeers.contract",
+      "cityKey": "exp.beepeers.city",
+      "cvHidden": true,
+      "roles": [
+        {
+          "titleKey": "exp.beepeers.title",
+          "startKey": "exp.beepeers.start",
+          "endKey": "exp.beepeers.end",
+          "projects": [
+            {
+              "titleKey": "exp.beepeers.proj1Title",
+              "stateKey": "exp.beepeers.proj1State",
+              "description": [
+                {
+                  "key": "exp.beepeers.proj1Desc"
+                }
+              ],
+              "bulletKeys": [
+                "exp.beepeers.proj1B1",
+                "exp.beepeers.proj1B2",
+                "exp.beepeers.proj1B3"
+              ],
+              "technologies": ["React.js", "Redux.js", "AngularJS"]
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "titleKey": "experiences.jobs.beepeers.title",
+        "companyKey": "experiences.jobs.beepeers.company",
+        "textKey": "experiences.jobs.beepeers.text",
+        "startYear": 2017,
+        "endYear": 2017,
+        "technologies": ["React", "Redux"]
+      }
+    },
+    {
+      "id": "espeNice",
+      "cvHidden": true,
+      "summary": {
+        "titleKey": "experiences.jobs.espeNice.title",
+        "companyKey": "experiences.jobs.espeNice.company",
+        "textKey": "experiences.jobs.espeNice.text",
+        "startYear": 2016,
+        "endYear": 2016
+      }
+    }
+  ]
+}

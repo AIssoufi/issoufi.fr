@@ -23,14 +23,14 @@ In the CI, `.github/actions/playwright` installs the headless shell of Chromium,
 The WebKit shards run in the image of Playwright, pinned by its digest, which holds WebKit and the system libraries that the image of the runner lacks, so they read no apt mirror ([decision 0024](decisions/0024-webkit-in-playwright-image.md)).
 They run in both languages, on screens from small phones to large desktops:
 
-| Area          | What they check                                                                                                                                                   |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Layout        | no sideways scroll; the cards, the header, the menu and the home page hold their layout at every width; the buttons draw their text in the font of the site       |
-| Accessibility | contrast, names that hold their visible text, headings and what screen readers read, keyboard navigation, touch targets, text size, reduced motion, forced colors |
-| Images        | each screen downloads the right photo and screenshot sizes, and the first project thumbnail alone at a high priority                                              |
-| Server        | each page in its language, the redirects to the canonical path of a page, the short links, the security headers and policy, no request to Google                  |
-| Hydration     | each page shows without JavaScript, then React takes it over with no error, for a visitor whose state differs from the build                                      |
-| No JavaScript | from each page, on a phone and a laptop, the header leads to every page of the navigation and to the other language; the projects page shows every project        |
+| Area          | What they check                                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layout        | no sideways scroll; the column of the header stays on screen on desktop, the menu and its burger hold their layout at every width; the buttons draw their text in the font of the site    |
+| Accessibility | contrast, names that hold their visible text, keyboard navigation, touch targets, text size, reduced motion, forced colors                                                                |
+| Images        | each screen downloads the right screenshot sizes                                                                                                                                          |
+| Server        | each page in its language, the redirects to the canonical path of a page and of the former pages to their section, the short links, the security headers and policy, no request to Google |
+| Hydration     | each page shows without JavaScript, then React takes it over with no error, for a visitor whose state differs from the build                                                              |
+| No JavaScript | from each page, on a phone and a laptop, the menu leads to every section of the home page and the footer to the other language                                                            |
 
 The required `browser-test` check of the CI passes once every Chromium and WebKit shard passed. When one did not, its error names each such shard after its browser, which it reads in the jobs of the run: `The browser tests did not pass in WebKit: shard 2/3 ended with 'failure'.`
 
@@ -53,7 +53,7 @@ Each spec that depends on the size of the screen still sets it. The `chromium` p
 - It builds the working tree and its base, the commit where it left `origin/develop`, then screenshots every page in both languages, on a phone, a tablet, a laptop and a desktop screen.
   Run `git fetch origin` first; `--base <ref>` compares with another branch. It takes about a minute.
 - The screens of the base are the expected ones. A changed screen does not fail the run, since the change may mean it; a page that does not load does.
-- Both builds render alike: a fixed date, fixed random values, reduced motion, and every image and font loaded.
+- Both builds render alike: a fixed date, reduced motion, and every image and font loaded.
 - The HTML report shows each changed screen before and after the change, with their diff and a slider: `pnpm exec playwright show-report visual-report`.
 - On a pull request, the `visual` job lists the changed screens in its summary and uploads the report as its `visual-report` artifact. No ruleset requires it.
 
@@ -63,7 +63,7 @@ Each spec that depends on the size of the screen still sets it. The `chromium` p
 
 - **Logged errors**: fix the warning. Await a page loaded with `React.lazy` with a `findBy` query or `waitFor`. Silence an error that the test expects with `vi.spyOn(console, 'error').mockImplementation(() => {})`.
 - **Setup**: it runs for the specs of the node environment too, so it guards every DOM global it touches.
-- **Texts of the lazy pages**: the setup adds every text, those of the lazy pages included. A spec cannot see a component of the main bundle read a text of a lazy page (`projects.*`, `exp.*`), which shows its key on the other pages: keep those texts to their page.
+- **Texts of the CV**: the setup adds every text, the `exp.*` texts that only the CV prints included, which the site never loads. A spec cannot see a component read one of them, which shows its key on the site: a component reads the texts of `app.ts` only.
 - **Wrappers**: the setup wraps every render in the theme, so a spec adds no `ThemeProvider`. Wrap a component that routes in `<BrowserRouter>`.
 - **Styles**: styled-components writes its rules to the CSSOM, not to the text of `<style>`. Read them with `listStyleRules` and `declaredStyle`, check with `mediaDeclaringStyle` that an effect applies under one media query and in no other, and build an expected value with `serializeCssValue`, since the CSSOM rewrites values (`0` as `0px`).
 - **What jsdom ignores**: media queries (but `all` and `screen`), pseudo-elements in `getComputedStyle`, and the focus of an element hidden by `display: none`. Read the declared rules instead.
@@ -77,7 +77,7 @@ Each spec that depends on the size of the screen still sets it. The `chromium` p
 ### Playwright
 
 - **Animations**: wait for them to end before measuring a box (`waitForEndingAnimations`), or open the page with reduced motion. An element still sliding in stands elsewhere.
-- **Loading**: wait for what the page shows with `await page.evaluate(waitForPageContent)` (`e2e/loading.ts`): its images on the screen, its background photo, then its web fonts. Never wait for `networkidle`, which waits for requests that no test measures and, in WebKit, sometimes never ends ([#413](https://github.com/AIssoufi/issoufi.fr/issues/413)).
+- **Loading**: wait for what the page shows with `await page.evaluate(waitForPageContent)` (`e2e/loading.ts`): its images on the screen, its background images, then its web fonts. Never wait for `networkidle`, which waits for requests that no test measures and, in WebKit, sometimes never ends ([#413](https://github.com/AIssoufi/issoufi.fr/issues/413)).
 - **Proof**: check that a new test fails without its fix, at every size it covers.
 - **Download priorities**: Chromium raises the priority of an image that shows on the screen while it downloads, which a local server answers first. Slow the network down (`SLOW_4G_NETWORK`), as `e2e/download-priorities.e2e.ts` does.
 - **WebKit**: as Safari on macOS, it leaves the links out of the order of Tab, so a test that moves the focus to a link presses `Alt+Tab` there (`NEXT_LINK_KEYS` in `e2e/mobile-menu.e2e.ts`). Playwright turns no mouse wheel in WebKit on a phone: scroll the page with `window.scrollTo`. WebKit has no DevTools protocol (`newCDPSession`): skip a test that uses it there, with its reason. WebKit draws in software on the Linux of the CI: the `webkit` project draws at a scale of 1 and gives a test 60 s everywhere.

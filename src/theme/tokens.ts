@@ -34,6 +34,7 @@ export const rgb = {
   plum: '139, 49, 104',
   pink: '212, 160, 192',
   green: '50, 180, 100',
+  ink950: '9, 9, 11',
 } as const;
 
 /** Colors of the palette, solid or translucent; the alpha of a translucent one ends its name. */
@@ -44,6 +45,20 @@ export const palette = {
   black: '#000000',
   plum: '#8b3168',
   pink: '#d4a0c0',
+  ink950: '#09090b',
+  ink900: '#111114',
+  ink850: '#1e1e23',
+  ink800: '#222228',
+  ink700: '#34343c',
+  ink600: '#5a5a64',
+  gray500: '#7c7c86',
+  gray450: '#95959f',
+  gray250: '#c9c9cf',
+  bone: '#edede8',
+  lime: '#c8f560',
+  lime300: '#d6f98a',
+  olive950: '#1a210e',
+  olive800: '#3c4720',
   lavenderGray60: 'rgba(210, 208, 220, 0.6)',
   mint85: 'rgba(130, 210, 150, 0.85)',
   deepViolet92: 'rgba(10, 6, 18, 0.92)',
@@ -77,6 +92,7 @@ export const spacing = {
   13: '13px',
   14: '14px',
   16: '16px',
+  17: '17px',
   18: '18px',
   20: '20px',
   22: '22px',
@@ -85,14 +101,16 @@ export const spacing = {
   30: '30px',
   32: '32px',
   36: '36px',
+  40: '40px',
   48: '48px',
   56: '56px',
+  64: '64px',
+  72: '72px',
   80: '80px',
-} as const;
-
-/** Spacing that follows the font size of the element; keys are hundredths of an em. */
-export const relativeSpacing = {
-  70: '0.7em',
+  88: '88px',
+  96: '96px',
+  104: '104px',
+  120: '120px',
 } as const;
 
 /**
@@ -102,6 +120,8 @@ export const relativeSpacing = {
  */
 export const fluidSpacing = {
   '16-80': 'clamp(16px, 6vh, 80px)',
+  /** 64 px on a 1200 px wide screen, 120 px from a 1440 px wide one, growing in between. */
+  '64-120': 'clamp(64px, 23.33vw - 216px, 120px)',
 } as const;
 
 /** Widths and heights of elements, from hairlines to the app container; keys are pixel values. */
@@ -109,9 +129,11 @@ export const sizes = {
   1: '1px',
   2: '2px',
   3: '3px',
+  7: '7px',
   12: '12px',
   15: '15px',
   16: '16px',
+  22: '22px',
   30: '30px',
   32: '32px',
   36: '36px',
@@ -120,17 +142,14 @@ export const sizes = {
   50: '50px',
   94: '94px',
   110: '110px',
+  140: '140px',
   222: '222px',
   240: '240px',
   248: '248px',
+  420: '420px',
   640: '640px',
   1440: '1440px',
   1600: '1600px',
-} as const;
-
-/** Widths and heights that follow the font size of the element; keys are hundredths of an em. */
-export const relativeSizes = {
-  1525: '15.25em',
 } as const;
 
 /** Line lengths of text blocks; keys are numbers of characters. */
@@ -145,24 +164,13 @@ export const radii = {
   2: '2px',
   8: '8px',
   12: '12px',
+  18: '18px',
   20: '20px',
+  22: '22px',
   24: '24px',
   30: '30px',
   60: '60px',
   half: '50%',
-} as const;
-
-/**
- * Offsets and blur radii of box shadows, without their color; keys are `<vertical offset>-<blur
- * radius>` in pixels, and the horizontal offset is always zero.
- */
-export const shadowShapes = {
-  '0-10': '0 0 10px',
-  '0-16': '0 0 16px',
-  '0-28': '0 0 28px',
-  '4-24': '0 4px 24px',
-  '4-28': '0 4px 28px',
-  '8-32': '0 8px 32px',
 } as const;
 
 /** Font stacks, named after their first font; the next ones are fallbacks. */
@@ -188,32 +196,22 @@ export const fontSizes = {
   17: '17px',
   18: '18px',
   19: '19px',
+  20: '20px',
   22: '22px',
+  24: '24px',
   26: '26px',
   28: '28px',
+  30: '30px',
   34: '34px',
   36: '36px',
+  38: '38px',
   40: '40px',
   42: '42px',
   44: '44px',
+  52: '52px',
+  60: '60px',
   72: '72px',
   120: '120px',
-} as const;
-
-/**
- * Font sizes that grow with the smaller side of the screen (`vmin`), its width on a phone held
- * upright and its height on a phone held sideways or a laptop, between a smallest and a largest
- * size; keys are `<smallest>-<largest>` in pixels.
- */
-export const fluidFontSizes = {
-  /** 16 px on a phone, 19 px on a 1440 × 900 screen, 23 px on a 2560 × 1440 one. */
-  '16-24': 'clamp(16px, 12px + 0.75vmin, 24px)',
-  /** 18 px on a phone, 23 px on a 1440 × 900 screen, 28 px on a 2560 × 1440 one. */
-  '18-28': 'clamp(18px, 14px + 1vmin, 28px)',
-  /** 16 to 19 px on a phone, 30 px on a 1440 × 900 screen, 44 px on a 2560 × 1440 one. */
-  '16-44': 'clamp(16px, 8px + 2.5vmin, 44px)',
-  /** 25 to 29 px on a phone, 48 px on a 1440 × 900 screen, 70 px on a 2560 × 1440 one. */
-  '24-72': 'clamp(24px, 12px + 4vmin, 72px)',
 } as const;
 
 /** Font weights, named after their usual names in fonts (`semibold` is 600). */
@@ -228,6 +226,8 @@ export const fontWeights = {
 
 /** Letter spacings; keys are hundredths of an em (`tight` is negative). */
 export const letterSpacings = {
+  '-4': '-0.04em',
+  '-2': '-0.02em',
   tight: '-0.01em',
   1: '0.01em',
   2: '0.02em',
@@ -236,6 +236,7 @@ export const letterSpacings = {
   5: '0.05em',
   6: '0.06em',
   8: '0.08em',
+  12: '0.12em',
 } as const;
 
 /** Unitless line heights; keys are percentages of the font size. */
@@ -249,6 +250,7 @@ export const lineHeights = {
   150: 1.5,
   155: 1.55,
   160: 1.6,
+  165: 1.65,
   170: 1.7,
 } as const;
 
@@ -315,6 +317,7 @@ export const breakpoints = {
   37.5: '37.5em',
   50: '50em',
   53.625: '53.625em',
+  75: '75em',
   100: '100em',
   107.5: '107.5em',
 } as const;

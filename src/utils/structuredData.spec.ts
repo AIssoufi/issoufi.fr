@@ -1,7 +1,7 @@
 import { GITHUB_PROFILE_URL, LINKEDIN_PROFILE_URL } from '../constants/profiles.ts';
 import { LANGUAGES } from '../i18n/constants.ts';
 import type { Language } from '../i18n/types.ts';
-import { EXPERIENCES_PAGE, getPageFiles, getPageUrl, HOME_PAGE, PROJECTS_PAGE } from './pages.ts';
+import { getPageFiles, getPageUrl, HOME_PAGE, type Page } from './pages.ts';
 import {
   getStructuredData,
   PERSON_ID,
@@ -23,9 +23,20 @@ const parseScript = (script: string) =>
 /** Finds the node of the page itself in structured data, the last one of its graph. */
 const getPageNode = (data: StructuredData) => data['@graph'].slice(-1)[0] as WebPageNode;
 
+/**
+ * A page other than the home page, as a later entry of `PAGES` would be: the site has none, and the
+ * not found page has the texts of one.
+ */
+const OTHER_PAGE = {
+  path: '/404',
+  meta: 'notFound',
+  fileName: '404.html',
+  folder: 'NotFound',
+} as unknown as Page;
+
 /** Builds structured data around a page named with a text, as a translation could write it. */
 const withPageName = (name: string): StructuredData => {
-  const data = getStructuredData({ page: PROJECTS_PAGE });
+  const data = getStructuredData({ page: OTHER_PAGE });
   return { ...data, '@graph': [{ ...data['@graph'][0], name }] };
 };
 
@@ -52,7 +63,7 @@ describe('getStructuredData', () => {
             '@type': 'Person',
             '@id': 'https://issoufi.fr/#person',
             name: 'ADAM Issoufi',
-            jobTitle: 'Développeur Fullstack',
+            jobTitle: 'Développeur fullstack senior',
             url: 'https://issoufi.fr/',
             image: 'https://issoufi.fr/og-image.jpg',
             sameAs: ['https://github.com/AIssoufi', 'https://www.linkedin.com/in/issoufi'],
@@ -84,7 +95,7 @@ describe('getStructuredData', () => {
             '@type': 'Person',
             '@id': 'https://issoufi.fr/#person',
             name: 'ADAM Issoufi',
-            jobTitle: 'Fullstack Developer',
+            jobTitle: 'Senior fullstack developer',
             url: 'https://issoufi.fr/en/',
             image: 'https://issoufi.fr/og-image-en.jpg',
             sameAs: ['https://github.com/AIssoufi', 'https://www.linkedin.com/in/issoufi'],
@@ -95,14 +106,14 @@ describe('getStructuredData', () => {
   });
 
   it('describes another page alone, about the owner referred to by their identifier', () => {
-    expect(getStructuredData({ page: EXPERIENCES_PAGE, language: 'en' })).toEqual({
+    expect(getStructuredData({ page: OTHER_PAGE, language: 'en' })).toEqual({
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'WebPage',
-          '@id': 'https://issoufi.fr/en/experiences',
-          url: 'https://issoufi.fr/en/experiences',
-          name: 'Experience - ADAM Issoufi',
+          '@id': 'https://issoufi.fr/en/404',
+          url: 'https://issoufi.fr/en/404',
+          name: 'Page not found - ADAM Issoufi',
           inLanguage: 'en',
           isPartOf: { '@id': 'https://issoufi.fr/en/#website' },
           about: { '@id': 'https://issoufi.fr/#person' },
@@ -139,19 +150,18 @@ describe('getStructuredData', () => {
     const declaredIds = LANGUAGES.map(
       language => getPageNode(getStructuredData({ page: HOME_PAGE, language })).mainEntity?.['@id'],
     );
-    const referredIds = getPageFiles()
-      .filter(({ page }) => page !== HOME_PAGE)
-      .map(({ page, language }) => getPageNode(getStructuredData({ page, language })).about);
+    const referredIds = LANGUAGES.map(
+      language => getPageNode(getStructuredData({ page: OTHER_PAGE, language })).about,
+    );
 
     expect(declaredIds).toEqual(LANGUAGES.map(() => PERSON_ID));
-    expect(referredIds).toHaveLength(getPageFiles().length - LANGUAGES.length);
     referredIds.forEach(reference => expect(reference).toEqual({ '@id': PERSON_ID }));
   });
 
   describe('edge cases', () => {
     it('describes a page in the default language without a language', () => {
-      expect(getStructuredData({ page: PROJECTS_PAGE })).toEqual(
-        getStructuredData({ page: PROJECTS_PAGE, language: 'fr' }),
+      expect(getStructuredData({ page: OTHER_PAGE })).toEqual(
+        getStructuredData({ page: OTHER_PAGE, language: 'fr' }),
       );
     });
 

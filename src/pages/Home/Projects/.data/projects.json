@@ -1,0 +1,124 @@
+{
+  "projects": [
+    {
+      "id": 1,
+      "nameKey": "chess",
+      "typeKey": "webApp",
+      "thumbnails": [
+        {
+          "url": "/chess-480.webp",
+          "width": 480,
+          "height": 300
+        },
+        {
+          "url": "/chess-720.webp",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "url": "/chess-960.webp",
+          "width": 960,
+          "height": 600
+        },
+        {
+          "url": "/chess-1200.webp",
+          "width": 1200,
+          "height": 750
+        }
+      ],
+      "url": "https://chess.issoufi.fr/",
+      "githubUrl": "https://github.com/AIssoufi/chess",
+      "technologies": ["JavaScript", "Gulp", "Mocha", "Babel"]
+    },
+    {
+      "id": 3,
+      "nameKey": "connectFour",
+      "typeKey": "webApp",
+      "thumbnails": [
+        {
+          "url": "/connect-four-480.webp",
+          "width": 480,
+          "height": 300
+        },
+        {
+          "url": "/connect-four-720.webp",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "url": "/connect-four-960.webp",
+          "width": 960,
+          "height": 600
+        },
+        {
+          "url": "/connect-four-1200.webp",
+          "width": 1200,
+          "height": 750
+        }
+      ],
+      "url": "https://connect-four.issoufi.fr/",
+      "githubUrl": "https://github.com/AIssoufi/connect-four",
+      "technologies": ["Express", "Swagger"]
+    },
+    {
+      "id": 2,
+      "nameKey": "audioPluginStore",
+      "typeKey": "webApp",
+      "thumbnails": [
+        {
+          "url": "/pedalboards-480.webp",
+          "width": 480,
+          "height": 300
+        },
+        {
+          "url": "/pedalboards-720.webp",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "url": "/pedalboards-960.webp",
+          "width": 960,
+          "height": 600
+        },
+        {
+          "url": "/pedalboards-1120.webp",
+          "width": 1120,
+          "height": 700
+        }
+      ],
+      "url": "https://pedalboards.issoufi.fr/",
+      "githubUrl": "https://github.com/AIssoufi/pedalboards",
+      "technologies": ["React", "Redux", "Express", "Vite", "Cloudflare Workers"]
+    },
+    {
+      "id": 4,
+      "nameKey": "calculator",
+      "typeKey": "webApp",
+      "thumbnails": [
+        {
+          "url": "/calculatrice-480.webp",
+          "width": 480,
+          "height": 302
+        },
+        {
+          "url": "/calculatrice-720.webp",
+          "width": 720,
+          "height": 453
+        },
+        {
+          "url": "/calculatrice-960.webp",
+          "width": 960,
+          "height": 604
+        },
+        {
+          "url": "/calculatrice-1200.webp",
+          "width": 1200,
+          "height": 755
+        }
+      ],
+      "url": "https://calculator.issoufi.fr/",
+      "githubUrl": "https://github.com/AIssoufi/calculator",
+      "technologies": ["React", "Redux"]
+    }
+  ]
+}

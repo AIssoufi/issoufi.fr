@@ -33,3 +33,21 @@ export const listUniqueNonBlankStrings = (values: unknown): string[] => {
 
   return [...new Set(values.filter(isNonBlankString))];
 };
+
+/** Opening or closing tag of a translation, such as `<accent>` or `</accent>`. */
+const TRANSLATION_TAG_PATTERN = /<\/?[a-z][a-z0-9-]*>/gi;
+
+/**
+ * Reads a translation that marks some of its words with tags for `Trans`, such as the accent of
+ * the job title, as plain text: what screen readers read of it, which a page title, the structured
+ * data or an image writes.
+ *
+ * @param text - Translation to read.
+ * @returns The text without its tags, or an empty string when it is not a string.
+ *
+ * @example
+ * removeTranslationTags('Développeur fullstack <accent>senior</accent>');
+ * // 'Développeur fullstack senior'
+ */
+export const removeTranslationTags = (text: unknown): string =>
+  typeof text === 'string' ? text.replace(TRANSLATION_TAG_PATTERN, '') : '';

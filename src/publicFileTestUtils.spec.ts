@@ -118,14 +118,14 @@ describe('readWebpSize', () => {
 
 describe('readPublicWebpSize', () => {
   it('reads the size of a WebP image of public/', () => {
-    expect(readPublicWebpSize('/home.webp')).toEqual({ width: 1650, height: 1100 });
+    expect(readPublicWebpSize('/chess-1200.webp')).toEqual({ width: 1200, height: 750 });
   });
 
   it('reads no size from a file of public/ that is not a WebP image', () => {
     expect(readPublicWebpSize('/robots.txt')).toBeNull();
   });
 
-  it.each(['/missing-screenshot.webp', 'home.webp', '/../package.json', '', undefined, 42])(
+  it.each(['/missing-screenshot.webp', 'chess-1200.webp', '/../package.json', '', undefined, 42])(
     'reads no size from %j, which names no file of public/',
     url => {
       expect(readPublicWebpSize(url)).toBeNull();

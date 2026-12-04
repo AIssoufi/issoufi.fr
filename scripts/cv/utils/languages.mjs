@@ -24,7 +24,7 @@ import { buildCvContent } from './content.mjs';
  * @property {string} siteUrl - Origin of the site, `SITE_URL`, whose domain the CV writes.
  * @property {string} linkedInUrl - LinkedIn profile of the site owner, `LINKEDIN_PROFILE_URL`.
  * @property {any} cvData - Data of the CV, `scripts/cv/.data/cv.json`.
- * @property {any} experiences - Companies of `src/pages/Experiences/.data/experiences.json`.
+ * @property {any} experiences - Companies of `src/pages/Home/Experiences/.data/experiences.json`.
  * @property {number} years - Years of experience of the author, `getYearsOfExperience()` of
  * `src/utils/career.ts` on the day of the generation.
  */

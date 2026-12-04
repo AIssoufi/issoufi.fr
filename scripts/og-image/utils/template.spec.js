@@ -1,13 +1,12 @@
 import { en } from '../../../src/i18n/en.ts';
 import { fr } from '../../../src/i18n/fr.ts';
-import { NON_BREAKING_SPACE } from '../../../src/pages/Home/SplitWords/constants.ts';
 import { theme } from '../../../src/theme/theme.ts';
 import { SITE_URL } from '../../../src/utils/pages.ts';
 import { getFirstFontFamily, listFontsInUse } from '../../utils/fonts.mjs';
 import { getHomeTexts } from '../../utils/home-texts.mjs';
 import { hasUnresolvedValue } from '../../utils/html.mjs';
-import { FONTS_IN_USE, TECHNOLOGY_SEPARATOR } from '../constants.mjs';
-import { renderOgImageHtml, renderOgImageStyles } from './template.mjs';
+import { FONTS_IN_USE } from '../constants.mjs';
+import { renderJobTitle, renderOgImageHtml, renderOgImageStyles } from './template.mjs';
 
 const texts = getHomeTexts({ translations: fr, siteUrl: SITE_URL });
 const styles = renderOgImageStyles(theme);
@@ -15,15 +14,53 @@ const params = {
   language: 'fr',
   texts,
   styles,
-  backgroundImageUrl: 'data:image/webp;base64,UklGR',
-  fontFaceStyles:
-    "@font-face { font-family: 'Montserrat'; src: url('data:font/woff2;base64,d09G'); }",
-  particlesSvg: '<svg id="particles"></svg>',
+  fontFaceStyles: "@font-face { font-family: 'Inter'; src: url('data:font/woff2;base64,d09G'); }",
 };
 
 /** Parses the rendered page, to query it like a browser does. */
 const renderDocument = (overrides = {}) =>
   new DOMParser().parseFromString(renderOgImageHtml({ ...params, ...overrides }), 'text/html');
+
+/** Text of each element of the page that the selector finds, in order. */
+const getTexts = ({ page, selector }) =>
+  [...page.querySelectorAll(selector)].map(({ textContent }) => textContent);
+
+/** Families that the style sheet writes, and the weights that it writes with each of them. */
+const FONT_RULE_PATTERN = /font-family: ([^;]+);(?:\s+font-size: [^;]+;)?\s+font-weight: (\d+);/g;
+
+describe('renderJobTitle', () => {
+  it('draws the words between the accent tags in the accent', () => {
+    expect(renderJobTitle('Développeur fullstack <accent>senior</accent>')).toBe(
+      'Développeur fullstack <span class="accent">senior</span>',
+    );
+  });
+
+  it('draws every accent of the title', () => {
+    expect(renderJobTitle('<accent>A</accent> b <accent>c d</accent>')).toBe(
+      '<span class="accent">A</span> b <span class="accent">c d</span>',
+    );
+  });
+
+  it('writes a title without accent as it is', () => {
+    expect(renderJobTitle('Fullstack developer')).toBe('Fullstack developer');
+  });
+
+  it.each([
+    ['an unclosed tag', 'Développeur <accent>senior', 'Développeur &lt;accent&gt;senior'],
+    ['another tag', '<b>senior</b>', '&lt;b&gt;senior&lt;/b&gt;'],
+    [
+      'markup inside the accent',
+      '<accent><img src=x></accent>',
+      '<span class="accent">&lt;img src=x&gt;</span>',
+    ],
+  ])('escapes %s', (_, jobTitle, expected) => {
+    expect(renderJobTitle(jobTitle)).toBe(expected);
+  });
+
+  it.each([undefined, null, 42, {}])('writes nothing for %j, not a string', jobTitle => {
+    expect(renderJobTitle(jobTitle)).toBe('');
+  });
+});
 
 describe('renderOgImageStyles', () => {
   it('sizes the page to the image', () => {
@@ -31,16 +68,17 @@ describe('renderOgImageStyles', () => {
     expect(styles).toContain('height: 630px;');
   });
 
-  it('uses the fonts, colors, line heights, radius and glow of the theme', () => {
-    expect(styles).toContain(`font-family: ${theme.fonts.body};`);
-    expect(styles).toContain(`font-family: ${theme.fonts.display};`);
-    expect(styles).toContain(`background-color: ${theme.colors['shade-a80']};`);
-    expect(styles).toContain(`color: ${theme.colors['accent-soft']};`);
-    expect(styles).toContain(`color: ${theme.colors['foreground-secondary']};`);
+  it('draws the identity in the fonts, colors, radii and borders of the theme', () => {
+    expect(styles).toContain(`font-family: ${theme.fonts.heading};`);
+    expect(styles).toContain(`font-family: ${theme.fonts.mono};`);
+    expect(styles).toContain(`background-color: ${theme.colors.background};`);
+    expect(styles).toContain(`color: ${theme.colors.foreground};`);
+    expect(styles).toContain(`color: ${theme.colors['foreground-soft']};`);
+    expect(styles).toContain(`color: ${theme.colors['accent-foreground']};`);
     expect(styles).toContain(`background-color: ${theme.colors.accent};`);
-    expect(styles).toContain(`line-height: ${theme.lineHeights[120]};`);
+    expect(styles).toContain(`letter-spacing: ${theme.letterSpacings.display};`);
     expect(styles).toContain(`border-radius: ${theme.radii.pill};`);
-    expect(styles).toContain(`box-shadow: ${theme.shadows.accentGlowStrong};`);
+    expect(styles).toContain(`border: ${theme.borderWidths.thick} solid;`);
   });
 
   it('resolves every token of the theme of the site', () => {
@@ -48,23 +86,25 @@ describe('renderOgImageStyles', () => {
   });
 
   it.each([
-    ['a renamed shadow', { shadows: {} }],
-    ['a missing color', { colors: { ...theme.colors, 'shade-a80': undefined } }],
+    ['a renamed radius', { radii: {} }],
+    ['a missing color', { colors: { ...theme.colors, 'accent-foreground': undefined } }],
     ['missing line heights', { lineHeights: {} }],
+    ['missing border widths', { borderWidths: {} }],
   ])('shows %s as an unresolved value', (_, overrides) => {
     expect(hasUnresolvedValue(renderOgImageStyles({ ...theme, ...overrides }))).toBe(true);
   });
 
-  it('only uses font weights that the font check loads', () => {
-    const weights = [...styles.matchAll(/font-weight: (\d+);/g)].map(([, weight]) => weight);
+  it('only uses the fonts and weights that the font check loads', () => {
+    const fonts = [...styles.matchAll(FONT_RULE_PATTERN)];
     const checkedFonts = listFontsInUse({ theme, fontsInUse: FONTS_IN_USE });
-    const bodyFamily = getFirstFontFamily(theme.fonts.body);
 
-    expect(weights.length).toBeGreaterThan(0);
-    weights.forEach(weight => expect(checkedFonts).toContain(`${weight} 16px "${bodyFamily}"`));
+    expect(fonts).toHaveLength(3);
+    fonts.forEach(([, stack, weight]) => {
+      expect(checkedFonts).toContain(`${weight} 16px "${getFirstFontFamily(stack)}"`);
+    });
   });
 
-  it('leaves the background photo to the page', () => {
+  it('loads no file, which the page could not reach', () => {
     expect(styles).not.toContain('url(');
   });
 });
@@ -88,32 +128,39 @@ describe('renderOgImageHtml', () => {
     expect(renderOgImageHtml(params)).not.toMatch(/https?:\/\//);
   });
 
-  it('writes every text of the home page', () => {
+  it('writes every text of the identity, in its order', () => {
     const page = renderDocument();
 
-    expect(page.querySelector('.logo').textContent).toBe('AI');
-    expect(page.querySelector('.name').textContent).toBe('ADAM Issoufi');
-    expect(page.querySelector('h1').textContent).toBe('Développeur Fullstack');
-    expect(page.querySelector('.stack').textContent).toBe(
-      `Node.js${TECHNOLOGY_SEPARATOR} TypeScript${TECHNOLOGY_SEPARATOR} React`,
-    );
-    expect(page.querySelector('.subtitle').textContent).toBe(
-      `SaaS, site e-commerce, site vitrine et design${NON_BREAKING_SPACE}system`,
-    );
-    expect(page.querySelector('.site').textContent).toBe('issoufi.fr');
+    expect(getTexts({ page, selector: '.location, .name, h1, .technology, .site' })).toEqual([
+      'Paris, France',
+      'ADAM Issoufi',
+      'Développeur fullstack senior',
+      'Node.js',
+      'TypeScript',
+      'React',
+      'issoufi.fr',
+    ]);
   });
 
-  it('writes the texts of the home page in English', () => {
+  it('draws the accent of the job title in the accent color', () => {
+    expect(getTexts({ page: renderDocument(), selector: 'h1 .accent' })).toEqual(['senior']);
+  });
+
+  it('writes the texts of the identity in English', () => {
     const page = renderDocument({
       language: 'en',
       texts: getHomeTexts({ translations: en, siteUrl: SITE_URL }),
     });
 
-    expect(page.querySelector('.name').textContent).toBe('ADAM Issoufi');
-    expect(page.querySelector('h1').textContent).toBe('Fullstack Developer');
-    expect(page.querySelector('.subtitle').textContent).toBe(
-      `SaaS, e-commerce sites, showcase sites and design${NON_BREAKING_SPACE}systems`,
-    );
+    expect(page.querySelector('h1').textContent).toBe('Senior fullstack developer');
+    expect(getTexts({ page, selector: 'h1 .accent' })).toEqual(['Senior']);
+  });
+
+  it('hides the dot before the city from screen readers', () => {
+    const dot = renderDocument().querySelector('.location .dot');
+
+    expect(dot.getAttribute('aria-hidden')).toBe('true');
+    expect(dot.textContent).toBe('');
   });
 
   it.each(['fr', 'en'])('names the language %s of the texts', language => {
@@ -136,57 +183,22 @@ describe('renderOgImageHtml', () => {
     expect(page.querySelector('script')).toBeNull();
   });
 
-  it('writes each technology under the job title, in the order of the home page', () => {
-    const technologies = [...renderDocument().querySelectorAll('.stack .technology')];
-
-    expect(technologies.map(({ textContent }) => textContent)).toEqual([
+  it('writes each technology in a tag, in the order of the site', () => {
+    expect(getTexts({ page: renderDocument(), selector: '.stack .technology' })).toEqual([
       'Node.js',
       'TypeScript',
       'React',
     ]);
   });
 
-  it('separates the technologies with dots that screen readers skip', () => {
-    const separators = [...renderDocument().querySelectorAll('.stack .separator')];
-
-    expect(separators).toHaveLength(2);
-    separators.forEach(separator => {
-      expect(separator.textContent).toBe(TECHNOLOGY_SEPARATOR);
-      expect(separator.getAttribute('aria-hidden')).toBe('true');
-    });
-  });
-
-  it('writes a single technology without separator', () => {
-    const page = renderDocument({ texts: { ...texts, stack: ['React'] } });
-
-    expect(page.querySelector('.stack').textContent).toBe('React');
-    expect(page.querySelector('.separator')).toBeNull();
-  });
-
   it.each([[[]], [undefined], [null], ['React'], [{}]])(
-    'leaves the line of technologies empty when they are %j',
+    'writes no technology when they are %j',
     stack => {
       const page = renderDocument({ texts: { ...texts, stack } });
 
-      expect(page.querySelector('.stack').textContent).toBe('');
+      expect(page.querySelector('.stack').children).toHaveLength(0);
     },
   );
-
-  it('freezes the shimmer of each word of the job title where the first image had it', () => {
-    const words = [...renderDocument().querySelectorAll('h1 .word')];
-
-    expect(words.map(({ textContent }) => textContent)).toEqual(['Développeur', 'Fullstack']);
-    expect(words.map(word => word.style.backgroundPositionX)).toEqual(['-25%', '52%']);
-  });
-
-  it('keeps the shimmer away from the words after the second one', () => {
-    const page = renderDocument({ texts: { ...texts, jobTitle: 'One Two Three Four' } });
-    const positions = [...page.querySelectorAll('h1 .word')].map(
-      word => word.style.backgroundPositionX,
-    );
-
-    expect(positions.slice(2)).toEqual(['-25%', '-25%']);
-  });
 
   it.each([undefined, null, 42, {}])(
     'leaves the style of the fonts empty when it is %j, not a string',
@@ -197,41 +209,26 @@ describe('renderOgImageHtml', () => {
     },
   );
 
-  it('shows the background photo', () => {
-    const page = renderDocument();
-
-    expect(page.body.style.backgroundImage).toBe(`url("${params.backgroundImageUrl}")`);
-  });
-
-  it('draws the particles above the darkened photo and under the texts', () => {
-    const layers = [...renderDocument().body.children].map(element => element.className);
-
-    expect(layers).toEqual(['layer shade', 'layer', 'logo', 'layer']);
-    expect(renderDocument().querySelector('#particles')).not.toBeNull();
-  });
-
   it('escapes the texts, so a translation cannot break the page', () => {
     const page = renderDocument({
       texts: {
         ...texts,
-        subtitle: '<img src=x onerror=alert(1)> & co',
+        location: '<img src=x onerror=alert(1)> & co',
         name: 'A "quoted" name',
+        jobTitle: '<script>x</script> <accent><b>bold</b></accent>',
         stack: ['<b>Node.js</b>', 'C & C++'],
       },
     });
 
-    expect(page.querySelector('.subtitle').textContent).toBe('<img src=x onerror=alert(1)> & co');
-    expect(page.querySelector('.subtitle img')).toBeNull();
-    expect(page.querySelector('.name').textContent).toBe('A "quoted" name');
-    expect(
-      [...page.querySelectorAll('.stack .technology')].map(({ textContent }) => textContent),
-    ).toEqual(['<b>Node.js</b>', 'C & C++']);
-    expect(page.querySelector('.stack b')).toBeNull();
-  });
-
-  it('escapes the URL of the background photo', () => {
-    const page = renderDocument({ backgroundImageUrl: 'data:image/webp;base64,A\')"><script>' });
-
+    expect(page.querySelector('.location').textContent).toBe('<img src=x onerror=alert(1)> & co');
+    expect(page.querySelector('img')).toBeNull();
     expect(page.querySelector('script')).toBeNull();
+    expect(page.querySelector('b')).toBeNull();
+    expect(page.querySelector('.name').textContent).toBe('A "quoted" name');
+    expect(page.querySelector('h1').textContent).toBe('<script>x</script> <b>bold</b>');
+    expect(getTexts({ page, selector: '.stack .technology' })).toEqual([
+      '<b>Node.js</b>',
+      'C & C++',
+    ]);
   });
 });
