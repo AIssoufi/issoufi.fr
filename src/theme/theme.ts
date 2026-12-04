@@ -82,6 +82,19 @@ const colors = {
   'forced-active': systemColors.highlight,
   /** Icon of a button in forced colors mode, as its text. */
   'forced-icon': systemColors.buttonText,
+  /**
+   * Colors of the CV, which `pnpm cv` prints in dark ink on white paper, the reverse of the site,
+   * with the plum of its first design: kept apart from the colors of the pages, so that the site
+   * can change its own without changing the PDF.
+   */
+  'cv-paper': palette.white,
+  'cv-ink': palette.black,
+  /** Translucent ink of the CV: its body text, then its dates and places. */
+  ...alphaVariants({ name: 'cv-ink', rgb: rgb.black, opacities: [65, 80] as const }),
+  /** Name, technologies of the header, section titles, companies, icons and bullet dots. */
+  'cv-accent': palette.plum,
+  /** Rule under each section title of the CV. */
+  'cv-rule': palette.pink,
 } as const;
 
 /**
@@ -174,6 +187,11 @@ export const theme = {
      */
     display: fontFamilies.sairaStencilOne,
     code: fontFamilies.sourceCodePro,
+    /**
+     * Font of the CV, which `pnpm cv` prints from the static files of `scripts/cv/fonts/`, apart
+     * from the fonts of the pages.
+     */
+    cv: fontFamilies.montserrat,
   },
   fontSizes: {
     ...fontSizes,

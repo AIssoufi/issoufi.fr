@@ -41,7 +41,7 @@ describe.each(contents.map(content => [content.language, content]))(
         maxPages: CV_MAX_PAGES,
         texts: listCvTexts(content),
         links: listCvLinks(content),
-        fontFamily: getFirstFontFamily(theme.fonts.body),
+        fontFamily: getFirstFontFamily(theme.fonts.cv),
         info: listCvPdfInfo(content),
       });
 

@@ -94,7 +94,7 @@ export const CV_ICON_FILES = {
 export const FONT_FORMAT = 'truetype';
 
 /** Font of the theme that the CV uses, in each weight of {@link CV_FONT_FILES}. */
-export const FONTS_IN_USE = [{ font: 'body', weights: Object.keys(CV_FONT_FILES) }];
+export const FONTS_IN_USE = [{ font: 'cv', weights: Object.keys(CV_FONT_FILES) }];
 
 /**
  * Scale of the images of the pages that `pnpm cv:audit` draws, to the size of the page in CSS

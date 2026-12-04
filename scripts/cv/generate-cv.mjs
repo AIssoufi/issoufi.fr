@@ -128,7 +128,7 @@ const styles = renderCvStyles(theme);
 // The theme is read untyped: a renamed token shows as undefined
 if (hasUnresolvedValue(styles)) throw new Error('A design token of the CV is missing');
 
-const fontFamily = getFirstFontFamily(theme.fonts.body);
+const fontFamily = getFirstFontFamily(theme.fonts.cv);
 const fontFaces = renderFontFaces({
   family: fontFamily,
   faces: Object.entries(CV_FONT_FILES).map(([weight, fileName]) => ({
