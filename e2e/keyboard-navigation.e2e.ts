@@ -59,31 +59,31 @@ const expectTabToFocus = async ({ page, element }: ExpectTabToFocusParams) => {
   await expect(element).toBeFocused();
 };
 
-/** Parameters of {@link getActionLinks}. */
-interface GetActionLinksParams {
+/** Parameters of {@link getLanguageLinks} and {@link getActionLinks}. */
+interface GetHeaderLinksParams {
   /** Header of the page, the `banner` landmark. */
   header: Locator;
   /** Translations of the language of the page. */
   translations: Translations;
 }
 
+/** Links of the language toggle of the header, in the order of the languages. */
+const getLanguageLinks = ({ header, translations }: GetHeaderLinksParams) => {
+  const languageToggle = header.getByRole('group', { name: translations.langToggle.label });
+  return LANGUAGES.map(language =>
+    languageToggle.getByRole('link', { name: LANGUAGE_NAMES[language] }),
+  );
+};
+
 /**
  * Links of the actions of the header, in their order: the CV, then the profiles, each named by
- * its label and the notice that it opens a new tab, then the links of the language toggle under
- * them, in the order of the languages.
+ * its label and the notice that it opens a new tab.
  */
-const getActionLinks = ({ header, translations }: GetActionLinksParams) => {
-  const languageToggle = header.getByRole('group', { name: translations.langToggle.label });
-
-  return [
-    header.getByRole('link', { name: translations.cv.download, exact: true }),
-    header.getByRole('link', { name: translations.profiles.github }),
-    header.getByRole('link', { name: translations.profiles.linkedIn }),
-    ...LANGUAGES.map(language =>
-      languageToggle.getByRole('link', { name: LANGUAGE_NAMES[language] }),
-    ),
-  ];
-};
+const getActionLinks = ({ header, translations }: GetHeaderLinksParams) => [
+  header.getByRole('link', { name: translations.cv.download, exact: true }),
+  header.getByRole('link', { name: translations.profiles.github }),
+  header.getByRole('link', { name: translations.profiles.linkedIn }),
+];
 
 for (const language of LANGUAGES) {
   const translations = TRANSLATIONS[language];
@@ -130,10 +130,14 @@ for (const language of LANGUAGES) {
           page,
           element: page.getByRole('link', { name: translations.skipLink.text }),
         });
-        // The menu, then the actions and the language toggle at the bottom of the column, in the
-        // order of reading: the buttons of the actions share rows, and so do the languages
+        // The language toggle at the top of the column, then the menu, then the actions at its
+        // bottom, in the order of reading: the languages share a row, and so do the action buttons
         let previousBox: ScreenBox | null = null;
-        for (const element of [...sectionLinks, ...getActionLinks({ header, translations })]) {
+        for (const element of [
+          ...getLanguageLinks({ header, translations }),
+          ...sectionLinks,
+          ...getActionLinks({ header, translations }),
+        ]) {
           await expectTabToFocus({ page, element });
           const box = await element.boundingBox();
           if (previousBox) {
@@ -155,7 +159,7 @@ for (const language of LANGUAGES) {
     test.describe(`in ${language}, on a ${width} px wide screen`, () => {
       test.use({ viewport: { width, height: SCREEN_HEIGHT_PX } });
 
-      test('Tab reaches the burger button, skips the closed menu, then reaches the actions, the languages and the content', async ({
+      test('Tab reaches the languages and the burger button, skips the closed menu, then reaches the actions and the content', async ({
         page,
       }) => {
         await openPage({ page, route: homeRoute });
@@ -165,11 +169,11 @@ for (const language of LANGUAGES) {
           page,
           element: page.getByRole('link', { name: translations.skipLink.text }),
         });
-        await expectTabToFocus({
-          page,
-          element: header.getByRole('button', { name: translations.burgerMenu.open }),
-        });
-        for (const element of getActionLinks({ header, translations })) {
+        for (const element of [
+          ...getLanguageLinks({ header, translations }),
+          header.getByRole('button', { name: translations.burgerMenu.open }),
+          ...getActionLinks({ header, translations }),
+        ]) {
           await expectTabToFocus({ page, element });
         }
 

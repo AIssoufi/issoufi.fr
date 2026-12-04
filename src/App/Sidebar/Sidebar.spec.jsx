@@ -71,8 +71,15 @@ const getPageLink = () => screen.getByRole('link', { name: 'Page link' });
 /** Inline overflow of the root element, which locks the page while the menu covers it. */
 const getRootOverflow = () => document.documentElement.style.overflow;
 
-/** Elements of the page that the open menu covers: the actions of the header and the page. */
-const getCoveredElements = () => [getCvLink(), getPageLink()];
+/**
+ * Elements of the page that the open menu covers: the language toggle and the actions of the
+ * header, and the page.
+ */
+const getCoveredElements = () => [
+  screen.getByRole('link', { name: 'EN – English' }),
+  getCvLink(),
+  getPageLink(),
+];
 
 /**
  * Shows the closed menu as the desktop media query does: jsdom ignores the media queries of the
@@ -112,29 +119,41 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: /^LinkedIn/ })).toBeInTheDocument();
   });
 
-  it('shows the language toggle under the actions, as wide as its links', () => {
+  it('shows the language toggle on the row of the location badge, before the name and the menu', () => {
     renderSidebar();
 
     const toggle = within(screen.getByTestId('sidebar')).getByRole('group', { name: 'Langue' });
-    expect(getCvLink().compareDocumentPosition(toggle)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const location = screen.getByText('Paris, France');
+    expect(toggle.parentElement).toBe(location.parentElement);
+    expect(location.compareDocumentPosition(toggle)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(toggle.compareDocumentPosition(screen.getByText('Issoufi ADAM'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(toggle.compareDocumentPosition(getNavigation())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(within(toggle).getByRole('link', { name: 'EN – English' })).toHaveAttribute(
       'href',
       '/en/',
     );
-    expect(declaredStyle({ element: toggle, property: 'align-self' })).toBe('flex-start');
   });
 
-  it('leaves room around the language toggle for its finger targets, in line with the menu labels on desktop', () => {
+  it('keeps the language toggle out of the menu that the burger button opens', () => {
     renderSidebar();
 
     const toggle = screen.getByRole('group', { name: 'Langue' });
-    expect(declaredStyle({ element: toggle.parentElement, property: 'gap' })).toBe(theme.space[20]);
-    expect(declaredStyle({ element: toggle, property: 'padding-left' })).toBe('');
+    expect(getNavigation()).not.toContainElement(toggle);
+    expect(getControls()).not.toContainElement(toggle);
+  });
+
+  it('keeps the language toggle as far in from the right edge of the column on desktop as the menu labels stand from its left edge, which leaves room for its finger targets', () => {
+    renderSidebar();
+
+    const toggle = screen.getByRole('group', { name: 'Langue' });
+    expect(declaredStyle({ element: toggle, property: 'padding-right' })).toBe('');
     expect(
-      declaredStyle({ element: toggle, property: 'padding-left', media: DESKTOP_MEDIA_QUERY }),
+      declaredStyle({ element: toggle, property: 'padding-right', media: DESKTOP_MEDIA_QUERY }),
     ).toBe(
       serializeCssValue({
-        property: 'padding-left',
+        property: 'padding-right',
         value: `calc(${theme.space[14]} + ${theme.borderWidths.thin})`,
       }),
     );

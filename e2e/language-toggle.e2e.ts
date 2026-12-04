@@ -59,10 +59,52 @@ for (const { viewport, hasTouch } of LANGUAGE_TOGGLE_SCREENS) {
 }
 
 // On desktop, the header is a column that stays in place while the sections scroll beside it:
-// only a real browser lays it out, and tells whether the toggle at its bottom stays on screen
+// only a real browser lays it out, and tells where the toggle at its top stands, and whether it
+// stays on screen
 for (const viewport of PINNED_LANGUAGE_TOGGLE_SCREENS) {
   test.describe(`on a ${viewport.width} × ${viewport.height} px screen`, () => {
     test.use({ viewport, reducedMotion: 'reduce' });
+
+    test('the toggle stands at the end of the row of the location badge, as far in from the right edge of the column as the menu labels from its left edge', async ({
+      page,
+    }) => {
+      await page.goto(HOME_ROUTE);
+      const translations = TRANSLATIONS[DEFAULT_LANGUAGE];
+      const header = page.getByRole('banner');
+      const badge = header.getByText(translations.identity.location, { exact: true });
+      const toggle = header.getByRole('group', { name: translations.langToggle.label });
+      const sectionLink = header.getByRole('navigation').getByRole('link').first();
+
+      const [badgeBox, toggleBox, lastLanguageBox, sectionBox, numberBox] = await Promise.all(
+        [
+          badge,
+          toggle,
+          toggle.getByRole('link').last(),
+          // The links of the menu span the column, and their numbers start its labels
+          sectionLink,
+          sectionLink.locator('[aria-hidden="true"]'),
+        ].map(locator => locator.boundingBox()),
+      );
+      if (!badgeBox || !toggleBox || !lastLanguageBox || !sectionBox || !numberBox) {
+        throw new Error('The header misses its badge, its language toggle or its menu');
+      }
+
+      const getMiddle = ({ y, height }: { y: number; height: number }) => y + height / 2;
+      expect(getMiddle(toggleBox), 'middle of the toggle, against the badge').toBeCloseTo(
+        getMiddle(badgeBox),
+        0,
+      );
+      expect(toggleBox.x, 'left edge of the toggle, after the badge').toBeGreaterThan(
+        badgeBox.x + badgeBox.width,
+      );
+      const labelInset = numberBox.x - sectionBox.x;
+      const languageInset =
+        sectionBox.x + sectionBox.width - (lastLanguageBox.x + lastLanguageBox.width);
+      expect(languageInset, 'space after the last language, in the column').toBeCloseTo(
+        labelInset,
+        0,
+      );
+    });
 
     test('the toggle stays on screen from the top of the home page down to its footer', async ({
       page,
