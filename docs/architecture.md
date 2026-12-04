@@ -9,7 +9,7 @@ The build also writes one HTML file per page and language, so that search engine
 - French at the root (`/`), English under `/en/`. A section is a fragment of the URL (`/en/#projects`).
 - The former pages of the projects and the experiences redirect with a 301 to their section (`/projects` to `/#projects`, `public/_redirects`), since shared links and search engines still point to them. The app itself knows no such path.
 - The paths match with case, as Cloudflare serves the files: `/EN/` shows the not found page, in French.
-- The language toggle, under the buttons of the header, which stays on screen on desktop, opens the home page in the other language at the same section, and remembers the choice for the root URL.
+- The language toggle, at the end of the row of the location badge at the top of the header, which stays on screen on desktop, opens the home page in the other language at the same section, and remembers the choice for the root URL.
 - The texts live in `src/i18n/fr/` and `en/`: the type-check refuses a text missing from either.
   Those of the app sit in `app.ts`; the full texts of the experiences, which only the CV prints, in `experiences.ts`.
   `src/i18n/fr.ts` and `en.ts` gather every text, for the tests and the scripts.

@@ -4,7 +4,6 @@ import { useLocation } from 'react-router';
 import { HOME_SECTION_IDS } from '../../constants/sections.ts';
 import { useMediaQuery } from '../../hooks/useMediaQuery/index.ts';
 import { getPage, HOME_PAGE } from '../../utils/pages.ts';
-import Actions from './Actions/index.ts';
 import BurgerMenu from './BurgerMenu/index.ts';
 import { DESKTOP_MEDIA_QUERY, MOBILE_MENU_ID } from './constants.ts';
 import { useEscapeKey } from './hooks/useEscapeKey/index.ts';
@@ -12,7 +11,7 @@ import { useInertOutside } from './hooks/useInertOutside/index.ts';
 import { useScrollLock } from './hooks/useScrollLock/index.ts';
 import SectionNav from './SectionNav/index.ts';
 import { useActiveSection } from './SectionNav/hooks/useActiveSection/index.ts';
-import { SidebarEnd, SidebarIdentity, SidebarLangToggle, Wrapper } from './Sidebar.styled.ts';
+import { SidebarActions, SidebarIdentity, SidebarLangToggle, Wrapper } from './Sidebar.styled.ts';
 
 /** Props of {@link Sidebar}. */
 interface SidebarProps {
@@ -21,14 +20,14 @@ interface SidebarProps {
 }
 
 /**
- * Header of every page: the identity of the site owner, the menu of the sections of the home page,
- * then the buttons that download the CV and open the GitHub and LinkedIn profiles, and the language
- * toggle under them (see `LangToggle`). On desktop, it is the left column of the page, as high as
- * the screen, which stays in place while the sections scroll beside it, so the toggle stays on
- * screen. Below, it sits at the top of the page, and the menu hides behind a burger
- * button at the top right corner of the screen. On the home page, the menu marks the section on
- * screen (see {@link useActiveSection}); elsewhere, it marks none. Must be rendered inside a
- * router.
+ * Header of every page: the identity of the site owner, with the language toggle (see `LangToggle`)
+ * at the end of the row of its location badge, the menu of the sections of the home page, then the
+ * buttons that download the CV and open the GitHub and LinkedIn profiles. On desktop, it is the
+ * left column of the page, as high as the screen, which stays in place while the sections scroll
+ * beside it, so the toggle stays on screen. Below, it sits at the top of the page, and the menu
+ * hides behind a burger button at the top right corner of the screen, beside the toggle. On the
+ * home page, the menu marks the section on screen (see {@link useActiveSection}); elsewhere, it
+ * marks none. Must be rendered inside a router.
  *
  * Owns the open state of the menu below desktop, and closes it when one of its links is followed
  * and when the screen grows to the desktop layout, as when a tablet is rotated. The burger button
@@ -76,7 +75,7 @@ const Sidebar = ({ testId }: SidebarProps) => {
   return (
     <Wrapper data-testid={testId}>
       <div>
-        <SidebarIdentity />
+        <SidebarIdentity besideLocation={<SidebarLangToggle />} />
         <div ref={controlsRef}>
           <BurgerMenu
             ref={burgerRef}
@@ -93,10 +92,7 @@ const Sidebar = ({ testId }: SidebarProps) => {
           />
         </div>
       </div>
-      <SidebarEnd>
-        <Actions />
-        <SidebarLangToggle />
-      </SidebarEnd>
+      <SidebarActions />
     </Wrapper>
   );
 };

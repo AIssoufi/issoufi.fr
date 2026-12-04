@@ -1,12 +1,13 @@
 import styled, { th } from '@xstyled/styled-components';
 
+import Actions from './Actions/index.ts';
 import Identity from './Identity/index.ts';
 import LangToggle from './LangToggle/index.ts';
 
 /* At the top of the page below desktop. On desktop, a column as high as the screen, which stays in
-   place while the sections scroll beside it: the identity and the menu at its top, the actions and
-   the language toggle at its bottom. A screen too short for all of it scrolls the column, with
-   room on its sides for the focus rings, which its edges would cut */
+   place while the sections scroll beside it: the identity, with the language toggle on its first
+   row, and the menu at its top, the actions at its bottom. A screen too short for all of it scrolls
+   the column, with room on its sides for the focus rings, which its edges would cut */
 export const Wrapper = styled.header`
   padding-top: ${th.space(28)};
 
@@ -38,12 +39,7 @@ export const SidebarIdentity = styled(Identity)`
   }
 `;
 
-/* The actions, then the language toggle under them, far enough for the finger target of each link
-   of the toggle to stay off the buttons */
-export const SidebarEnd = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${th.space(20)};
+export const SidebarActions = styled(Actions)`
   margin-top: ${th.space(24)};
 
   @media (min-width: ${th('screens.desktop')}) {
@@ -51,14 +47,12 @@ export const SidebarEnd = styled.div`
   }
 `;
 
-/* As wide as its links, which the width of the column would not stretch apart. On desktop, in line
-   with the labels of the section menu, inside the padding and the border of its links: the finger
-   target of the first link reaches past its text, and the column, which scrolls there, would cut
-   it at its edge */
+/* At the end of the row of the location badge, beside the burger button below desktop. On desktop,
+   as far in from the right edge of the column as the labels of the section menu stand from its
+   left edge, inside the padding and the border of their links: the finger target of the last link
+   reaches past its text, and the column, which scrolls there, would cut it at its edge */
 export const SidebarLangToggle = styled(LangToggle)`
-  align-self: flex-start;
-
   @media (min-width: ${th('screens.desktop')}) {
-    padding-left: calc(${th.space(14)} + ${th.borderWidth('thin')});
+    padding-right: calc(${th.space(14)} + ${th.borderWidth('thin')});
   }
 `;

@@ -34,7 +34,8 @@ interface Destination {
   hash: string;
   /**
    * Whether the link sits in the menu of the sections, which hides behind the burger button on
-   * phones, rather than under the buttons of the header, which the open menu would cover.
+   * phones, rather than outside it in the header, as the language toggle, which the open menu would
+   * cover.
    */
   isInMenu: boolean;
   /** Checks that the page shows what the link leads to. */

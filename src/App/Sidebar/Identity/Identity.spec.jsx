@@ -27,6 +27,27 @@ describe('Identity', () => {
     expect(declaredStyle({ element: dot, property: 'background-color' })).toBe(colorOf('accent'));
   });
 
+  it('shows what it is given at the end of the row of the location badge, before the name', () => {
+    render(<Identity besideLocation={<button type="button">Beside</button>} />);
+
+    const beside = screen.getByRole('button', { name: 'Beside' });
+    const row = screen.getByText('Paris, France').parentElement;
+    expect(beside.parentElement).toBe(row);
+    expect(row.lastElementChild).toBe(beside);
+    expect(beside.compareDocumentPosition(screen.getByText('Issoufi ADAM'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(declaredStyle({ element: row, property: 'justify-content' })).toBe('space-between');
+    expect(declaredStyle({ element: row, property: 'flex-wrap' })).toBe('wrap');
+  });
+
+  it('leaves the location badge alone on its row when given nothing beside it', () => {
+    render(<Identity besideLocation={null} />);
+
+    const row = screen.getByText('Paris, France').parentElement;
+    expect(row.children).toHaveLength(1);
+  });
+
   it('writes the name in a paragraph, since each page has its own h1', () => {
     render(<Identity />);
 

@@ -200,7 +200,7 @@ describe('App', () => {
   });
 
   describe('skip link', () => {
-    it('is the first element that Tab reaches, before the menu button', async () => {
+    it('is the first element that Tab reaches, before the language toggle of the header', async () => {
       const user = userEvent.setup();
       render(<App />);
 
@@ -208,7 +208,7 @@ describe('App', () => {
       expect(screen.getByRole('link', { name: 'Aller au contenu' })).toHaveFocus();
 
       await user.tab();
-      expect(screen.getByRole('button', { name: 'Ouvrir le menu' })).toHaveFocus();
+      expect(screen.getByRole('link', { name: 'FR – Français' })).toHaveFocus();
     });
 
     it('moves the focus to the heading of the page with Enter', async () => {
