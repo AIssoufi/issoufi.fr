@@ -6,7 +6,7 @@ import {
   DEPLOY_TIME_ZONE,
   DEPLOY_WORKFLOW_FILE,
 } from '../ci/constants/schedule.mjs';
-import { formatLocalTime, getLocalTime } from '../ci/utils/schedule.mjs';
+import { formatLocalTime, getLocalTime } from '../ci/utils/local-time.mjs';
 import { dispatchWorkflow } from '../ci/utils/workflow-dispatch.mjs';
 import {
   DEPLOY_REPOSITORY,

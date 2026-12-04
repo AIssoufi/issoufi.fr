@@ -9,11 +9,8 @@
 import { DEPLOY_RUNS_PAGE_SIZE, DEPLOY_WORKFLOW_FILE } from './constants/schedule.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
 import { getErrorMessage } from './utils/errors.mjs';
-import {
-  fetchScheduledRuns,
-  getScheduleGapWarning,
-  getTriggerGapWarning,
-} from './utils/schedule.mjs';
+import { getScheduleGapWarning, getTriggerGapWarning } from './utils/schedule-gap-warnings.mjs';
+import { fetchScheduledRuns } from './utils/scheduled-runs.mjs';
 
 try {
   const runs = await fetchScheduledRuns({ perPage: DEPLOY_RUNS_PAGE_SIZE });
