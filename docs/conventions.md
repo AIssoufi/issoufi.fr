@@ -41,7 +41,7 @@ The agents read these rules, one line each, in [`CLAUDE.md`](../CLAUDE.md).
   A test fails on a raw value in a style file, so the theme stays the single source of the design.
 - Two breakpoints shape the layout: `tablet`, 600 px, and `desktop`, 1200 px, from which the header is the left column of the page.
 - Hover effects apply with a mouse only, so that a tap leaves none behind.
-- A card that glows under the mouse adds `pointerSpotlight` (`src/theme/spotlight.styled.ts`) to its styles and `onPointerMove={followPointer}` (`src/utils/spotlight.ts`): the glow takes its `::before` and `::after`, and a card that clips what overflows it (`overflow: hidden`) would hide the glow of its border.
+- A card that glows under the mouse adds `pointerSpotlight` (`src/theme/spotlight.styled.ts`) to its styles and `onPointerMove={followPointer}` (`src/utils/spotlight.ts`): the glow takes its `::before` and `::after`, and a card that clips what overflows it (`overflow: hidden`) would hide the glow of its border. One that also tilts adds `pointerTilt` (`src/theme/tilt.styled.ts`), which owns its `transition` and keeps the one of the border color in it: a `transition` that the card declares after it would replace the one of the tilt.
 - Every control offers a finger a target of 44 px.
 - No text is under 12 px.
 

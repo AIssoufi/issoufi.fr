@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { LANGUAGE_NAMES } from '../src/App/Footer/LangToggle/constants.ts';
+import { LANGUAGE_NAMES } from '../src/App/Sidebar/LangToggle/constants.ts';
 import { CLOSED_MENU_FRAGMENT } from '../src/App/Sidebar/BurgerMenu/constants.ts';
 import { MOBILE_MENU_ID } from '../src/App/Sidebar/constants.ts';
 import { HOME_SECTION_IDS } from '../src/constants/sections.ts';
@@ -34,7 +34,7 @@ interface Destination {
   hash: string;
   /**
    * Whether the link sits in the menu of the sections, which hides behind the burger button on
-   * phones, rather than in the footer, which the open menu would cover.
+   * phones, rather than under the buttons of the header, which the open menu would cover.
    */
   isInMenu: boolean;
   /** Checks that the page shows what the link leads to. */
@@ -43,9 +43,9 @@ interface Destination {
 
 /**
  * Lists what a page leads to: each section of the home page, through the menu of the header, in
- * the language of the page, then the home page in the other language, through the toggle of the
- * footer. The not found page, which the build renders once for every path of no page, has the same
- * menu and toggle.
+ * the language of the page, then the home page in the other language, through the toggle under the
+ * buttons of the header. The not found page, which the build renders once for every path of no
+ * page, has the same menu and toggle.
  */
 const getDestinations = (language: Language): Destination[] => {
   const translations = TRANSLATIONS[language];

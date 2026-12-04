@@ -4,6 +4,7 @@ import { useLocation } from 'react-router';
 import { HOME_SECTION_IDS } from '../../constants/sections.ts';
 import { useMediaQuery } from '../../hooks/useMediaQuery/index.ts';
 import { getPage, HOME_PAGE } from '../../utils/pages.ts';
+import Actions from './Actions/index.ts';
 import BurgerMenu from './BurgerMenu/index.ts';
 import { DESKTOP_MEDIA_QUERY, MOBILE_MENU_ID } from './constants.ts';
 import { useEscapeKey } from './hooks/useEscapeKey/index.ts';
@@ -11,7 +12,7 @@ import { useInertOutside } from './hooks/useInertOutside/index.ts';
 import { useScrollLock } from './hooks/useScrollLock/index.ts';
 import SectionNav from './SectionNav/index.ts';
 import { useActiveSection } from './SectionNav/hooks/useActiveSection/index.ts';
-import { SidebarActions, SidebarIdentity, Wrapper } from './Sidebar.styled.ts';
+import { SidebarEnd, SidebarIdentity, SidebarLangToggle, Wrapper } from './Sidebar.styled.ts';
 
 /** Props of {@link Sidebar}. */
 interface SidebarProps {
@@ -21,9 +22,10 @@ interface SidebarProps {
 
 /**
  * Header of every page: the identity of the site owner, the menu of the sections of the home page,
- * then the buttons that download the CV and open the GitHub and LinkedIn profiles. On desktop, it
- * is the left column of the page, as high as the screen, which stays in place while the sections
- * scroll beside it. Below, it sits at the top of the page, and the menu hides behind a burger
+ * then the buttons that download the CV and open the GitHub and LinkedIn profiles, and the language
+ * toggle under them (see `LangToggle`). On desktop, it is the left column of the page, as high as
+ * the screen, which stays in place while the sections scroll beside it, so the toggle stays on
+ * screen. Below, it sits at the top of the page, and the menu hides behind a burger
  * button at the top right corner of the screen. On the home page, the menu marks the section on
  * screen (see {@link useActiveSection}); elsewhere, it marks none. Must be rendered inside a
  * router.
@@ -91,7 +93,10 @@ const Sidebar = ({ testId }: SidebarProps) => {
           />
         </div>
       </div>
-      <SidebarActions />
+      <SidebarEnd>
+        <Actions />
+        <SidebarLangToggle />
+      </SidebarEnd>
     </Wrapper>
   );
 };

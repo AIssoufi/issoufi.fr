@@ -3,6 +3,7 @@ import styled, { th } from '@xstyled/styled-components';
 import TagList from '../../../../components/TagList/index.ts';
 import { HOVER_POINTER_QUERY } from '../../../../theme/constants.ts';
 import { pointerSpotlight } from '../../../../theme/spotlight.styled.ts';
+import { pointerTilt } from '../../../../theme/tilt.styled.ts';
 
 /* A column, so that its body fills the height of its row. It clips nothing, which would hide the
    glow of its border: its screenshot clips itself */
@@ -12,8 +13,8 @@ export const Card = styled.li`
   border: ${th('borders.card')};
   border-radius: ${th.radius('card')};
   background-color: ${th.color('surface')};
-  transition: border-color ${th.duration('base')} ${th.timingFunction('standard')};
   ${pointerSpotlight}
+  ${pointerTilt}
 
   @media ${HOVER_POINTER_QUERY} {
     &:hover {

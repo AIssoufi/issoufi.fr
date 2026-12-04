@@ -138,6 +138,8 @@ export const theme = {
     'project-thumbnail': sizes[140],
     /** Radius of the glow that follows the pointer over a card (`pointerSpotlight`). */
     spotlight: sizes[320],
+    /** Distance of the eye from a card that tilts under the pointer (`pointerTilt`). */
+    'tilt-perspective': sizes[1000],
     /** Side of the dot of the location badge. */
     'location-dot': sizes[7],
     /**
@@ -219,11 +221,19 @@ export const theme = {
      * event, which a zero duration would not start.
      */
     instant: durations[0.01],
+    /** A card catching up with the pointer that tilts it (`pointerTilt`). */
+    follow: durations[150],
+    /** A card settling back flat once the pointer leaves it (`pointerTilt`). */
+    settle: durations[700],
   },
   timingFunctions: {
     standard: easings.ease,
     linear: easings.linear,
     inOut: easings.easeInOut,
+    /** Fast, then slows down: follows a moving target without lagging. */
+    decelerate: easings.easeOutQuint,
+    /** Overshoots its end, then settles back, like a spring. */
+    spring: easings.easeOutBack,
   },
   zIndices: {
     /** Decorations behind their parent. */

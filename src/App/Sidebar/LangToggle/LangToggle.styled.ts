@@ -10,10 +10,16 @@ const separatorWidth = th.size('language-separator');
 /* Offset of an edge placed in the middle of the slash, out of the link */
 const halfSeparatorOutside = css`calc(${separatorWidth} / -2)`;
 
-/* In the line of the footer, in its font and color */
+/* In the mono capitals of the section menu of the header, where it sits */
 export const Wrapper = styled.div`
   display: inline-flex;
   align-items: baseline;
+  color: ${th.color('foreground-secondary')};
+  font-family: ${th.font('mono')};
+  font-size: ${th.fontSize(13)};
+  font-weight: ${th.fontWeight('medium')};
+  line-height: ${th.lineHeight(160)};
+  letter-spacing: ${th.letterSpacing('label')};
 `;
 
 export const Separator = styled.span`

@@ -161,8 +161,9 @@ export const PROJECT_CARD_SELECTOR = '#projects > ul > li';
 export const PROJECT_THUMBNAIL_SELECTOR = `${PROJECT_CARD_SELECTOR} img`;
 
 /**
- * Cards of the home page that light up under the pointer (`pointerSpotlight`): a job of the
- * experiences section, whose first item is its first card, a project, and the contact panel.
+ * Cards of the home page that light up and tilt under the pointer (`pointerSpotlight`,
+ * `pointerTilt`): a job of the experiences section, whose first item is its first card, a project,
+ * and the contact panel.
  */
 export const SPOTLIGHT_CARD_SELECTORS = [
   '#experiences li',
@@ -172,6 +173,16 @@ export const SPOTLIGHT_CARD_SELECTORS = [
 
 /** Point of a card that the pointer hovers in the spotlight test, from its top left corner. */
 export const SPOTLIGHT_POINT = { x: 50, y: 30 } as const;
+
+/**
+ * Point of a card that the mouse hovers in the tilt test, as fractions of its width and height
+ * from its top left corner: near its top right corner, so that its right and top sides come
+ * forward.
+ */
+export const TILT_POINT_FRACTIONS = { x: 0.85, y: 0.2 } as const;
+
+/** Point of a 1440 x 900 screen beside the sections, which the mouse leaves a card for. */
+export const AWAY_FROM_CARDS_POINT = { x: 20, y: 20 } as const;
 
 /** Background canvas of the site, which follows the pointer (`PointerField`): its only canvas. */
 export const POINTER_FIELD_SELECTOR = 'canvas';
@@ -302,12 +313,23 @@ export const MOBILE_LAYOUT_SCREENS = [
 ] as const;
 
 /**
- * Screens at which the browser test of the language toggle of the footer follows its links: a
+ * Screens at which the browser test of the language toggle of the header follows its links: a
  * phone held upright (375 × 667), with a tap, and a laptop (1440 × 900), with a click.
  */
 export const LANGUAGE_TOGGLE_SCREENS = [
   { viewport: { width: 375, height: 667 }, hasTouch: true },
   { viewport: { width: 1440, height: 900 }, hasTouch: false },
+] as const;
+
+/**
+ * Desktop screens at which the language toggle, at the bottom of the column of the header, stays
+ * on screen while the page scrolls: a small laptop (1280 × 800), a laptop (1440 × 900) and a full
+ * HD monitor (1920 × 1080).
+ */
+export const PINNED_LANGUAGE_TOGGLE_SCREENS = [
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
 ] as const;
 
 /**

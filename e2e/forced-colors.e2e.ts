@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { LANGUAGE_NAMES } from '../src/App/Footer/LangToggle/constants.ts';
+import { LANGUAGE_NAMES } from '../src/App/Sidebar/LangToggle/constants.ts';
 import { DEFAULT_LANGUAGE, LANGUAGES } from '../src/i18n/constants.ts';
 import { fr } from '../src/i18n/fr.ts';
 import type { Language } from '../src/i18n/types.ts';
