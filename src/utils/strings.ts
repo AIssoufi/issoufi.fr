@@ -49,5 +49,16 @@ const TRANSLATION_TAG_PATTERN = /<\/?[a-z][a-z0-9-]*>/gi;
  * removeTranslationTags('Développeur fullstack <accent>senior</accent>');
  * // 'Développeur fullstack senior'
  */
-export const removeTranslationTags = (text: unknown): string =>
-  typeof text === 'string' ? text.replace(TRANSLATION_TAG_PATTERN, '') : '';
+export const removeTranslationTags = (text: unknown): string => {
+  if (typeof text !== 'string') return '';
+
+  // Removes the tags again until none is left: a tag cut by another one, as in `<scr<b>ipt>`,
+  // forms a new tag once the inner one goes
+  let plainText = text;
+  let previousText;
+  do {
+    previousText = plainText;
+    plainText = plainText.replace(TRANSLATION_TAG_PATTERN, '');
+  } while (plainText !== previousText);
+  return plainText;
+};

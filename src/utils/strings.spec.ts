@@ -73,6 +73,13 @@ describe('removeTranslationTags', () => {
     expect(removeTranslationTags(text)).toBe(expected);
   });
 
+  it.each([
+    ['<scr<accent>ipt>alert(1)</scr</accent>ipt>', 'alert(1)'],
+    ['<ac<ac<b>cent>cent>Senior</accent>', 'Senior'],
+  ])('leaves no tag in %j, whose tags form new ones once the inner ones go', (text, expected) => {
+    expect(removeTranslationTags(text)).toBe(expected);
+  });
+
   it.each([undefined, null, 42, {}])('reads %j as an empty text', value => {
     expect(removeTranslationTags(value)).toBe('');
   });
