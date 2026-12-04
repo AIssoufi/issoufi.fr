@@ -1,8 +1,12 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import List from '../../../../components/List/index.ts';
 import { declaredStyle, serializeCssValue } from '../../../../styleTestUtils.js';
-import { HOVER_POINTER_QUERY } from '../../../../theme/constants.ts';
+import {
+  HOVER_POINTER_QUERY,
+  SPOTLIGHT_X_PROPERTY,
+  SPOTLIGHT_Y_PROPERTY,
+} from '../../../../theme/constants.ts';
 import { theme } from '../../../../theme/index.ts';
 import { THUMBNAIL_SIZES } from './constants.ts';
 import ProjectCard from './ProjectCard.tsx';
@@ -60,6 +64,18 @@ describe('ProjectCard', () => {
     expect(thumbnail).toHaveAttribute('loading', 'lazy');
     expect(thumbnail).toHaveAttribute('width', '960');
     expect(thumbnail).toHaveAttribute('height', '600');
+  });
+
+  it('clips its screenshot to its corners, and nothing else, so that its border can glow', () => {
+    const { container } = renderCard(CHESS);
+
+    const thumbnailBox = container.querySelector('img').parentElement;
+    expect(declaredStyle({ element: getCard(), property: 'overflow' })).toBe('');
+    expect(declaredStyle({ element: thumbnailBox, property: 'overflow' })).toBe('hidden');
+    const innerRadius = `calc(${theme.radii.card} - ${theme.borderWidths.thin})`;
+    expect(declaredStyle({ element: thumbnailBox, property: 'border-radius' })).toBe(
+      `${innerRadius} ${innerRadius} 0 0`,
+    );
   });
 
   it('opens the project and its code in a new tab, buttons named after the project', () => {
@@ -121,5 +137,23 @@ describe('ProjectCard', () => {
     renderCard({ ...CHESS, name: '' });
 
     expect(screen.getByRole('link', { name: 'Voir le site (nouvel onglet)' })).toBeInTheDocument();
+  });
+
+  it('lights up under the pointer, around the point that it hovers', () => {
+    renderCard(CHESS);
+    const card = getCard();
+
+    fireEvent.pointerMove(card, { clientX: 120, clientY: 40 });
+
+    expect(card.style.getPropertyValue(SPOTLIGHT_X_PROPERTY)).toBe('120px');
+    expect(card.style.getPropertyValue(SPOTLIGHT_Y_PROPERTY)).toBe('40px');
+    expect(
+      declaredStyle({
+        element: card,
+        property: 'opacity',
+        pseudo: ':hover::before',
+        media: HOVER_POINTER_QUERY,
+      }),
+    ).toBe('1');
   });
 });

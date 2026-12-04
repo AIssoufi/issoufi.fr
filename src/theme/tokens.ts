@@ -35,6 +35,7 @@ export const rgb = {
   pink: '212, 160, 192',
   green: '50, 180, 100',
   ink950: '9, 9, 11',
+  lime: '200, 245, 96',
 } as const;
 
 /** Colors of the palette, solid or translucent; the alpha of a translucent one ends its name. */
@@ -146,6 +147,7 @@ export const sizes = {
   222: '222px',
   240: '240px',
   248: '248px',
+  320: '320px',
   420: '420px',
   640: '640px',
   1440: '1440px',

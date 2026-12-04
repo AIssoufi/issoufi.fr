@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { followPointer } from '../../../../utils/spotlight.ts';
 import { isNonBlankString } from '../../../../utils/strings.ts';
 import {
   Badge,
@@ -52,7 +53,10 @@ const ExperienceCard = ({
   const { t } = useTranslation();
 
   return (
-    <Card $isCurrent={isCurrent}>
+    <Card
+      $isCurrent={isCurrent}
+      onPointerMove={followPointer}
+    >
       {isNonBlankString(period) && <Period $isCurrent={isCurrent}>{period}</Period>}
       <Body>
         <Title>

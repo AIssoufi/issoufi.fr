@@ -161,6 +161,32 @@ export const PROJECT_CARD_SELECTOR = '#projects > ul > li';
 export const PROJECT_THUMBNAIL_SELECTOR = `${PROJECT_CARD_SELECTOR} img`;
 
 /**
+ * Cards of the home page that light up under the pointer (`pointerSpotlight`): a job of the
+ * experiences section, whose first item is its first card, a project, and the contact panel.
+ */
+export const SPOTLIGHT_CARD_SELECTORS = [
+  '#experiences li',
+  PROJECT_CARD_SELECTOR,
+  '#contact > div:last-child',
+] as const;
+
+/** Point of a card that the pointer hovers in the spotlight test, from its top left corner. */
+export const SPOTLIGHT_POINT = { x: 50, y: 30 } as const;
+
+/** Background canvas of the site, which follows the pointer (`PointerField`): its only canvas. */
+export const POINTER_FIELD_SELECTOR = 'canvas';
+
+/**
+ * Point of a 1440 x 900 screen that the mouse moves to in the background test, and a corner far
+ * enough from it that neither its dots nor its glow reach it.
+ */
+export const FIELD_POINTER = { x: 720, y: 450 } as const;
+export const FIELD_FAR_CORNER = { x: 60, y: 60 } as const;
+
+/** Half the side of the square of the canvas that the background test reads around a point. */
+export const FIELD_AREA_HALF_SIDE_PX = 40;
+
+/**
  * Screen widths, in pixels, at which the project cards stand in two columns, from the `tablet`
  * breakpoint (600), and a card shows less content than its neighbor, whose height it takes: a
  * tablet held upright (768), a laptop (1280), the width of the app container (1440) and a wider

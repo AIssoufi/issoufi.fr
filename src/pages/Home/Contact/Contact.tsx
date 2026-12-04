@@ -8,6 +8,7 @@ import {
   LINKEDIN_PROFILE_URL,
 } from '../../../constants/profiles.ts';
 import { getCvUrl } from '../../../utils/cv.ts';
+import { followPointer } from '../../../utils/spotlight.ts';
 import Section from '../Section/index.ts';
 import { Actions, Email, Intro, Panel } from './Contact.styled.ts';
 
@@ -22,7 +23,7 @@ const Contact = () => {
 
   return (
     <Section id="contact">
-      <Panel>
+      <Panel onPointerMove={followPointer}>
         <Intro>{t('contact.intro')}</Intro>
         <Email href={CONTACT_EMAIL_URL}>{CONTACT_EMAIL}</Email>
         <Actions>

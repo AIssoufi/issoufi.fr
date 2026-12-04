@@ -1,8 +1,12 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import List from '../../../../components/List/index.ts';
 import { declaredStyle, serializeCssValue } from '../../../../styleTestUtils.js';
-import { HOVER_POINTER_QUERY } from '../../../../theme/constants.ts';
+import {
+  HOVER_POINTER_QUERY,
+  SPOTLIGHT_X_PROPERTY,
+  SPOTLIGHT_Y_PROPERTY,
+} from '../../../../theme/constants.ts';
 import { theme } from '../../../../theme/index.ts';
 import ExperienceCard from './ExperienceCard.tsx';
 
@@ -111,5 +115,23 @@ describe('ExperienceCard', () => {
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
       /^Développeur fullstack senior$/,
     );
+  });
+
+  it('lights up under the pointer, around the point that it hovers', () => {
+    renderCard(SEWAN);
+    const card = getCard();
+
+    fireEvent.pointerMove(card, { clientX: 120, clientY: 40 });
+
+    expect(card.style.getPropertyValue(SPOTLIGHT_X_PROPERTY)).toBe('120px');
+    expect(card.style.getPropertyValue(SPOTLIGHT_Y_PROPERTY)).toBe('40px');
+    expect(
+      declaredStyle({
+        element: card,
+        property: 'opacity',
+        pseudo: ':hover::before',
+        media: HOVER_POINTER_QUERY,
+      }),
+    ).toBe('1');
   });
 });
