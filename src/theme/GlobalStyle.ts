@@ -37,7 +37,7 @@ export const GlobalStyle = createGlobalStyle`
   }
 
   code {
-    font-family: ${th.font('code')};
+    font-family: ${th.font('mono')};
   }
 
   /* Spreads the words of a heading evenly over its lines, and keeps a paragraph from ending on a

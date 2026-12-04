@@ -3,7 +3,7 @@ import { fr } from '../../../src/i18n/fr.ts';
 import { NON_BREAKING_SPACE } from '../../../src/pages/Home/SplitWords/constants.ts';
 import { theme } from '../../../src/theme/theme.ts';
 import { SITE_URL } from '../../../src/utils/pages.ts';
-import { listFontsInUse } from '../../utils/fonts.mjs';
+import { getFirstFontFamily, listFontsInUse } from '../../utils/fonts.mjs';
 import { getHomeTexts } from '../../utils/home-texts.mjs';
 import { hasUnresolvedValue } from '../../utils/html.mjs';
 import { FONTS_IN_USE, TECHNOLOGY_SEPARATOR } from '../constants.mjs';
@@ -58,9 +58,10 @@ describe('renderOgImageStyles', () => {
   it('only uses font weights that the font check loads', () => {
     const weights = [...styles.matchAll(/font-weight: (\d+);/g)].map(([, weight]) => weight);
     const checkedFonts = listFontsInUse({ theme, fontsInUse: FONTS_IN_USE });
+    const bodyFamily = getFirstFontFamily(theme.fonts.body);
 
     expect(weights.length).toBeGreaterThan(0);
-    weights.forEach(weight => expect(checkedFonts).toContain(`${weight} 16px "Montserrat"`));
+    weights.forEach(weight => expect(checkedFonts).toContain(`${weight} 16px "${bodyFamily}"`));
   });
 
   it('leaves the background photo to the page', () => {

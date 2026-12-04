@@ -180,13 +180,17 @@ export const theme = {
     'hero-intro': `max(${sizes[640]}, ${relativeSizes[1525]})`,
   },
   fonts: {
-    body: fontFamilies.montserrat,
+    /** Running text, the titles of the experiences and the projects, and the buttons. */
+    body: fontFamilies.inter,
+    /** Name and job title of the owner, lead line of the about section and email address. */
+    heading: fontFamilies.spaceGrotesk,
+    /** Labels, section menu and titles, dates, technologies and code. */
+    mono: fontFamilies.jetbrainsMono,
     /**
-     * Font of the logo, which no page loads: the header draws the logo as the outline of its
-     * letters, and the scripts that draw the icons and the link preview read it.
+     * Font of the logo, which no page loads: the icons draw the logo as the outline of its
+     * letters, and the scripts that draw them and the link preview read it.
      */
     display: fontFamilies.sairaStencilOne,
-    code: fontFamilies.sourceCodePro,
     /**
      * Font of the CV, which `pnpm cv` prints from the static files of `scripts/cv/fonts/`, apart
      * from the fonts of the pages.

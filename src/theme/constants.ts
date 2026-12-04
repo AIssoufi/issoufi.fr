@@ -40,10 +40,27 @@ export const FONT_DISPLAY = 'swap';
  */
 export const FONT_FACES: readonly FontFaceDeclaration[] = [
   {
-    family: 'Montserrat',
-    url: '/fonts/montserrat-latin.woff2',
-    // A variable font: one file draws every weight, up to the 900 of a <strong> in bold text
+    family: 'Inter',
+    url: '/fonts/inter-latin.woff2',
+    // A variable font: one file draws every weight
     weight: '100 900',
+    style: 'normal',
+    unicodeRange: LATIN_UNICODE_RANGE,
+  },
+  {
+    family: 'Space Grotesk',
+    url: '/fonts/space-grotesk-latin.woff2',
+    // A variable font: one file draws every weight of the family
+    weight: '300 700',
+    style: 'normal',
+    unicodeRange: LATIN_UNICODE_RANGE,
+  },
+  {
+    family: 'JetBrains Mono',
+    url: '/fonts/jetbrains-mono-latin.woff2',
+    // A variable font cut down to the weights that the site asked Google Fonts for, a lighter file
+    // than the one of every weight
+    weight: '400 500',
     style: 'normal',
     unicodeRange: LATIN_UNICODE_RANGE,
   },

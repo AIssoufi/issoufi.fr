@@ -8,7 +8,7 @@ import { readGlyphOutlines, readWoff2Tables } from './woff2.mjs';
 const LOGO_FONT_FILE = readFileSync('public/fonts/saira-stencil-one-latin.woff2');
 
 /** The body font of the site, a variable font, for a second WOFF2 file. */
-const BODY_FONT_FILE = readFileSync('public/fonts/montserrat-latin.woff2');
+const BODY_FONT_FILE = readFileSync('public/fonts/inter-latin.woff2');
 
 /** Writes a number as a UIntBase128 of WOFF2. */
 const encodeUIntBase128 = value => {
