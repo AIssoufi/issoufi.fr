@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.16.0...v1.17.0) (2026-12-04)
+
+
+### Features
+
+* show the language toggle on the row of the location badge ([f887218](https://github.com/AIssoufi/issoufi.fr/commit/f887218aacaf2fb3c38ce48b827bb4c67999d5df))
+
 ## [1.16.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.15.0...v1.16.0) (2026-12-04)
 
 
