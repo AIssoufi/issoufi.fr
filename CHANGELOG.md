@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.18.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.17.0...v1.18.0) (2026-12-06)
+
+
+### Features
+
+* show the redone Pedalboards site on its project card ([d322e93](https://github.com/AIssoufi/issoufi.fr/commit/d322e93f724e4104a07192938ddab8ddbea90867))
+
+
+### Bug Fixes
+
+* **projects:** show the redesigned Connect Four in its screenshot ([f331339](https://github.com/AIssoufi/issoufi.fr/commit/f33133916142002eef1894880cd688b59a1773bc))
+
 ## [1.17.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.16.0...v1.17.0) (2026-12-04)
 
 
