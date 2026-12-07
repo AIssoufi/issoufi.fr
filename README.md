@@ -35,18 +35,16 @@ A bilingual React app, built and maintained with a team of AI agents.
 
 ```mermaid
 flowchart LR
-  owner([Site owner]) -- requests --> master[Master agent]
-  master -- one ticket each --> workers[Worker agents]
-  workers -- pull requests, findings --> master
-  workers <--> review[Review agents]
-  master -- merge --> develop[develop]
+  owner([Site owner]) -- requests --> master[Master session]
+  master -- one ticket each --> sessions[Ticket sessions]
+  sessions -- deviations --> designer([Designer])
+  sessions -- merge --> develop[develop]
   develop -- every morning --> prod[issoufi.fr]
 ```
 
-- A **master agent** turns requests and findings into tickets, then merges the pull requests.
-- A **worker agent** delivers each ticket in its own Git worktree.
-- **Review agents** check each change: one against the conventions, one in a browser.
-- A **lessons journal** turns mistakes into rules, tests or hooks, so that they do not happen twice.
+- A **master session** starts one session per ticket, by priority, and removes the finished worktrees.
+- A **ticket session** delivers its ticket in its own Git worktree: it checks the change in a browser, writes the tests, and merges its own pull request once the CI is green.
+- **Deviations**: what a session decides alone goes to `docs/deviations/`, where the designer answers it, so that no session waits.
 
 More in [AI workflow](docs/ai-workflow/README.md).
 
@@ -76,5 +74,5 @@ The browser tests need Chromium and WebKit once: `pnpm exec playwright install -
 | [Deployment](docs/deployment.md)          | CI, hosting and the daily deploy                     |
 | [Releases](docs/releases.md)              | Versions, changelog and standalone build             |
 | [Conventions](docs/conventions.md)        | Git, code, styles and accessibility                  |
-| [AI workflow](docs/ai-workflow/README.md) | Agents, reviews and lessons                          |
+| [AI workflow](docs/ai-workflow/README.md) | Agents, tickets, checks and deviations               |
 | [Evolution](docs/evolution.md)            | How the tools changed since 2021, with the decisions |
