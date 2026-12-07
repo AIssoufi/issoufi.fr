@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.20.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.19.0...v1.20.0) (2026-12-07)
+
+
+### Features
+
+* **projects:** list the technologies of each redesigned project ([0bace98](https://github.com/AIssoufi/issoufi.fr/commit/0bace982b7545d79a262f861a45fe9f198a64e7d))
+* **projects:** show the redone calculator on its project card ([77960fa](https://github.com/AIssoufi/issoufi.fr/commit/77960fa91682f1e09a27b207c0cd73192a68fe42))
+* **projects:** show the redone calculator on its project card ([a95ccd6](https://github.com/AIssoufi/issoufi.fr/commit/a95ccd69144feb78c84ef698045a01bf21854d64))
+
 ## [1.19.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.18.0...v1.19.0) (2026-12-07)
 
 
