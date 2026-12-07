@@ -2,19 +2,18 @@
 
 ```mermaid
 flowchart LR
-  source[Request, finding or audit] --> issue[Issue with a priority]
-  issue --> worker[Worker in its worktree]
-  worker --> pr[Pull request against develop]
-  pr --> checks[CI and reviews]
-  checks --> merge[Merge into develop]
+  issue[Issue with a priority] --> session[Ticket session in its worktree]
+  session --> browser[Check in the cmux browser]
+  browser --> tests[Tests]
+  tests --> pr[Pull request against develop]
+  pr --> ci[CI]
+  ci --> merge[Merge into develop]
   merge --> deploy[Daily deploy to main]
 ```
 
 ## 1. An issue
 
-A ticket starts from a request of the owner, a `FINDING:` of a worker or a finding of the auditor. The master looks for a duplicate, then writes the issue in English with its context, its evidence, a proposed solution and its acceptance criteria, and adds it to the GitHub project of the repository. The reference of a ticket, such as `ISF-35`, is the autolink of issue `#35`.
-
-`create-issue.mjs` (`github-issue-follow-ups` skill) files a ticket in one call. It creates the issue, adds it to the project, with its `Priority` when `--priority` gives one, and, under a master, writes the `issue.create` line of the [fleet journal](journal.md#the-fleet-journal). On request, it also queues the ticket in the ready list of the master's [state file](journal.md#the-fleet-journal) and answers the worker of a finding. Exit code 3 reports a partial success: the issue is there, one of the next steps failed and its warning says which, so the master completes that step by hand rather than running the script again, which would open a duplicate.
+A ticket is a GitHub issue, written in English with its context, a proposed solution and its acceptance criteria, in the `issoufi.fr roadmap` project. The reference of a ticket, such as `ISF-35`, is the autolink of issue `#35`.
 
 The `Priority` field of the project orders the work:
 
@@ -25,19 +24,23 @@ The `Priority` field of the project orders the work:
 | P2       | migrations, dead tools, missing tests, technical debt                                   |
 | P3       | improvements and polish                                                                 |
 
-Within a priority, what unblocks other tickets goes first, then the cheapest. Two tickets that touch the same files never run at the same time.
+Within a priority, the oldest ticket goes first. The master leaves out the issues labelled blocked, question, on hold, wontfix, duplicate, epic, needs-owner or waiting, and never runs together two tickets whose titles name the same feature or file.
 
-## 2. A worker
+## 2. A ticket session
 
-The master starts the worker with `ticket.mjs start <ticket> --agent` (`ticket-worktree` skill): a Worktrunk worktree in `~/Sources/worktrees.noindex/<repo>.<ticket>` (`AIssoufi.github.io.ISF-35`), a branch named after the ticket, a cmux workspace and a Claude session in it. The worktrees sit apart from the main checkout, in a folder whose `.noindex` suffix makes Spotlight skip it, so that macOS does not index the `node_modules` and the builds of each one; `ticket.mjs` finds them through `git worktree list`. The effort of the session follows what the ticket asks: the most for architecture, the build or the CI, less for docs or a mechanical change.
+The master starts each ticket (`launch-worker.sh ISF-35`, `repo-master` skill): a Worktrunk worktree in `~/Sources/worktrees.noindex/<repo>.<ticket>` (`issoufi.fr.ISF-35`) on a branch named after the ticket, made from `develop`; a cmux workspace in the color of the repository; and in it a Claude session with the master's model and effort, whose only instruction is `Traite le ticket ISF-35.`. The worktrees sit apart from the main checkout, in a folder whose `.noindex` suffix makes Spotlight skip it, so that macOS does not index the `node_modules` and the builds of each one. A ticket started by hand, without a master, gets the same worktree from the `ticket-worktree` skill.
+
+The session reads the issue with its comments, the [`CLAUDE.md`](../../CLAUDE.md) of the repository and the docs they point to, then implements the ticket in small commits. What it must decide without an answer becomes a [deviation](deviations.md), never a pause.
 
 ## 3. A pull request
 
-The worker commits with Conventional Commits and a `Refs:` footer, runs the [reviews](reviews.md), rebases on `develop` (never a merge), and opens the pull request against `develop`, with `Closes #<number>`, its test plan and the review verdict. It sends `UPDATE: CI running`, waits for the CI and fixes it, then sends `DONE:`; a worker that its master parked for its CI sends no `DONE:` when its CI is green, since its master merges that head itself ([messages](roles.md#messages)).
+Before the pull request, the session runs the app of its worktree on its own port, checks each acceptance criterion in a cmux browser split, and turns what it checked into tests ([checks](checks.md)). It commits with Conventional Commits and a `Refs:` footer, rebases on `develop` (never a merge), and opens the pull request against `develop`, with `Closes #<number>`, its test plan and the ids of its deviations.
 
 ## 4. The merge
 
-The master checks the pull request on GitHub rather than trusting the message: a green CI, a mergeable branch, a diff that matches the ticket and a review verdict. It merges one pull request at a time, with a merge commit whose body is `Closes #<number>`, so that release-please does not list a change twice. Then it deletes the branch, tells the other workers that `develop` moved, and removes the finished worktree and workspace. After the merge of a running worker's pull request, or after parking a worker that waits for its CI, it runs `ticket.mjs next-turn` to hand the freed slot to a waiting master; the later merge of that parked worker's pull request frees no slot ([messages](roles.md#messages)).
+The session waits for the CI and fixes it. When every point of the [checks before the merge](checks.md#before-the-merge) holds, it merges its own pull request, at the head the CI checked, with a merge commit whose body is `Closes #<number>`, so that release-please does not list a change twice, and deletes the remote branch. It sends `DONE:` to the master, which closes its workspace, removes its worktree and starts the next ticket.
+
+A pull request that cannot merge, because of a blocking deviation or a failure the session cannot fix, stays open: the session publishes its deviations on `develop` and sends `WAITING:` ([messages](roles.md#messages)). It finishes the ticket when the answer comes.
 
 ## 5. The deploy
 

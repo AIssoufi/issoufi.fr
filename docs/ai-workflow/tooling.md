@@ -4,11 +4,11 @@ The tools that let several agents work on this repository at the same time. What
 
 ## Claude Code
 
-Every agent is a [Claude Code](https://claude.com/claude-code) session: the master of this repository in its main checkout on `develop`, one worker per ticket, and the sub-agents they launch, the conventions reviewer and the visual tester ([reviews](reviews.md)) the repository auditor, and the other sub-agents of [roles](roles.md). They read [`CLAUDE.md`](../../CLAUDE.md) at every turn, so it holds one line per rule that the code does not show.
+Every agent is a [Claude Code](https://claude.com/claude-code) session: the master of this repository in its main checkout on `develop`, and one session per ticket in its worktree ([roles](roles.md)). They read [`CLAUDE.md`](../../CLAUDE.md) at every turn, so it holds one line per rule that the code does not show.
 
 ## cmux
 
-Each agent runs in its own [cmux](https://github.com/manaflow-ai/cmux) workspace, named after its ticket for a worker (`ISF-35`). The agents talk with `cmux agent message`: a worker sends `FINDING:`, `QUESTION:`, `BLOCKED:`, `UPDATE:` and `DONE:` to its master ([messages](roles.md#messages)).
+Each session runs in its own [cmux](https://github.com/manaflow-ai/cmux) workspace. The master's is named after the repository and painted in its color, which the workspaces of its ticket sessions share; a ticket session renames its own after its ticket (`ISF-35 · Copy button`). A ticket session checks its change in a cmux browser split ([checks](checks.md)), and talks to the master with `cmux agent message`: `DONE:` or `WAITING:` ([messages](roles.md#messages)).
 
 ## Worktrunk
 
@@ -21,7 +21,7 @@ Each ticket gets its own [Worktrunk](https://github.com/max-sixty/worktrunk) wor
 
 ## Commits
 
-commitlint checks each commit message, in the `commit-msg` hook of Husky and in the `commits` job of the CI, with the Conventional Commits rules and a rule of this repository: every commit names its ticket in a `Refs: ISF-<n>` footer ([#322](https://github.com/AIssoufi/issoufi.fr/issues/322)). On a branch named after a ticket, the `prepare-commit-msg` hook adds that footer when the message has none. The release commits of release-please and the commits of Dependabot are exempt, and the title of a pull request, which GitHub writes in the merge commit, is linted without the footer, again whenever the pull request is edited: a worker fixes a title with `gh pr edit --title`, without a push.
+commitlint checks each commit message, in the `commit-msg` hook of Husky and in the `commits` job of the CI, with the Conventional Commits rules and a rule of this repository: every commit names its ticket in a `Refs: ISF-<n>` footer ([#322](https://github.com/AIssoufi/issoufi.fr/issues/322)). On a branch named after a ticket, the `prepare-commit-msg` hook adds that footer when the message has none. The release commits of release-please and the commits of Dependabot are exempt, and the title of a pull request, which GitHub writes in the merge commit, is linted without the footer, again whenever the pull request is edited: a session fixes a title with `gh pr edit --title`, without a push.
 
 ## CI and Cloudflare
 
@@ -37,4 +37,4 @@ The workflows of [`.github/workflows/`](../../.github/workflows/):
 | `rebuild.yml`            | Every month: rebuilds production, so that the years of experience stay right                                                                                  |
 | `live-check.yml`         | Every hour, and by hand: runs the smoke test and the redirect check against production ([deployment](../deployment.md#live-check))                            |
 
-The site is hosted on Cloudflare Pages, and each branch gets a preview at `<branch>.issoufi-fr.pages.dev`, which the visual tester can open. A Cloudflare Worker, the deploy trigger of [`scripts/deploy-trigger/`](../../scripts/deploy-trigger/), starts the daily deploy, since GitHub's scheduler delays or drops its runs ([#321](https://github.com/AIssoufi/issoufi.fr/issues/321), [decision 0016](../decisions/0016-cloudflare-worker-deploy-trigger.md)).
+The site is hosted on Cloudflare Pages, and each branch gets a preview at `<branch>.issoufi-fr.pages.dev`, where a change can be checked as visitors will see it. A Cloudflare Worker, the deploy trigger of [`scripts/deploy-trigger/`](../../scripts/deploy-trigger/), starts the daily deploy, since GitHub's scheduler delays or drops its runs ([#321](https://github.com/AIssoufi/issoufi.fr/issues/321), [decision 0016](../decisions/0016-cloudflare-worker-deploy-trigger.md)).

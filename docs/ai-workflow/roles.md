@@ -1,48 +1,40 @@
 # Roles
 
-Each agent is a Claude Code session with its own instructions. The skills and agent files of the owner's setup give the details: this page says who decides what.
+Each agent is a Claude Code session that follows the skills of the owner's setup: this page says who decides what.
 
-| Role         | Runs in                                              | Decides                                                                                                        | Never does                                  |
-| ------------ | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Owner        |                                                      | the look of the site, new features, a rewrite, secrets, rulesets and deploy keys                               |                                             |
-| Super master | its own workspace                                    | the number of workers of each master, from the usage quota; the changes of the shared skills, rules and agents | implement a ticket                          |
-| Master       | the main checkout, on `develop`                      | which findings become tickets, their priority, which worker takes which ticket, the merges into `develop`      | implement a ticket                          |
-| Worker       | one Git worktree, on a branch named after its ticket | how to implement its ticket                                                                                    | merge, open an issue, edit the shared setup |
-| Sub-agents   | the background of a master or of the super master    | nothing: they report, their caller decides                                                                     | change the repository                       |
+| Role           | Runs in                                                                         | Decides                                                                                                    | Never does                                               |
+| -------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Owner          |                                                                                 | the look of the site, new features, a rewrite, secrets, rulesets and deploy keys; which tickets come first |                                                          |
+| Designer       | Claude Cowork, reading `develop`                                                | the answers to the deviations: a text, a color, a state or a behavior that no source settles               |                                                          |
+| Master         | the main checkout, on `develop`, in a cmux workspace named after the repository | which ticket starts next, and how many run at once (three by default)                                      | implement, review or merge a ticket; edit the repository |
+| Ticket session | one Git worktree and one cmux workspace, both named after its ticket            | how to implement its ticket, its provisional choices, and its merge once every check holds                 | wait for an answer; start another ticket                 |
 
 ## The owner
 
-Talks to the super master, or opens a master or a worker workspace to talk to it directly. What the owner says there comes first, and the agent tells its coordinator.
+Starts the master (`/repo-master`) and talks to it in its workspace: the state of the tickets, a ticket to start now, the number of sessions at once, a pause. The owner may also open the workspace of a ticket session to talk to it directly, and passes on the answers the designer gives outside the files. What the owner says comes first.
 
-## The super master
+## The designer
 
-Starts one master per repository, relays the questions of the masters to the owner one at a time, and alone edits the shared skills, rules and agents, so that several masters never edit the same files at once (`agent-fleet` skill).
+Reads the deviations of the ticket sessions in `docs/deviations/` on `develop`, with Claude Cowork, and answers each one on its `Réponse` line, or through the owner ([deviations](deviations.md)).
 
 ## The master
 
-Keeps the board of the repository: it turns requests and findings into issues, after looking for duplicates, sets their priority and gives each ticket to a worker. It checks each pull request on GitHub before merging it (`ticket-master` skill, `agent-fleet/master.md`).
+One per repository (`repo-master` skill). It stays open for days, so it keeps its context small: scripts do the work, and its state lives on disk, in `~/.claude/tickets/issoufi.fr/`, so that a compaction or a `/clear` loses nothing.
 
-## Workers
+It takes the open issues by priority, starts one ticket session per ticket with its own model and effort and the single instruction `Traite le ticket ISF-35.`, and gives every workspace the color of the repository. It relays the answers to the deviations, and opens a follow-up issue when an answer concerns a merged ticket. After a merge, it closes the session's workspace and removes its worktree and branches, then any other worktree whose work is merged.
 
-One per ticket, each in its own worktree with its own port, so several build and test at the same time. A worker implements its ticket with its tests, runs the reviews and opens the pull request. What it sees outside its ticket goes to the master as a finding (`ticket-master/worker.md`).
+## Ticket sessions
 
-## Sub-agents
-
-Started with a written brief, since they do not see the conversation of their caller:
-
-| Sub-agent                               | Started by                                                                           | Returns                                                                |
-| --------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `repo-auditor`                          | a master, at its start and when fewer than three tickets are ready                   | at most fifteen ranked findings, each with its evidence                |
-| `workflow-observer`                     | a master after five merges or a day of work, or the super master for the whole fleet | at most five proposals to improve the workflow, each with its evidence |
-| `quota-steward`                         | the super master, at its checkpoints                                                 | how many workers the fleet may run now                                 |
-| `conventions-reviewer`, `visual-tester` | a worker, before its pull request                                                    | see [reviews](reviews.md)                                              |
+One per ticket (`ticket-worker` skill). A ticket session renames its workspace after its ticket, reads the issue with its comments, and works in its own worktree with its own port. It notes every gap or decision it makes alone as a deviation and keeps going. It checks the change in the cmux browser, writes the tests, opens the pull request and merges it once every check holds ([checks](checks.md)). Then it reports to the master and stops: the next ticket gets a new session.
 
 ## Messages
 
-Agents talk through cmux messages, each starting with a keyword that says what the receiver must do: `QUESTION:`, `BLOCKED:`, `FINDING:`, `UPDATE:` and `DONE:` from a worker; `QUESTION:`, `REQUEST:`, `PROPOSAL:`, `REPORT:` and `TURN:` from a master; `TURN:` from the super master too. A message carries its own context, since the receiver does not see the sender's conversation.
+The ticket sessions and the master talk through cmux messages (`cmux agent message`), each starting with a keyword:
 
-A master that runs no worker and whose start is refused, because the fleet runs all its workers or because its free slots go to masters that wait ahead, leaves a mark in `~/.claude/fleet/waiting/`, which holds the priority of its ticket (its `P0` to `P3` label, or `--priority`). A master that frees a worker slot, by the merge of a running worker's pull request or by parking a worker that waits for its CI, runs `ticket.mjs next-turn`. The script serves the marks by priority, P0 first, then by the longest wait, and a mark without a priority comes after all the others. It sends `TURN: <ticket>` to the first waiting masters, one per free slot, in each one's workspace, and journals each handoff as `slot.handoff`. The master that receives `TURN: <ticket>` starts that ticket at once; its start still checks the cap, since two masters may free and give slots at the same time.
+| Message                                                     | Sent by          | Means                                                                                    |
+| ----------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------- |
+| `DONE: ISF-35 PR #580 merged (a1b2c3d). Écarts: ISF-35-E1.` | a ticket session | merged: the master removes its workspace and worktree, then starts the next ticket       |
+| `WAITING: ISF-35 PR #580 open, not merged: <reason>`        | a ticket session | waits for an answer or a fix it could not make: its workspace stays open, its slot frees |
+| `Réponse à ISF-35-E2 : <answer>`                            | the master       | an answer to a deviation, which the session applies before it finishes its ticket        |
 
-A master sends `REPORT:` to the super master only when `next-turn` woke nobody: one line with the pull request, the merge SHA (or, after a park, that the pull request waits for its CI) and its next ready ticket, on which the super master gives the slot. When that master is the only one with ready work, the super master sends it `TURN: standing` once, rather than a turn at each park: until the super master ends it, the master starts its next ready ticket in the call that parks a worker for its CI, with no `REPORT:`, as long as `next-turn` found no mark to serve first.
-
-A master parks a worker that sends `UPDATE: CI running` when a ready ticket waits for its slot: a ticket of its own, once it runs as many workers as it may, or another master's, as soon as `~/.claude/fleet/waiting/` holds a mark, even when it has no ready ticket of its own. So no slot stays idle while another master waits. In the same call, the master checks the head that the `UPDATE:` names and launches `ticket.mjs merge --when-green --without-done` in the background: it waits for every check of that head and merges it once they are all green, with no `DONE:`, and refuses a red check, a head that moved or a conflict with `develop`. The parked worker ends its turn once its CI is green and sends nothing more. If a run fails, it unparks itself and fixes it at once, counted again among the running workers, one above the cap until a slot frees, then sends its `DONE:`. The merge of a parked worker's pull request frees no slot, since the park already handed it: the master runs no `next-turn` after it and sends no `REPORT:`.
+A ticket session sends nothing else: no progress report and no question. A question it would ask becomes a deviation.
