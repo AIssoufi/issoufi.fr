@@ -140,19 +140,37 @@ export const frApp = {
     },
   },
   projects: {
-    visitSite: 'Voir le site',
+    tryIt: 'Essayer',
     sourceCode: 'GitHub',
+    designSystem: 'Design system',
+    api: 'API',
     technologies: 'Technologies',
-    // Names and types of the projects, by the nameKey and typeKey of
-    // src/pages/Home/Projects/.data/projects.json
+    // Names, types and descriptions of the projects, by the nameKey, typeKey and descriptionKey
+    // of src/pages/Home/Projects/.data/projects.json
     names: {
+      fanal: 'Fanal',
       chess: 'Jeu d’échecs',
       connectFour: 'Puissance 4',
-      audioPluginStore: 'Magasin de plugins audio',
+      audioPlugins: 'Plugins audio',
       calculator: 'Calculatrice',
     },
     types: {
-      webApp: 'Application web',
+      saas: 'SaaS',
+      game: 'Jeu',
+      catalog: 'Catalogue',
+      tool: 'Outil',
+    },
+    descriptions: {
+      fanal:
+        'Programmateur de publications pour Facebook, LinkedIn, YouTube, TikTok et X\u00a0: calendrier, rôles d’équipe, validation avant publication et statistiques.',
+      chess:
+        'Jeu d’échecs à deux dans le navigateur, avec toutes les règles (roque, prise en passant, promotion, pat et parties nulles) et l’historique des coups en notation algébrique.',
+      connectFour:
+        'Puissance 4 en ligne avec un ami grâce à un lien ou un code, contre l’ordinateur sur trois niveaux, ou à deux sur le même écran. Jouable entièrement au clavier.',
+      audioPlugins:
+        'Catalogue de plugins audio où chaque effet prend la forme d’une pédale\u00a0: réglages interactifs, comparaison et constructeur de pédalier à partager.',
+      calculator:
+        'Une calculatrice repensée en instrument néon\u00a0: particules à chaque touche, historique synchronisé et calcul en direct à plusieurs.',
     },
   },
   contact: {

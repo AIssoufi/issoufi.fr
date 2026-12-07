@@ -1,4 +1,7 @@
+import { theme } from '../../../../theme/index.ts';
 import { isNonBlankString } from '../../../../utils/strings.ts';
+
+const { screens, sizes, space } = theme;
 
 /** One file of the screenshot of a project: the same image as the other files, at one width. */
 export interface ThumbnailFile {
@@ -80,4 +83,58 @@ export function getThumbnailSources(files?: unknown): ThumbnailSources | undefin
     width: widestFile.width,
     height: widestFile.height,
   };
+}
+
+/**
+ * Width of a card where two of them share a row, less the gap between them.
+ *
+ * @param rowWidth - Width of the row, as a CSS expression without its `calc()`.
+ * @returns A `calc()` that `sizes` reads.
+ *
+ * @example
+ * halfOf('100vw - 2 * 48px'); // 'calc((100vw - 2 * 48px - 14px) / 2)', less the card gap
+ */
+export const halfOf = (rowWidth: string): string =>
+  `calc((${rowWidth} - ${space['card-gap']}) / 2)`;
+
+/**
+ * Width of a card alone on its row, as wide as the row.
+ *
+ * @param rowWidth - Width of the row, as a CSS expression without its `calc()`.
+ * @returns A `calc()` that `sizes` reads.
+ *
+ * @example
+ * wholeOf('100vw - 2 * 48px'); // 'calc(100vw - 2 * 48px)'
+ */
+export const wholeOf = (rowWidth: string): string => `calc(${rowWidth})`;
+
+/**
+ * Width of the sections from the `desktop` breakpoint, as the app lays them out: the page less its
+ * side padding, the left column and the gap after it.
+ */
+const desktopRowWidth = ({ pageWidth, padding }: { pageWidth: string; padding: string }) =>
+  `${pageWidth} - 2 * ${padding} - ${sizes.sidebar} - ${space['sidebar-gap']}`;
+
+/**
+ * Builds the `sizes` of the `img` of a screenshot from the width of its card on a row of the grid:
+ * on a phone, where every card is alone on its row, the page less its padding; from the `tablet`
+ * breakpoint, the width of the card on the page less its padding; from the `desktop` one, on the
+ * sections, whose fluid padding comes twice, with `clamp()`, then at its smallest, the larger
+ * width, for a browser that refuses `clamp()` in `sizes`, which skips the first.
+ *
+ * @param cardWidth - Width of the card on a row of the given width, such as {@link halfOf} or
+ * {@link wholeOf}.
+ * @returns The conditions and widths, from the widest screen, joined by commas.
+ *
+ * @example
+ * getThumbnailSizes(halfOf); // '(min-width: 1440px) calc((1440px - … ) / 2), …, calc(100vw - …)'
+ */
+export function getThumbnailSizes(cardWidth: (rowWidth: string) => string): string {
+  return [
+    `(min-width: ${sizes.container}) ${cardWidth(desktopRowWidth({ pageWidth: sizes.container, padding: space[120] }))}`,
+    `(min-width: ${screens.desktop}) ${cardWidth(desktopRowWidth({ pageWidth: '100vw', padding: space['page-desktop'] }))}`,
+    `(min-width: ${screens.desktop}) ${cardWidth(desktopRowWidth({ pageWidth: '100vw', padding: space[64] }))}`,
+    `(min-width: ${screens.tablet}) ${cardWidth(`100vw - 2 * ${space['page-tablet']}`)}`,
+    `calc(100vw - 2 * ${space.page})`,
+  ].join(', ');
 }

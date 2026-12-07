@@ -24,16 +24,20 @@ for (const width of TWO_COLUMN_PROJECT_SCREEN_WIDTHS_PX) {
       const cards = await page.locator(PROJECT_CARD_SELECTOR).all();
       expect(cards.length, 'project cards').toBeGreaterThan(1);
 
-      // Space between the bottom of the last button of each card and the bottom of the card
+      // Space between the bottom of the last button of each card and the bottom of the card, less
+      // the bottom padding of its body, which is larger on the featured card
       const spacesUnderButtons = await Promise.all(
         cards.map(async card => {
           const cardBottom = getBoxBottom(await card.boundingBox());
           const lastButtonBottom = getBoxBottom(await card.getByRole('link').last().boundingBox());
-          return cardBottom - lastButtonBottom;
+          const bodyBottomPadding = await card.evaluate(element =>
+            Number.parseFloat(getComputedStyle(element.lastElementChild ?? element).paddingBottom),
+          );
+          return cardBottom - lastButtonBottom - bodyBottomPadding;
         }),
       );
 
-      // The padding of the card, the same for all of them, whatever the length of their content
+      // The border of the card, the same for all of them, whatever the length of their content
       const spread = Math.max(...spacesUnderButtons) - Math.min(...spacesUnderButtons);
       expect(spread, `spaces under the buttons: ${spacesUnderButtons.join(', ')}`).toBeLessThan(
         MAX_ALIGNMENT_OFFSET_PX,

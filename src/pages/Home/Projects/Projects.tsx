@@ -11,7 +11,8 @@ const PROJECTS: ProjectData[] = projectsData.projects;
 
 /**
  * Projects section of the home page: a card per personal project of `.data/projects.json`, in one
- * column on a phone and two from the `tablet` breakpoint.
+ * column on a phone and two from the `tablet` breakpoint, where the featured project, the first,
+ * takes a whole row.
  */
 const Projects = () => {
   const { t } = useTranslation();
@@ -19,15 +20,19 @@ const Projects = () => {
   return (
     <Section id="projects">
       <Cards>
-        {PROJECTS.map(({ id, nameKey, typeKey, thumbnails, url, githubUrl, technologies }) => (
+        {PROJECTS.map(({ id, nameKey, typeKey, descriptionKey, ...project }) => (
           <ProjectCard
             key={id}
             name={nameKey && t(`projects.names.${nameKey}`)}
             type={typeKey && t(`projects.types.${typeKey}`)}
-            thumbnails={thumbnails}
-            url={url}
-            githubUrl={githubUrl}
-            technologies={technologies}
+            description={descriptionKey && t(`projects.descriptions.${descriptionKey}`)}
+            featured={project.featured}
+            thumbnails={project.thumbnails}
+            url={project.url}
+            githubUrl={project.githubUrl}
+            designSystemUrl={project.designSystemUrl}
+            apiUrl={project.apiUrl}
+            technologies={project.technologies}
           />
         ))}
       </Cards>

@@ -11,7 +11,7 @@ import {
   TILT_Y_PROPERTY,
 } from '../../../../theme/constants.ts';
 import { theme } from '../../../../theme/index.ts';
-import { THUMBNAIL_SIZES } from './constants.ts';
+import { FEATURED_THUMBNAIL_SIZES, THUMBNAIL_ASPECT_RATIO, THUMBNAIL_SIZES } from './constants.ts';
 import ProjectCard from './ProjectCard.tsx';
 
 /** Renders a card in a list, as the projects section does. */
@@ -24,7 +24,8 @@ const renderCard = props =>
 
 const CHESS = {
   name: 'Jeu d’échecs',
-  type: 'Application web',
+  type: 'Jeu',
+  description: 'Jeu d’échecs à deux dans le navigateur.',
   thumbnails: [
     { url: '/chess-480.webp', width: 480, height: 300 },
     { url: '/chess-960.webp', width: 960, height: 600 },
@@ -32,6 +33,18 @@ const CHESS = {
   url: 'https://chess.issoufi.fr/',
   githubUrl: 'https://github.com/AIssoufi/chess',
   technologies: ['JavaScript', 'Gulp'],
+};
+
+/** A featured project with every address: its site, its code, its design system and its API. */
+const FANAL = {
+  ...CHESS,
+  name: 'Fanal',
+  type: 'SaaS',
+  featured: true,
+  url: 'https://fanal.issoufi.fr/',
+  githubUrl: 'https://github.com/AIssoufi/fanal',
+  designSystemUrl: 'https://storybook.issoufi.fr/',
+  apiUrl: 'https://api.fanal.issoufi.fr/docs',
 };
 
 /** The card, the item of the list that holds the heading of the project. */
@@ -46,13 +59,73 @@ describe('ProjectCard', () => {
     expect(container.querySelector('img')).not.toBeInTheDocument();
   });
 
-  it('renders the name, the type and the technologies of a project', () => {
+  it('renders the name, the type, the description and the technologies of a project', () => {
     renderCard(CHESS);
 
     expect(screen.getByRole('heading', { level: 3, name: 'Jeu d’échecs' })).toBeInTheDocument();
-    expect(screen.getByText('Application web')).toBeInTheDocument();
+    expect(screen.getByText('Jeu')).toBeInTheDocument();
+    expect(screen.getByText(CHESS.description).tagName).toBe('P');
     expect(screen.getByRole('list', { name: 'Technologies' }).querySelectorAll('li')).toHaveLength(
       2,
+    );
+  });
+
+  it('writes the type right after the name, past a middle dot that screen readers skip', () => {
+    renderCard(CHESS);
+
+    const heading = screen.getByRole('heading', { level: 3 });
+    const typeGroup = heading.nextElementSibling;
+    const separator = typeGroup?.firstElementChild;
+    const type = separator?.nextElementSibling;
+    expect(separator).toHaveTextContent('·');
+    expect(separator).toHaveAttribute('aria-hidden', 'true');
+    expect(type).toHaveTextContent('Jeu');
+    expect(declaredStyle({ element: type, property: 'text-transform' })).toBe('uppercase');
+    expect(declaredStyle({ element: type, property: 'font-family' })).toBe(
+      serializeCssValue({ property: 'font-family', value: theme.fonts.mono }),
+    );
+    expect(declaredStyle({ element: type, property: 'font-size' })).toBe(theme.fontSizes[12]);
+    expect(declaredStyle({ element: heading.parentElement, property: 'flex-wrap' })).toBe('wrap');
+  });
+
+  it('keeps the middle dot with the type, so that it never ends a line alone', () => {
+    renderCard(CHESS);
+
+    const typeGroup = screen.getByText('·').parentElement;
+    expect(typeGroup).toContainElement(screen.getByText('Jeu'));
+    expect(declaredStyle({ element: typeGroup, property: 'display' })).toBe('inline-flex');
+  });
+
+  it.each([
+    ['blank', ' '],
+    ['missing', undefined],
+  ])('writes the type without a middle dot before it when the name is %s', (_, value) => {
+    renderCard({ ...CHESS, name: value });
+
+    expect(screen.getByText('Jeu')).toBeInTheDocument();
+    expect(screen.queryByText('·')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['blank', ' '],
+    ['missing', undefined],
+  ])('leaves out the middle dot and the description when they are %s', (_, value) => {
+    renderCard({ ...CHESS, type: value, description: value });
+
+    expect(screen.queryByText('·')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3 }).nextElementSibling).toBeNull();
+    expect(getCard().querySelector('p')).not.toBeInTheDocument();
+  });
+
+  it('writes its description in 15 px, in the secondary gray', () => {
+    renderCard(CHESS);
+
+    const description = screen.getByText(CHESS.description);
+    expect(declaredStyle({ element: description, property: 'font-size' })).toBe(
+      theme.fontSizes[15],
+    );
+    expect(declaredStyle({ element: description, property: 'color' })).toBe(
+      serializeCssValue({ property: 'color', value: theme.colors['foreground-secondary'] }),
     );
   });
 
@@ -85,11 +158,26 @@ describe('ProjectCard', () => {
     renderCard(CHESS);
 
     expect(
-      screen.getByRole('link', { name: 'Voir le site, Jeu d’échecs (nouvel onglet)' }),
+      screen.getByRole('link', { name: 'Essayer, Jeu d’échecs (nouvel onglet)' }),
     ).toHaveAttribute('href', CHESS.url);
     expect(
       screen.getByRole('link', { name: 'GitHub, Jeu d’échecs (nouvel onglet)' }),
     ).toHaveAttribute('href', CHESS.githubUrl);
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+  });
+
+  it('opens its design system and its API too, after the site and the code', () => {
+    renderCard(FANAL);
+
+    const links = screen.getAllByRole('link');
+    expect(links.map(link => link.getAttribute('href'))).toEqual([
+      FANAL.url,
+      FANAL.githubUrl,
+      FANAL.designSystemUrl,
+      FANAL.apiUrl,
+    ]);
+    expect(links[2]).toHaveAccessibleName('Design system, Fanal (nouvel onglet)');
+    expect(links[3]).toHaveAccessibleName('API, Fanal (nouvel onglet)');
   });
 
   it('draws the button of the site in the accent, the one of the code outlined', () => {
@@ -116,13 +204,15 @@ describe('ProjectCard', () => {
   });
 
   it.each([
-    ['a site', { url: '' }, /^Voir le site/],
+    ['a site', { url: '' }, /^Essayer/],
     ['a code', { githubUrl: ' ' }, /^GitHub/],
+    ['a design system', { designSystemUrl: undefined }, /^Design system/],
+    ['an API', { apiUrl: '' }, /^API/],
   ])('leaves out the button of %s without its address', (_, override, name) => {
-    renderCard({ ...CHESS, ...override });
+    renderCard({ ...FANAL, ...override });
 
     expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getAllByRole('link')).toHaveLength(3);
   });
 
   it.each([
@@ -139,7 +229,47 @@ describe('ProjectCard', () => {
   it('names the buttons by their text alone without a project name', () => {
     renderCard({ ...CHESS, name: '' });
 
-    expect(screen.getByRole('link', { name: 'Voir le site (nouvel onglet)' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Essayer (nouvel onglet)' })).toBeInTheDocument();
+  });
+
+  it('shows its whole screenshot in a 16:10 box, rather than a box of fixed height', () => {
+    const { container } = renderCard(CHESS);
+
+    const thumbnailBox = container.querySelector('img').parentElement;
+    // styled-components drop the spaces around the slash, as a browser reads it the same
+    expect(declaredStyle({ element: thumbnailBox, property: 'aspect-ratio' })).toBe(
+      THUMBNAIL_ASPECT_RATIO.replaceAll(' ', ''),
+    );
+    expect(declaredStyle({ element: thumbnailBox, property: 'height' })).toBe('');
+    // The ratio sizes the box inside its bottom border, which would otherwise crop the screenshot
+    expect(declaredStyle({ element: thumbnailBox, property: 'box-sizing' })).toBe('content-box');
+  });
+
+  it('spans the whole grid when featured, with a larger name and more room around its text', () => {
+    const { container } = renderCard(FANAL);
+
+    const heading = screen.getByRole('heading', { level: 3 });
+    expect(declaredStyle({ element: getCard(), property: 'grid-column' })).toBe('1/-1');
+    expect(declaredStyle({ element: heading, property: 'font-size' })).toBe(theme.fontSizes[20]);
+    expect(
+      declaredStyle({ element: heading.parentElement.parentElement, property: 'padding' }),
+    ).toBe(theme.space[24]);
+    expect(container.querySelector('img')).toHaveAttribute('sizes', FEATURED_THUMBNAIL_SIZES);
+  });
+
+  it.each([
+    ['without the flag', undefined],
+    ['with a flag that is no boolean', 'true'],
+  ])('takes one column %s, with a 17 px name', (_, featured) => {
+    const { container } = renderCard({ ...FANAL, featured });
+
+    const heading = screen.getByRole('heading', { level: 3 });
+    expect(declaredStyle({ element: getCard(), property: 'grid-column' })).toBe('');
+    expect(declaredStyle({ element: heading, property: 'font-size' })).toBe(theme.fontSizes[17]);
+    expect(
+      declaredStyle({ element: heading.parentElement.parentElement, property: 'padding' }),
+    ).toBe(theme.space[20]);
+    expect(container.querySelector('img')).toHaveAttribute('sizes', THUMBNAIL_SIZES);
   });
 
   it('lights up under the pointer, around the point that it hovers', () => {

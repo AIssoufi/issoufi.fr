@@ -1,15 +1,22 @@
 /**
  * One personal project of the projects section of the home page, as stored in
- * `.data/projects.json`, with translation keys in place of its name and type, so that every
- * language shows its own.
+ * `.data/projects.json`, with translation keys in place of its name, type and description, so that
+ * every language shows its own.
  */
 export interface ProjectData {
   /** Unique number of the project, used as the React key. */
   id: number;
   /** Key of its name under `projects.names` in the translations, e.g. `chess`. */
   nameKey?: string;
-  /** Key of its type under `projects.types` in the translations, e.g. `webApp`. */
+  /** Key of its type under `projects.types` in the translations, e.g. `game`. */
   typeKey?: string;
+  /** Key of its description under `projects.descriptions` in the translations, e.g. `chess`. */
+  descriptionKey?: string;
+  /**
+   * Whether the project leads the section, on a card as wide as the grid from the `tablet`
+   * breakpoint. Only the first project has it.
+   */
+  featured?: boolean;
   /**
    * Files of its screenshot, one per width of `docs/assets.md` up to the width of the original,
    * each an absolute URL of a WebP file of `public/`.
@@ -19,6 +26,10 @@ export interface ProjectData {
   url?: string;
   /** Address of its code on GitHub. */
   githubUrl?: string;
+  /** Address of its design system, such as its Storybook. */
+  designSystemUrl?: string;
+  /** Address of the documentation of its API. */
+  apiUrl?: string;
   /** Technologies of the project, proper names written the same in every language. */
   technologies?: string[];
 }
