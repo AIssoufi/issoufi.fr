@@ -1,15 +1,25 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
-import { CV_URLS } from '../../../constants/cv.ts';
 import i18n from '../../../i18n/index.ts';
+import { declaredStyle } from '../../../styleTestUtils.js';
 import experiencesData from './.data/experiences.json';
+import { JOB_LIST_ID, VISIBLE_JOB_COUNT } from './constants.ts';
 import Experiences from './Experiences.tsx';
 
-/** Cards of the section, in order. */
+/** Number of the jobs that the toggle shows and hides. */
+const EARLIER_JOB_COUNT = experiencesData.experiences.length - VISIBLE_JOB_COUNT;
+
+/** Name of the toggle while the earlier jobs are hidden. */
+const SHOW_NAME = `Voir les ${EARLIER_JOB_COUNT} expériences précédentes`;
+
+/** Cards of the section, in order, the folded ones too. */
 const getCards = () =>
   within(screen.getByRole('region', { name: 'Expériences' }))
-    .getAllByRole('listitem')
+    .getAllByRole('listitem', { hidden: true })
     .filter(item => item.querySelector('h3'));
+
+/** Whether a card shows, rather than waits under the toggle. */
+const isShown = card => declaredStyle({ element: card, property: 'display' }) !== 'none';
 
 describe('Experiences', () => {
   afterEach(async () => {
@@ -65,23 +75,99 @@ describe('Experiences', () => {
     expect(within(getCards()[0]).getByRole('list', { name: 'Technologies' })).toBeInTheDocument();
   });
 
-  it('opens the French CV in a new tab', () => {
+  it('writes the job of Supralog without the work-study, which the CV keeps', () => {
     render(<Experiences />);
 
-    const link = screen.getByRole('link', { name: 'Voir le CV complet (nouvel onglet)' });
-    expect(link).toHaveAttribute('href', CV_URLS.fr);
-    expect(link).toHaveAttribute('target', '_blank');
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Supralog Développeur fullstack' }),
+    ).toBeInTheDocument();
   });
 
-  it('writes its texts and opens the CV in English', async () => {
+  it(`shows the ${VISIBLE_JOB_COUNT} latest jobs, then a toggle that names the others`, () => {
+    render(<Experiences />);
+
+    const cards = getCards();
+    expect(cards.slice(0, VISIBLE_JOB_COUNT).every(isShown)).toBe(true);
+    expect(cards.slice(VISIBLE_JOB_COUNT).some(isShown)).toBe(false);
+    const toggle = screen.getByRole('button', { name: SHOW_NAME });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveAttribute('aria-controls', JOB_LIST_ID);
+    expect(document.getElementById(JOB_LIST_ID)).toContainElement(cards[0]);
+  });
+
+  it('shows the earlier jobs in place with the toggle, then hides them again', () => {
+    render(<Experiences />);
+
+    fireEvent.click(screen.getByRole('button', { name: SHOW_NAME }));
+
+    expect(getCards().every(isShown)).toBe(true);
+    const toggle = screen.getByRole('button', { name: 'Masquer' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(getCards().at(-1)).toHaveTextContent('ESPE de Nice');
+
+    fireEvent.click(toggle);
+
+    expect(getCards().slice(VISIBLE_JOB_COUNT).some(isShown)).toBe(false);
+    expect(screen.getByRole('button', { name: SHOW_NAME })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+  });
+
+  it.each([
+    ['no job', 0],
+    ['a single job', 1],
+    [`${VISIBLE_JOB_COUNT} jobs`, VISIBLE_JOB_COUNT],
+  ])('shows every job and no toggle for %s', (_, jobCount) => {
+    const experiences = experiencesData.experiences.slice(0, jobCount);
+    render(<Experiences experiences={experiences} />);
+
+    const cards = within(screen.getByRole('region', { name: 'Expériences' }))
+      .queryAllByRole('listitem')
+      .filter(item => item.querySelector('h3'));
+    expect(cards).toHaveLength(jobCount);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('names the one earlier job of a list of one job more than the visible ones', () => {
+    const experiences = experiencesData.experiences.slice(0, VISIBLE_JOB_COUNT + 1);
+    render(<Experiences experiences={experiences} />);
+
+    expect(
+      screen.getByRole('button', { name: 'Voir l’expérience précédente' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows nothing but its heading for data that is not a list', () => {
+    render(<Experiences experiences={null} />);
+
+    expect(screen.getByRole('region', { name: 'Expériences' })).toBeInTheDocument();
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('offers no link to the CV, which the left column and the header of phones offer', () => {
+    render(<Experiences />);
+
+    expect(
+      within(screen.getByRole('region', { name: 'Expériences' })).queryByRole('link'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('writes its texts in English', async () => {
     render(<Experiences />);
     await act(() => i18n.changeLanguage('en'));
 
     expect(screen.getByRole('region', { name: 'Experience' })).toBeInTheDocument();
     expect(screen.getByText('2021 to present')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^View the full CV/ })).toHaveAttribute(
-      'href',
-      CV_URLS.en,
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Supralog Fullstack developer' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `Show the ${EARLIER_JOB_COUNT} earlier jobs` }),
     );
+
+    expect(screen.getByRole('button', { name: 'Hide' })).toBeInTheDocument();
   });
 });

@@ -1,8 +1,24 @@
 import type { TFunction } from 'i18next';
 
-/** Whether a value is a year that the data may give: a whole number above zero. */
-const isYear = (value: unknown): value is number =>
+import { VISIBLE_JOB_COUNT } from './constants.ts';
+
+/**
+ * Tells whether a value is a whole number above zero, such as a year of the data or a number of
+ * jobs.
+ *
+ * @param value - Value to check, read from the data or a prop.
+ * @returns Whether the value is an integer greater than 0.
+ *
+ * @example
+ * isPositiveInteger(3); // true
+ * isPositiveInteger(0); // false
+ * isPositiveInteger('3'); // false
+ */
+export const isPositiveInteger = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value > 0;
+
+/** Whether a value is a year that the data may give: a whole number above zero. */
+const isYear = isPositiveInteger;
 
 /** Whether the data leaves out the end of a job, as it does for the current one. */
 const isMissing = (value: unknown): value is undefined | null =>
@@ -58,4 +74,26 @@ export function formatJobPeriod({ startYear, endYear, t }: FormatJobPeriodParams
   if (endYear === startYear) return String(startYear);
 
   return t('experiences.period', { start: startYear, end: endYear });
+}
+
+/** Parameters of {@link countEarlierJobs}. */
+interface CountEarlierJobsParams {
+  /** Number of jobs of the data. */
+  jobCount?: unknown;
+}
+
+/**
+ * Counts the earlier jobs that the experiences section folds under its toggle: the jobs after the
+ * `VISIBLE_JOB_COUNT` latest ones, which the toggle names ("Voir les 3 expériences précédentes").
+ *
+ * @returns 0 when every job is visible, and for a count that is not a whole number above 0, so
+ * that a mistake shows every job without a toggle rather than hide one.
+ *
+ * @example
+ * countEarlierJobs({ jobCount: 6 }); // 3
+ * countEarlierJobs({ jobCount: 2 }); // 0
+ */
+export function countEarlierJobs({ jobCount }: CountEarlierJobsParams = {}): number {
+  if (!isPositiveInteger(jobCount)) return 0;
+  return Math.max(0, jobCount - VISIBLE_JOB_COUNT);
 }

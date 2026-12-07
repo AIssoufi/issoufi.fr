@@ -39,6 +39,9 @@ A new route needs its entry in `src/utils/pages.ts`: without its HTML file, a re
 - Without JavaScript, the menu still leads to every section and the toggle of the header to the other language: the language switch is made of links, and on phones two links stand for the burger button, which open and close the menu through the fragment of the URL (`#menu`).
   Their styles sit in a `(scripting: none)` media query, which a browser that runs scripts never matches, so nothing changes there; a browser that does not know it, such as Safari before 17, shows the burger button, which then does nothing, and Firefox 113 to 120, which knows it but not `:has()`, opens the menu but shows no cross to close it.
   Such a browser downloads every thumbnail at once, since browsers lazy load no image without scripts.
+- The Experiences section shows the three latest jobs, then a button that unfolds the others in place.
+  The build writes every card, the earlier ones hidden by their styles rather than left out, so nothing moves when React takes over, even for a visitor who lands on a later section.
+  Without JavaScript, the same `(scripting: none)` query shows every job and hides the button; a browser that does not know it shows the three latest only, with a button that does nothing.
 - Each styled component gets an id from its module and its place in it, so the classes of the build are those that the browser computes.
 - Every Suspense boundary stays in place: React would move a large one to the end of the page, with an inline script that the Content Security Policy blocks.
 - The browser renders the app from scratch where the file holds another page than the one of its path: at the root URL that redirects to the stored language, on the not found pages, rendered without a path, and in the standalone build, whose page holds no render.

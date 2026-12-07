@@ -55,8 +55,6 @@ export const frApp = {
   },
   cv: {
     download: 'Télécharger le CV',
-    // Link under the experiences, which opens the PDF
-    fullCv: 'Voir le CV complet',
     // Name of the document, which `pnpm cv` writes in the title of the PDF
     documentName: 'CV',
   },
@@ -102,6 +100,10 @@ export const frApp = {
     period: '{{start}} à {{end}}',
     periodToNow: '{{start}} à aujourd’hui',
     technologies: 'Technologies',
+    // Button under the latest jobs, which shows the earlier ones, then hides them
+    showEarlier_one: 'Voir l’expérience précédente',
+    showEarlier_other: 'Voir les {{count}} expériences précédentes',
+    hideEarlier: 'Masquer',
     // Short texts of each job, by the summary of its company in
     // src/pages/Home/Experiences/.data/experiences.json; the CV prints the long ones (exp.*)
     jobs: {
@@ -116,7 +118,7 @@ export const frApp = {
         text: 'Back et front de trois solutions SaaS (WiService V3, WiManager, WiSell) dans une équipe de deux développeurs\u00a0: API REST Node.js, fonctions serverless AWS documentées avec Swagger, écrans React à partir des maquettes produit.',
       },
       supralog: {
-        title: 'Développeur fullstack, alternance',
+        title: 'Développeur fullstack',
         company: 'Supralog',
         text: 'Refonte complète de l’espace licencié de la Fédération française de badminton (microservices NestJS sur Google Cloud, SPA React) et refonte en React du système d’information CLARIS d’Eurovent Certita.',
       },
