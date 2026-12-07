@@ -13,6 +13,8 @@ The build also writes one HTML file per page and language, so that search engine
 - The texts live in `src/i18n/fr/` and `en/`: the type-check refuses a text missing from either.
   Those of the app sit in `app.ts`; the full texts of the experiences, which only the CV prints, in `experiences.ts`.
   `src/i18n/fr.ts` and `en.ts` gather every text, for the tests and the scripts.
+- A text that sets some of its words apart marks them with tags, such as `Développeur fullstack <accent>senior</accent>`: `RichText` (`src/components/RichText/`) renders each tag with the element it is given, and `removeTranslationTags` (`src/utils/strings.ts`) reads the text without them.
+  The `Trans` component of react-i18next did it before, for 3.7 kB gzip more in the first load of the home page, which has a budget (`scripts/ci/constants.mjs`).
 - The data of a section (projects, experiences) lives in a JSON file next to it, with translation keys instead of texts.
 
 ## Static pages

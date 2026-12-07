@@ -38,7 +38,7 @@ export const listUniqueNonBlankStrings = (values: unknown): string[] => {
 const TRANSLATION_TAG_PATTERN = /<\/?[a-z][a-z0-9-]*>/gi;
 
 /**
- * Reads a translation that marks some of its words with tags for `Trans`, such as the accent of
+ * Reads a translation that marks some of its words with tags for `RichText`, such as the accent of
  * the job title, as plain text: what screen readers read of it, which a page title, the structured
  * data or an image writes.
  *
