@@ -98,27 +98,27 @@
         {
           "url": "/calculatrice-480.webp",
           "width": 480,
-          "height": 302
+          "height": 300
         },
         {
           "url": "/calculatrice-720.webp",
           "width": 720,
-          "height": 453
+          "height": 450
         },
         {
           "url": "/calculatrice-960.webp",
           "width": 960,
-          "height": 604
+          "height": 600
         },
         {
           "url": "/calculatrice-1200.webp",
           "width": 1200,
-          "height": 755
+          "height": 750
         }
       ],
       "url": "https://calculator.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/calculator",
-      "technologies": ["React", "Redux"]
+      "technologies": ["React", "TypeScript", "Redux Toolkit"]
     }
   ]
 }
