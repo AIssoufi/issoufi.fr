@@ -35,6 +35,7 @@ const TagList = ({ tags, variant = 'accent', label, className }: TagListProps) =
     <Tags
       aria-label={label || undefined}
       className={className}
+      $variant={variant}
     >
       {shownTags.map(tag => (
         <Tag

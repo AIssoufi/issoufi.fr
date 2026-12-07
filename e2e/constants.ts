@@ -474,10 +474,12 @@ export const FORCED_COLORS_SCREEN_WIDTHS_PX = [375, 1440] as const;
 
 /**
  * Screen widths, in pixels, at which no screenshot of a project may be enlarged on a 2x screen: a
- * phone, with one column of cards (375), a tablet held sideways, with two (1024), the width of the
- * app container (1440), and a desktop screen wider than it (1920, as a 4K screen at 200 %).
+ * phone, with one column of cards (375), a tablet held sideways, with two (1024), a larger one,
+ * near the widest screen without the left column, where the featured card is the widest (1180), the
+ * width of the app container (1440), and a desktop screen wider than it (1920, as a 4K screen at
+ * 200 %).
  */
-export const SHARP_IMAGE_SCREEN_WIDTHS_PX = [375, 1024, 1440, 1920] as const;
+export const SHARP_IMAGE_SCREEN_WIDTHS_PX = [375, 1024, 1180, 1440, 1920] as const;
 
 /** Device pixels per CSS pixel of the screens of {@link SHARP_IMAGE_SCREEN_WIDTHS_PX}. */
 export const HIGH_DENSITY_SCALE = 2;

@@ -123,17 +123,35 @@ export const enApp = {
     },
   },
   projects: {
-    visitSite: 'Visit the site',
+    tryIt: 'Try it',
     sourceCode: 'GitHub',
+    designSystem: 'Design system',
+    api: 'API',
     technologies: 'Technologies',
     names: {
+      fanal: 'Fanal',
       chess: 'Chess game',
       connectFour: 'Connect Four',
-      audioPluginStore: 'Audio plugin store',
+      audioPlugins: 'Audio plugins',
       calculator: 'Calculator',
     },
     types: {
-      webApp: 'Web application',
+      saas: 'SaaS',
+      game: 'Game',
+      catalog: 'Catalog',
+      tool: 'Tool',
+    },
+    descriptions: {
+      fanal:
+        'A post scheduler for Facebook, LinkedIn, YouTube, TikTok and X: calendar, team roles, review before publishing and statistics.',
+      chess:
+        'Two-player chess in the browser, with every rule (castling, en passant, promotion, stalemate and draws) and the move list in algebraic notation.',
+      connectFour:
+        'Connect Four online with a friend through a link or a code, against the computer on three levels, or two players on one screen. Fully playable with the keyboard.',
+      audioPlugins:
+        'A catalog of audio plugins where every effect takes the shape of a pedal: interactive controls, comparison and a pedalboard builder to share.',
+      calculator:
+        'A calculator rethought as a neon instrument: particles on every key, a synced history and live calculations with others.',
     },
   },
   contact: {

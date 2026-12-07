@@ -257,7 +257,12 @@ for (const language of LANGUAGES) {
         await expect(footer).toBeInViewport();
         const headerBox = await page.getByRole('banner').boundingBox();
 
-        expect(headerBox?.y, 'top of the header').toBeCloseTo(0, 0);
+        // At the end of the page, subpixel rounding may move the header by half a pixel, as the
+        // CI found once at 1280 px in English (-0.5 px): the top gets the tolerance of the bottom
+        expect(
+          Math.abs(headerBox?.y ?? Number.NaN),
+          'distance in px from the top of the header to the top of the screen',
+        ).toBeLessThanOrEqual(MAX_ALIGNMENT_OFFSET_PX);
         expect(
           Math.abs(getBoxBottom(headerBox) - STICKY_HEADER_SCREEN_HEIGHT_PX),
           'distance in px from the bottom of the header to the bottom of the screen',

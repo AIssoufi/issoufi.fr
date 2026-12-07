@@ -53,13 +53,17 @@ const mediumLink = css`
   font-size: ${th.fontSize(14)};
 `;
 
-/* In the mono font, lower than a finger target: an invisible box catches the taps around it. Its
-   neighbours stand beside it, and it is wider than a finger target, so no two boxes overlap */
-const smallLink = css`
+/* In the mono font, a step lighter than the medium size, as the buttons of the project cards.
+   Lower than a finger target: an invisible box catches the taps around it. Its neighbours stand
+   beside it, or a row gap away, wider than what that box adds above and below, and it is wider
+   than a finger target, so no two boxes overlap */
+const smallLink = css<ActionLinkStyleProps>`
   position: relative;
-  padding: ${th.space(7)} ${th.space(13)};
+  padding: ${th.space(8)} ${th.space(12)};
   font-family: ${th.font('mono')};
   font-size: ${th.fontSize(12)};
+  font-weight: ${({ $variant }) =>
+    $variant === 'primary' ? th.fontWeight('medium') : th.fontWeight('regular')};
   ${fingerTarget}
 `;
 

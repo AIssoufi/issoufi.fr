@@ -147,4 +147,42 @@ describe('ActionLink', () => {
     expect(declaredStyle({ element: link, property: 'position' })).toBe('relative');
     expect(declaredStyle({ element: link, property: 'content', pseudo: '::after' })).toBe('""');
   });
+
+  it.each([
+    ['primary', 'medium'],
+    ['secondary', 'regular'],
+  ])('writes the small %s link a step lighter, 8 × 12 px around its text', (variant, weight) => {
+    render(
+      <ActionLink
+        href="/"
+        size="sm"
+        variant={variant}
+      >
+        GitHub
+      </ActionLink>,
+    );
+
+    const link = screen.getByRole('link');
+    expect(declaredStyle({ element: link, property: 'font-weight' })).toBe(
+      String(theme.fontWeights[weight]),
+    );
+    expect(declaredStyle({ element: link, property: 'padding' })).toBe(
+      `${theme.space[8]} ${theme.space[12]}`,
+    );
+  });
+
+  it('keeps the medium primary link in the semibold weight', () => {
+    render(
+      <ActionLink
+        href="/"
+        variant="primary"
+      >
+        Télécharger le CV
+      </ActionLink>,
+    );
+
+    expect(declaredStyle({ element: screen.getByRole('link'), property: 'font-weight' })).toBe(
+      String(theme.fontWeights.semibold),
+    );
+  });
 });

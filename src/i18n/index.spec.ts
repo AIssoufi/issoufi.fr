@@ -31,7 +31,7 @@ describe('i18n', () => {
       expect(i18n.getResourceBundle(language, 'translation')).toEqual(APP_TRANSLATIONS[language]),
     );
     expect(Object.keys(i18n.options.resources ?? {})).toEqual([...LANGUAGES]);
-    expect(i18n.exists('projects.visitSite')).toBe(true);
+    expect(i18n.exists('projects.tryIt')).toBe(true);
     expect(i18n.exists('exp.pageTitle')).toBe(false);
   });
 
