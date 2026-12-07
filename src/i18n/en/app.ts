@@ -50,7 +50,6 @@ export const enApp = {
   },
   cv: {
     download: 'Download my CV',
-    fullCv: 'View the full CV',
     documentName: 'CV',
   },
   profiles: {
@@ -88,6 +87,9 @@ export const enApp = {
     period: '{{start}} to {{end}}',
     periodToNow: '{{start}} to present',
     technologies: 'Technologies',
+    showEarlier_one: 'Show the earlier job',
+    showEarlier_other: 'Show the {{count}} earlier jobs',
+    hideEarlier: 'Hide',
     jobs: {
       sewan: {
         title: 'Senior fullstack developer',
@@ -100,7 +102,7 @@ export const enApp = {
         text: 'Back end and front end of three SaaS products (WiService V3, WiManager, WiSell) in a team of two developers: a Node.js REST API, AWS serverless functions documented with Swagger, and React screens built from the product mockups.',
       },
       supralog: {
-        title: 'Fullstack developer, work-study',
+        title: 'Fullstack developer',
         company: 'Supralog',
         text: "Complete redesign of the member area of the French Badminton Federation (NestJS microservices on Google Cloud, a React single-page app) and React redesign of Eurovent Certita's CLARIS information system.",
       },

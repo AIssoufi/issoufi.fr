@@ -5,6 +5,7 @@ import { declaredStyle, serializeCssValue } from '../../../../styleTestUtils.js'
 import {
   FULL_MOTION_QUERY,
   HOVER_POINTER_QUERY,
+  NO_SCRIPT_QUERY,
   SPOTLIGHT_X_PROPERTY,
   SPOTLIGHT_Y_PROPERTY,
   TILT_X_PROPERTY,
@@ -48,7 +49,7 @@ describe('ExperienceCard', () => {
 
     expect(screen.getByText('2021 à aujourd’hui')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
-      'Développeur fullstack senior Sewan Groupe',
+      'Sewan Groupe · Développeur fullstack senior',
     );
     expect(screen.getByText('Équipe core de Sophia GO.')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Technologies' }).querySelectorAll('li')).toHaveLength(
@@ -56,22 +57,34 @@ describe('ExperienceCard', () => {
     );
   });
 
-  it('writes the company in the accent, after a dot that screen readers skip', () => {
+  it('writes the company first in the accent, then a dot that screen readers skip, then the job', () => {
     renderCard(SEWAN);
 
+    const heading = screen.getByRole('heading', {
+      level: 3,
+      name: 'Sewan Groupe Développeur fullstack senior',
+    });
     const company = screen.getByText('Sewan Groupe');
+    expect(heading.firstChild).toBe(company);
     expect(declaredStyle({ element: company, property: 'color' })).toBe(
       colorOf({ name: 'accent-foreground' }),
     );
-    expect(declaredStyle({ element: company, property: 'content', pseudo: '::before' })).toMatch(
-      /^['"]· ['"] ?\/ ?['"]['"]$/,
+    expect(declaredStyle({ element: company, property: 'color' })).not.toBe(
+      declaredStyle({ element: heading, property: 'color' }),
     );
+    const separator = company.nextSibling;
+    expect(separator).toHaveAttribute('aria-hidden', 'true');
+    // The no-break space keeps the dot at the end of the company, never at the start of a line
+    expect(separator.textContent).toBe('\u00a0·');
   });
 
   it('marks the current job with a badge, an accent border and its years in the main color', () => {
     renderCard({ ...SEWAN, isCurrent: true });
 
-    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(/Sewan Groupe En poste$/);
+    const badge = screen.getByText('En poste');
+    expect(badge.parentElement).toContainElement(screen.getByText(SEWAN.period));
+    expect(badge.previousSibling).toBe(screen.getByText(SEWAN.period));
+    expect(screen.getByRole('heading', { level: 3 })).not.toContainElement(badge);
     expect(declaredStyle({ element: getCard(), property: 'border-color' })).toBe(
       colorOf({ property: 'border-color', name: 'border-current' }),
     );
@@ -117,6 +130,43 @@ describe('ExperienceCard', () => {
 
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
       /^Développeur fullstack senior$/,
+    );
+  });
+
+  it('writes the company alone, without a dot, without a title', () => {
+    renderCard({ ...SEWAN, title: ' ' });
+
+    expect(screen.getByRole('heading', { level: 3 }).textContent.trim()).toBe('Sewan Groupe');
+  });
+
+  it('keeps the badge of the current job on the right without a period', () => {
+    renderCard({ ...SEWAN, period: '', isCurrent: true });
+
+    const badge = screen.getByText('En poste');
+    expect(badge.parentElement.children).toHaveLength(1);
+    expect(declaredStyle({ element: badge, property: 'margin-left' })).toBe('auto');
+  });
+
+  it('draws no row above the title without a period on a past job', () => {
+    renderCard({ ...SEWAN, period: '' });
+
+    expect(getCard().firstElementChild).toBe(screen.getByRole('heading', { level: 3 }));
+  });
+
+  it('shows a job that is not folded', () => {
+    renderCard(SEWAN);
+
+    expect(declaredStyle({ element: getCard(), property: 'display' })).toBe('block');
+  });
+
+  it('hides a folded job, but not without JavaScript, which could not show it', () => {
+    renderCard({ ...SEWAN, isFolded: true });
+    const card = screen.getByRole('heading', { level: 3, hidden: true }).closest('li');
+
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
+    expect(declaredStyle({ element: card, property: 'display' })).toBe('none');
+    expect(declaredStyle({ element: card, property: 'display', media: NO_SCRIPT_QUERY })).toBe(
+      'block',
     );
   });
 

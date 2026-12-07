@@ -132,8 +132,6 @@ export const theme = {
     container: sizes[1440],
     /** Width of the left column, which holds the identity and the section links on desktop. */
     sidebar: sizes[420],
-    /** Width of the column of the period of a job card, from the `tablet` breakpoint. */
-    'job-period': sizes[140],
     /** Radius of the glow that follows the pointer over a card (`pointerSpotlight`). */
     spotlight: sizes[320],
     /** Distance of the eye from a card that tilts under the pointer (`pointerTilt`). */
@@ -251,8 +249,8 @@ export const theme = {
   /** Breakpoints, in `em` so they follow the browser's font size. */
   screens: {
     /**
-     * From this width, 600 px, the tablet layout: wider page padding, the period of a job beside
-     * its card and the projects in two columns.
+     * From this width, 600 px, the tablet layout: wider page padding, more padding in the job
+     * cards and the projects in two columns.
      */
     tablet: breakpoints[37.5],
     /**

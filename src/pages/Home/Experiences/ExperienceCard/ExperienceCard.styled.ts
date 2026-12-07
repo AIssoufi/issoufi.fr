@@ -1,12 +1,18 @@
 import styled, { css, th } from '@xstyled/styled-components';
 
 import TagList from '../../../../components/TagList/index.ts';
-import { HOVER_POINTER_QUERY } from '../../../../theme/constants.ts';
+import { HOVER_POINTER_QUERY, NO_SCRIPT_QUERY } from '../../../../theme/constants.ts';
 import { pointerSpotlight } from '../../../../theme/spotlight.styled.ts';
 import { pointerTilt } from '../../../../theme/tilt.styled.ts';
 
 interface CurrentProps {
+  /** Whether this is the current job, in the accent. */
   $isCurrent: boolean;
+}
+
+/* Whether the job is an earlier one that the toggle of the section hides */
+interface CardProps extends CurrentProps {
+  $isFolded: boolean;
 }
 
 /* The border of the current job keeps its accent under a pointer */
@@ -25,10 +31,18 @@ const otherCardBorder = css`
   }
 `;
 
-export const Card = styled.li<CurrentProps>`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: ${th.space(10)};
+/* Hidden until the toggle of the section shows it, but never without JavaScript, which could not
+   show it */
+const foldedCard = css`
+  display: none;
+
+  @media ${NO_SCRIPT_QUERY} {
+    display: block;
+  }
+`;
+
+export const Card = styled.li<CardProps>`
+  display: block;
   padding: ${th.space(20)};
   border-width: ${th.borderWidth('thin')};
   border-style: solid;
@@ -39,27 +53,29 @@ export const Card = styled.li<CurrentProps>`
   ${({ $isCurrent }) => ($isCurrent ? currentCardBorder : otherCardBorder)}
 
   @media (min-width: ${th('screens.tablet')}) {
-    grid-template-columns: ${th.size('job-period')} minmax(0, 1fr);
-    gap: ${th.space(24)};
     padding: ${th.space(24)};
   }
+
+  ${({ $isFolded }) => $isFolded && foldedCard}
 `;
 
-/* Its top matches the first line of the title, which is larger */
+/* The period on the left and the badge of the current job on the right, above the title */
+export const Meta = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${th.space(12)};
+  margin-bottom: ${th.space(12)};
+`;
+
 export const Period = styled.p<CurrentProps>`
   margin: 0;
-  padding-top: ${th.space(3)};
   font-family: ${th.font('mono')};
   font-size: ${th.fontSize(12)};
   letter-spacing: ${th.letterSpacing(4)};
   text-transform: uppercase;
   color: ${({ $isCurrent }) =>
     $isCurrent ? th.color('foreground') : th.color('foreground-secondary')};
-`;
-
-/* Keeps its column, even without a period before it */
-export const Body = styled.div`
-  grid-column: -2;
 `;
 
 export const Title = styled.h3`
@@ -70,30 +86,23 @@ export const Title = styled.h3`
   color: ${th.color('foreground')};
 `;
 
-/* The dot before it is a decoration, which screen readers skip */
 export const Company = styled.span`
   color: ${th.color('accent-foreground')};
-
-  &::before {
-    content: '· ';
-    content: '· ' / '';
-  }
 `;
 
-/* Its transparent border shows in forced colors mode, which removes its fill */
+/* Its transparent border shows in forced colors mode, which removes its fill. It stays on the
+   right even without a period, since space-between would put a lone item on the left */
 export const Badge = styled.span`
-  display: inline-block;
-  margin-left: ${th.space(4)};
-  padding: 0 ${th.space(8)};
+  flex: none;
+  margin-left: auto;
+  padding: ${th.space(2)} ${th.space(9)};
   border: ${th.borderWidth('thin')} solid transparent;
   border-radius: ${th.radius('pill')};
   background-color: ${th.color('accent-surface')};
   font-family: ${th.font('mono')};
   font-size: ${th.fontSize(12)};
-  font-weight: ${th.fontWeight('regular')};
-  line-height: ${th.lineHeight(160)};
+  line-height: ${th.lineHeight(130)};
   color: ${th.color('accent-foreground')};
-  vertical-align: middle;
   white-space: nowrap;
 `;
 
