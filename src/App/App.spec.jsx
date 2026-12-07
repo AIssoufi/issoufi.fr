@@ -99,8 +99,8 @@ describe('App', () => {
     expect(screen.getByRole('heading', HOME_TITLE)).toBeInTheDocument();
     expect(screen.getAllByRole('region').map(region => region.id)).toEqual([
       'about',
-      'experiences',
       'projects',
+      'experiences',
       'contact',
     ]);
   });

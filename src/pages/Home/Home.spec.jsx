@@ -43,7 +43,7 @@ describe('Home', () => {
     expect(sections.map(section => section.getAttribute('aria-labelledby'))).not.toContain(null);
     expect(
       screen.getAllByRole('heading', { level: 2 }).map(heading => heading.textContent),
-    ).toEqual(['À propos', 'Expériences', 'Projets', 'Contact']);
+    ).toEqual(['À propos', 'Projets', 'Expériences', 'Contact']);
   });
 
   it('writes its texts in English on the English home page', async () => {
@@ -55,7 +55,7 @@ describe('Home', () => {
     );
     expect(
       screen.getAllByRole('heading', { level: 2 }).map(heading => heading.textContent),
-    ).toEqual(['About', 'Experience', 'Projects', 'Contact']);
+    ).toEqual(['About', 'Projects', 'Experience', 'Contact']);
   });
 
   it('spaces the sections further apart on wider screens', () => {
