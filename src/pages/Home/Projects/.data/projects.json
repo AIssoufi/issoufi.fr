@@ -28,7 +28,14 @@
       ],
       "url": "https://chess.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/chess",
-      "technologies": ["JavaScript", "Gulp", "Mocha", "Babel"]
+      "technologies": [
+        "JavaScript",
+        "React",
+        "Vite",
+        "Stockfish",
+        "Cloudflare Workers",
+        "Durable Objects"
+      ]
     },
     {
       "id": 3,
@@ -58,7 +65,7 @@
       ],
       "url": "https://connect-four.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/connect-four",
-      "technologies": ["Express", "Swagger"]
+      "technologies": ["JavaScript", "Express", "Swagger", "Cloudflare Workers", "Durable Objects"]
     },
     {
       "id": 2,
@@ -88,7 +95,7 @@
       ],
       "url": "https://pedalboards.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/pedalboards",
-      "technologies": ["React", "Redux", "Express", "Vite", "Cloudflare Workers"]
+      "technologies": ["React", "Redux Toolkit", "Vite", "Express", "Cloudflare Workers", "D1"]
     },
     {
       "id": 4,
@@ -118,7 +125,7 @@
       ],
       "url": "https://calculator.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/calculator",
-      "technologies": ["React", "TypeScript", "Redux Toolkit"]
+      "technologies": ["React", "TypeScript", "Redux Toolkit", "Cloudflare Workers"]
     }
   ]
 }
