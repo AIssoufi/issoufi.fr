@@ -1,10 +1,20 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
 
 import i18n from '../../../i18n/index.ts';
+import { isPublicFile } from '../../../publicFileTestUtils.ts';
 import { declaredStyle } from '../../../styleTestUtils.js';
 import projectsData from './.data/projects.json';
 import { PROJECT_LIST_ID } from './constants.ts';
+import { getVideoSources } from './ProjectCard/ProjectVideo/utils.ts';
 import Projects from './Projects.tsx';
+
+/**
+ * Most bytes of a file of a project video (`docs/assets.md`): the heaviest, the WebM of the audio
+ * plugins, weighs 512 kB.
+ */
+const PROJECT_VIDEO_MAX_BYTES = 520_000;
 
 /** Names of the projects, in the order of their cards. */
 const getProjectNames = () =>
@@ -51,6 +61,33 @@ describe('Projects', () => {
     });
     expect(screen.getAllByRole('link', { name: /^Design system/ })).toHaveLength(1);
     expect(screen.getAllByRole('link', { name: /^API/ })).toHaveLength(2);
+  });
+
+  it('gives a video to each project but the chess game, from files at the root of public/', () => {
+    const videoUrls = projectsData.projects.map(({ videos }) =>
+      getVideoSources(videos).map(({ url }) => url),
+    );
+
+    expect(videoUrls.map(urls => urls.length)).toEqual([2, 0, 2, 2, 2]);
+    videoUrls.flat().forEach(url => {
+      expect(url).toMatch(/^\/[^/]+\.(?:mp4|webm)$/);
+      expect(isPublicFile(url), url).toBe(true);
+    });
+    // Every file of the data is a valid one, which the card keeps
+    projectsData.projects.forEach(({ videos = [] }) => {
+      expect(getVideoSources(videos)).toHaveLength(videos.length);
+    });
+  });
+
+  it('keeps each video file light', () => {
+    const videoUrls = projectsData.projects.flatMap(({ videos = [] }) =>
+      videos.map(({ url }) => url),
+    );
+
+    expect(videoUrls.length).toBeGreaterThan(0);
+    videoUrls.forEach(url => {
+      expect(statSync(join('public', url)).size, url).toBeLessThanOrEqual(PROJECT_VIDEO_MAX_BYTES);
+    });
   });
 
   it('gives each project its type, its description and its technologies', () => {
