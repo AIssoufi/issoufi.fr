@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.19.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.18.0...v1.19.0) (2026-12-07)
+
+
+### Features
+
+* **projects:** show the redesigned chess game in its screenshot ([c67af14](https://github.com/AIssoufi/issoufi.fr/commit/c67af14725fa128f4e671a5994c95d1bd04569cf))
+
 ## [1.18.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.17.0...v1.18.0) (2026-12-06)
 
 
