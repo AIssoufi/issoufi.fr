@@ -1,13 +1,17 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 import i18n from '../../../i18n/index.ts';
 import { declaredStyle } from '../../../styleTestUtils.js';
 import projectsData from './.data/projects.json';
+import { PROJECT_LIST_ID } from './constants.ts';
 import Projects from './Projects.tsx';
 
 /** Names of the projects, in the order of their cards. */
 const getProjectNames = () =>
   screen.getAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
+
+/** The filter button whose name starts with a label, such as `API`. */
+const getFilter = label => screen.getByRole('button', { name: new RegExp(`^${label} \\d`) });
 
 /** Card of a project, the item of the list that holds the heading of its name. */
 const getCardOf = name => screen.getByRole('heading', { level: 3, name }).closest('li');
@@ -99,6 +103,53 @@ describe('Projects', () => {
     },
   );
 
+  it('shows every project under the filters, the first one pressed, which control the list', () => {
+    render(<Projects />);
+
+    const group = screen.getByRole('group', { name: 'Filtrer les projets' });
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Tout 5 projets5', 'Design system 1 projet1', 'API 2 projets2']);
+    expect(getFilter('Tout')).toHaveAttribute('aria-pressed', 'true');
+    expect(getFilter('API')).toHaveAttribute('aria-controls', PROJECT_LIST_ID);
+    expect(document.getElementById(PROJECT_LIST_ID)).toContainElement(getCardOf('Fanal'));
+    expect(group.compareDocumentPosition(getCardOf('Fanal'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('shows only the projects of the pressed filter, then all of them again', () => {
+    render(<Projects />);
+
+    fireEvent.click(getFilter('Design system'));
+
+    expect(getProjectNames()).toEqual(['Fanal']);
+    expect(getFilter('Design system')).toHaveAttribute('aria-pressed', 'true');
+    expect(getFilter('Tout')).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(getFilter('API'));
+
+    expect(getProjectNames()).toEqual(['Fanal', 'Puissance 4']);
+    expect(getFilter('API')).toHaveAttribute('aria-pressed', 'true');
+    expect(getFilter('Design system')).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(getFilter('Tout'));
+
+    expect(getProjectNames()).toHaveLength(projectsData.projects.length);
+    expect(getFilter('Tout')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('keeps the counts of the buttons while a filter hides cards', () => {
+    render(<Projects />);
+
+    fireEvent.click(getFilter('Design system'));
+
+    expect(getFilter('Tout')).toHaveAccessibleName('Tout 5 projets');
+    expect(getFilter('API')).toHaveAccessibleName('API 2 projets');
+  });
+
   it('writes its texts in English', async () => {
     render(<Projects />);
     await act(() => i18n.changeLanguage('en'));
@@ -111,5 +162,10 @@ describe('Projects', () => {
       within(getCardOf('Fanal')).getByText(/^A post scheduler for Facebook/),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /^Try it/ })).toHaveLength(5);
+    expect(screen.getByRole('group', { name: 'Filter the projects' })).toBeInTheDocument();
+
+    fireEvent.click(getFilter('API'));
+
+    expect(getProjectNames()).toEqual(['Fanal', 'Connect Four']);
   });
 });

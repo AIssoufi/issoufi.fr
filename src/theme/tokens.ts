@@ -72,6 +72,7 @@ export const palette = {
  */
 export const systemColors = {
   highlight: 'Highlight',
+  highlightText: 'HighlightText',
   buttonText: 'ButtonText',
 } as const;
 

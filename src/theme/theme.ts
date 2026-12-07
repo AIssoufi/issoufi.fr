@@ -81,6 +81,11 @@ const colors = {
    * that show it otherwise, such as the current section link.
    */
   'forced-active': systemColors.highlight,
+  /**
+   * Text of an element that `forced-active` fills in forced colors mode, such as the pressed
+   * project filter, readable on it in every palette of that mode.
+   */
+  'forced-active-text': systemColors.highlightText,
   /** Icon of a button in forced colors mode, as its text. */
   'forced-icon': systemColors.buttonText,
   /**

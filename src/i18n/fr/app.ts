@@ -145,6 +145,16 @@ export const frApp = {
     designSystem: 'Design system',
     api: 'API',
     technologies: 'Technologies',
+    // Toggle buttons above the cards, which show the projects with a design system or an API. A
+    // screen reader hears the name of a button, then its count ("Tout 5 projets")
+    filters: {
+      label: 'Filtrer les projets',
+      all: 'Tout',
+      designSystem: 'Design system',
+      api: 'API',
+      count_one: '{{count}} projet',
+      count_other: '{{count}} projets',
+    },
     // Names, types and descriptions of the projects, by the nameKey, typeKey and descriptionKey
     // of src/pages/Home/Projects/.data/projects.json
     names: {
