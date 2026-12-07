@@ -129,6 +129,14 @@ export const enApp = {
     designSystem: 'Design system',
     api: 'API',
     technologies: 'Technologies',
+    filters: {
+      label: 'Filter the projects',
+      all: 'All',
+      designSystem: 'Design system',
+      api: 'API',
+      count_one: '{{count}} project',
+      count_other: '{{count}} projects',
+    },
     names: {
       fanal: 'Fanal',
       chess: 'Chess game',

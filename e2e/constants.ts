@@ -408,6 +408,12 @@ export const NETWORK_PROTOCOLS = ['http:', 'https:', 'ws:', 'wss:'] as const;
 export const REDUCED_MOTION_SCREEN_WIDTHS_PX = [375, 1440] as const;
 
 /**
+ * Screen widths, in pixels, at which the browser test of the project filters presses them: a
+ * phone (390), whose cards stack, and a laptop (1440), with two columns of cards.
+ */
+export const PROJECT_FILTER_SCREEN_WIDTHS_PX = [390, 1440] as const;
+
+/**
  * Longest time, in milliseconds, that an animation or a transition may last with reduced motion,
  * its delay included: the `instant` duration of the theme (0.01 ms), with room for the rounding
  * of the browser, far shorter than a frame.

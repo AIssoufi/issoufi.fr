@@ -1,3 +1,8 @@
+import type { PROJECT_FILTERS } from './constants.ts';
+
+/** Filter of the projects section, which shows the projects that match it. */
+export type ProjectFilter = (typeof PROJECT_FILTERS)[number];
+
 /**
  * One personal project of the projects section of the home page, as stored in
  * `.data/projects.json`, with translation keys in place of its name, type and description, so that
