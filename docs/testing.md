@@ -25,7 +25,7 @@ They run in both languages, on screens from small phones to large desktops:
 
 | Area          | What they check                                                                                                                                                                           |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Layout        | no sideways scroll; the column of the header stays on screen on desktop, the menu and its burger hold their layout at every width; the buttons draw their text in the font of the site    |
+| Layout        | no sideways scroll; the column of the header stays on screen on desktop, the menu and its burger hold their layout at every width; the buttons draw their text in a font of the site      |
 | Accessibility | contrast, names that hold their visible text, keyboard navigation, touch targets, text size, reduced motion, forced colors                                                                |
 | Images        | each screen downloads the right screenshot sizes                                                                                                                                          |
 | Server        | each page in its language, the redirects to the canonical path of a page and of the former pages to their section, the short links, the security headers and policy, no request to Google |
