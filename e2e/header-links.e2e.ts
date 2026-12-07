@@ -178,6 +178,36 @@ for (const language of LANGUAGES) {
         }
       });
 
+      test('scrolling down the page marks each section in turn, in the order of the menu', async ({
+        page,
+      }) => {
+        await page.goto(route);
+        await waitForReactTakeover(page);
+        const menu = getMenu(page);
+        const sectionTops = await page.evaluate(
+          ids => ids.map(id => document.getElementById(id)?.getBoundingClientRect().top),
+          [...HOME_SECTION_IDS],
+        );
+
+        expect(sectionTops, 'tops of the sections, in the order of the menu').toEqual(
+          [...sectionTops].sort((top, nextTop) => (top ?? 0) - (nextTop ?? 0)),
+        );
+        for (const id of HOME_SECTION_IDS) {
+          // Brings the section to the top of the screen as the wheel would, with no link and no
+          // fragment; the page stops at its end before the last section reaches the top
+          await page.evaluate(sectionId => {
+            const section = document.getElementById(sectionId);
+            if (section) window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY);
+          }, id);
+
+          await expect(getSectionLink({ menu, id })).toHaveAttribute(
+            'aria-current',
+            CURRENT_SECTION_VALUE,
+          );
+          await expect(menu.locator('[aria-current]')).toHaveCount(1);
+        }
+      });
+
       test(`the menu marks the section of the fragment of the URL, ${SECTION_FRAGMENT}`, async ({
         page,
       }) => {

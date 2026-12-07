@@ -2,6 +2,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
+import { HOME_SECTION_IDS } from '../../constants/sections.ts';
 import i18n from '../../i18n/index.ts';
 import { declaredStyle, serializeCssValue } from '../../styleTestUtils.js';
 import { theme } from '../../theme/index.ts';
@@ -18,7 +19,7 @@ const renderSidebar = ({ path = '/' } = {}) =>
       <Sidebar testId="sidebar" />
       <main>
         <a href="/page">Page link</a>
-        {['about', 'experiences', 'projects', 'contact'].map(id => (
+        {HOME_SECTION_IDS.map(id => (
           <section
             key={id}
             id={id}
@@ -300,7 +301,7 @@ describe('Sidebar', () => {
       await userEvent.keyboard('{Enter}');
       expect(getBurgerButton()).toHaveAttribute('aria-expanded', 'true');
 
-      for (const name of ['À propos', 'Expériences', 'Projets', 'Contact']) {
+      for (const name of ['À propos', 'Projets', 'Expériences', 'Contact']) {
         await userEvent.tab();
         expect(screen.getByRole('link', { name })).toHaveFocus();
       }
@@ -323,7 +324,7 @@ describe('Sidebar', () => {
       await userEvent.click(getBurgerButton());
       await userEvent.tab();
       await userEvent.tab();
-      expect(screen.getByRole('link', { name: 'Expériences' })).toHaveFocus();
+      expect(screen.getByRole('link', { name: 'Projets' })).toHaveFocus();
 
       await userEvent.keyboard('{Enter}');
 

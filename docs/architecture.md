@@ -5,7 +5,7 @@ The build also writes one HTML file per page and language, so that search engine
 
 ## Pages and languages
 
-- One page per language, the home page, in four sections: About, Experiences, Projects and Contact; plus an error page for unknown paths.
+- One page per language, the home page, in four sections: About, Projects, Experiences and Contact; plus an error page for unknown paths.
 - French at the root (`/`), English under `/en/`. A section is a fragment of the URL (`/en/#projects`).
 - The former pages of the projects and the experiences redirect with a 301 to their section (`/projects` to `/#projects`, `public/_redirects`), since shared links and search engines still point to them. The app itself knows no such path.
 - The paths match with case, as Cloudflare serves the files: `/EN/` shows the not found page, in French.
