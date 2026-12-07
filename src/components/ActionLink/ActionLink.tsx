@@ -20,8 +20,8 @@ interface ActionLinkProps {
    */
   variant?: ActionLinkVariant;
   /**
-   * Size of the link: `md`, in the body font, for the actions of the identity and the contact
-   * section, or `sm`, in the mono font, for the actions of a project card.
+   * Size of the link: `md`, in the body font, for the actions of the identity, or `sm`, in the
+   * mono font, for the actions of a project card.
    * @default 'md'
    */
   size?: ActionLinkSize;

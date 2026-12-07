@@ -39,7 +39,7 @@ const colors = {
   'border-control': palette.ink700,
   /** Border of a secondary button under a pointer that hovers it, a little lighter. */
   'border-control-hover': palette.ink600,
-  /** Border of the card of the current job. */
+  /** Border of the card of the current job, and of the copy button of the contact once copied. */
   'border-current': palette.olive800,
   /** Main text and icons: name, titles, emphasized words, current section link. */
   foreground: palette.bone,
@@ -140,6 +140,8 @@ export const theme = {
     'tilt-perspective': sizes[1000],
     /** Side of the dot of the location badge. */
     'location-dot': sizes[7],
+    /** Side of the icon of the button that copies the email address of the contact section. */
+    'copy-icon': sizes[14],
     /**
      * Width of the slash between the two links of the language toggle, which the targets of the
      * links share: about three letters of its mono font, as ` / `.

@@ -28,8 +28,19 @@ export const Panel = styled.div`
 
 export const Intro = styled.p`
   margin: 0;
-  font-size: ${th.fontSize(15)};
+  font-size: ${th.fontSize(16)};
+  line-height: ${th.lineHeight(160)};
   color: ${th.color('foreground-secondary')};
+`;
+
+/* The address, then the copy button on the same line when there is room for both, or under it */
+export const EmailRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: ${th.space(16)};
+  row-gap: ${th.space(12)};
+  margin-top: ${th.space(12)};
 `;
 
 /* Breaks anywhere rather than overflow the panel of a narrow phone. Lower than a finger target on
@@ -37,7 +48,6 @@ export const Intro = styled.p`
 export const Email = styled.a`
   position: relative;
   display: inline-block;
-  margin-top: ${th.space(10)};
   padding-bottom: ${th.space(4)};
   border-bottom: ${th.borderWidth('thick')} solid ${th.color('accent')};
   font-family: ${th.font('heading')};
@@ -64,11 +74,4 @@ export const Email = styled.a`
   @media (min-width: ${th('screens.desktop')}) {
     font-size: ${th.fontSize(34)};
   }
-`;
-
-export const Actions = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${th.space(8)};
-  margin-top: ${th.space(28)};
 `;

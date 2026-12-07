@@ -57,8 +57,6 @@ export const frApp = {
     download: 'Télécharger le CV',
     // Link under the experiences, which opens the PDF
     fullCv: 'Voir le CV complet',
-    // Link of the contact section, which opens the PDF
-    short: 'CV',
     // Name of the document, which `pnpm cv` writes in the title of the PDF
     documentName: 'CV',
   },
@@ -174,7 +172,12 @@ export const frApp = {
     },
   },
   contact: {
-    intro: 'Écrivez-moi directement\u00a0:',
+    intro: 'Un poste, un projet ou simplement une question\u202f? Écrivez-moi.',
+    // Button beside the email address, which copies it: its text, the end of its name for screen
+    // readers, then its text once it copied
+    copy: 'Copier',
+    emailAddress: 'l’adresse e-mail',
+    copied: 'Copié',
   },
   footer: {
     copyright: '© {{year}} Issoufi ADAM',

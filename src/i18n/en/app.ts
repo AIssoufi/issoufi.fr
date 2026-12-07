@@ -51,7 +51,6 @@ export const enApp = {
   cv: {
     download: 'Download my CV',
     fullCv: 'View the full CV',
-    short: 'CV',
     documentName: 'CV',
   },
   profiles: {
@@ -155,7 +154,10 @@ export const enApp = {
     },
   },
   contact: {
-    intro: 'Write to me directly:',
+    intro: 'A job, a project or just a question? Write to me.',
+    copy: 'Copy',
+    emailAddress: 'the email address',
+    copied: 'Copied',
   },
   footer: {
     copyright: '© {{year}} Issoufi ADAM',
