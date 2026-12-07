@@ -28,7 +28,14 @@
       ],
       "url": "https://chess.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/chess",
-      "technologies": ["JavaScript", "Gulp", "Mocha", "Babel"]
+      "technologies": [
+        "JavaScript",
+        "React",
+        "Vite",
+        "Stockfish",
+        "Cloudflare Workers",
+        "Durable Objects"
+      ]
     },
     {
       "id": 3,
@@ -58,7 +65,7 @@
       ],
       "url": "https://connect-four.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/connect-four",
-      "technologies": ["Express", "Swagger"]
+      "technologies": ["JavaScript", "Express", "Swagger", "Cloudflare Workers", "Durable Objects"]
     },
     {
       "id": 2,
@@ -88,7 +95,7 @@
       ],
       "url": "https://pedalboards.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/pedalboards",
-      "technologies": ["React", "Redux", "Express", "Vite", "Cloudflare Workers"]
+      "technologies": ["React", "Redux Toolkit", "Vite", "Express", "Cloudflare Workers", "D1"]
     },
     {
       "id": 4,
@@ -98,27 +105,27 @@
         {
           "url": "/calculatrice-480.webp",
           "width": 480,
-          "height": 302
+          "height": 300
         },
         {
           "url": "/calculatrice-720.webp",
           "width": 720,
-          "height": 453
+          "height": 450
         },
         {
           "url": "/calculatrice-960.webp",
           "width": 960,
-          "height": 604
+          "height": 600
         },
         {
           "url": "/calculatrice-1200.webp",
           "width": 1200,
-          "height": 755
+          "height": 750
         }
       ],
       "url": "https://calculator.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/calculator",
-      "technologies": ["React", "Redux"]
+      "technologies": ["React", "TypeScript", "Redux Toolkit", "Cloudflare Workers"]
     }
   ]
 }
