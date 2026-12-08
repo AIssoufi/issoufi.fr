@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { parseRedirectRules, type RedirectRule } from '../../scripts/ci/utils/redirects.mjs';
+import { parseRedirectRules, type RedirectRule } from '../../scripts/ci/utils/redirect-rules.mjs';
 import { PATH_SEPARATOR } from '../../src/i18n/constants.ts';
 import { REDIRECTS_FILE_NAME } from '../constants/files.ts';
 import {

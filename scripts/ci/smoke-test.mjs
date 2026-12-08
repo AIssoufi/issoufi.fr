@@ -19,7 +19,8 @@ import { getErrorMessage } from './utils/errors.mjs';
 import { appendJobSummary } from './utils/job-summary.mjs';
 import { getFileChecks, getPageChecks } from './utils/page-checks.mjs';
 import { compareFile, comparePage } from './utils/page-comparison.mjs';
-import { checkRedirect, getRedirectChecks, parseRedirectRules } from './utils/redirects.mjs';
+import { checkRedirect } from './utils/redirect-requests.mjs';
+import { getRedirectChecks, parseRedirectRules } from './utils/redirect-rules.mjs';
 import { renderSmokeTestReport, resolveSiteUrl } from './utils/smoke-test-report.mjs';
 
 /** @typedef {import('./utils/page-checks.mjs').PageCheck} PageCheck */
