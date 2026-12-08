@@ -6,6 +6,7 @@ import {
   mediaDeclaringStyle,
   parseColor,
   serializeCssValue,
+  serializeSelector,
 } from './styleTestUtils.js';
 
 describe('declaredStyle', () => {
@@ -87,6 +88,17 @@ describe('declaredStyle', () => {
     expect(declaredStyle({ element, property: 'stroke', pseudo: ':hover > svg' })).toBe('blue');
     // A descendant is not a child
     expect(declaredStyle({ element, property: 'fill', pseudo: ' > svg' })).toBe('');
+  });
+
+  it('reads the rules of an attribute, whichever quotes the pseudo writes its value in', () => {
+    const element = setUp({ css: ".card[aria-pressed='true'] { color: red; }" });
+
+    for (const pseudo of ["[aria-pressed='true']", '[aria-pressed="true"]']) {
+      expect(declaredStyle({ element, property: 'color', pseudo }), pseudo).toBe('red');
+    }
+    expect(declaredStyle({ element, property: 'color', pseudo: "[aria-pressed='false']" })).toBe(
+      '',
+    );
   });
 
   it('keeps whole the selectors whose function holds a comma', () => {
@@ -242,6 +254,63 @@ describe('serializeCssValue', () => {
     expect(serializeCssValue({ property: 'inset', value: null })).toBe('');
     expect(serializeCssValue({ property: 'inset', value: 0 })).toBe('');
     expect(serializeCssValue({ property: 42, value: '0' })).toBe('');
+  });
+});
+
+describe('serializeSelector', () => {
+  afterEach(() => {
+    document.head.innerHTML = '';
+  });
+
+  it('serializes a selector list as the CSSOM does, like a browser', () => {
+    expect(serializeSelector('*,*::before,*::after')).toBe('*, ::before, ::after');
+    expect(serializeSelector("section[tabindex='-1']:focus")).toBe('section[tabindex="-1"]:focus');
+    expect(serializeSelector('.card >svg')).toBe('.card > svg');
+    expect(serializeSelector('.card:is(:hover,:focus-visible)')).toBe(
+      '.card:is(:hover, :focus-visible)',
+    );
+    expect(serializeSelector('button:hover')).toBe('button:hover');
+  });
+
+  it('gives the selector text of a rule that the styles write the same way', () => {
+    const style = document.createElement('style');
+    style.textContent = "*, *::before { margin: 0; } h1[tabindex='-1']:focus { outline: none; }";
+    document.head.append(style);
+
+    expect(listStyleRules().map(({ rule }) => rule.selectorText)).toEqual([
+      serializeSelector('*, *::before'),
+      serializeSelector("h1[tabindex='-1']:focus"),
+    ]);
+  });
+
+  it.each(['', '   ', '.card >', '::not-a-pseudo-element', '@media screen'])(
+    'returns an empty string for %j, which is no valid selector',
+    selector => {
+      expect(serializeSelector(selector)).toBe('');
+    },
+  );
+
+  it.each(['.a {} .b', '.a { color: red', '}'])(
+    'returns an empty string for %j, which holds a brace',
+    selector => {
+      expect(serializeSelector(selector)).toBe('');
+    },
+  );
+
+  it.each([undefined, null, 42, {}, ['.a']])(
+    'returns an empty string for %j, which is not a string',
+    selector => {
+      expect(serializeSelector(selector)).toBe('');
+    },
+  );
+
+  it('logs nothing for an invalid selector, unlike the insertRule that the setup guards', () => {
+    const consoleError = vi.spyOn(console, 'error');
+
+    serializeSelector('.card >');
+
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 });
 

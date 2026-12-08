@@ -20,8 +20,11 @@ const PROJECT_VIDEO_MAX_BYTES = 520_000;
 const getProjectNames = () =>
   screen.getAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
 
-/** The filter button whose name starts with a label, such as `API`. */
-const getFilter = label => screen.getByRole('button', { name: new RegExp(`^${label}, \\d`) });
+/**
+ * The filter button whose name starts with a label, such as `API`. Like Chromium and Safari, jsdom
+ * puts a space before the count, a text hidden out of the flow (ISF-590-E1): `API , 2 projets`.
+ */
+const getFilter = label => screen.getByRole('button', { name: new RegExp(`^${label} , \\d`) });
 
 /** Card of a project, the item of the list that holds the heading of its name. */
 const getCardOf = name => screen.getByRole('heading', { level: 3, name }).closest('li');
@@ -183,8 +186,8 @@ describe('Projects', () => {
 
     fireEvent.click(getFilter('Design system'));
 
-    expect(getFilter('Tout')).toHaveAccessibleName('Tout, 5 projets');
-    expect(getFilter('API')).toHaveAccessibleName('API, 2 projets');
+    expect(getFilter('Tout')).toHaveAccessibleName('Tout , 5 projets');
+    expect(getFilter('API')).toHaveAccessibleName('API , 2 projets');
   });
 
   it('writes its texts in English', async () => {

@@ -265,7 +265,7 @@ describe('LangToggle', () => {
   it('underlines the language of the URL in the accent, which forced colors mode keeps', () => {
     renderAt('/en/');
 
-    expect(declaredStyle({ element: getEnglishLink(), property: 'text-decoration' })).toBe(
+    expect(declaredStyle({ element: getEnglishLink(), property: 'text-decoration-line' })).toBe(
       'underline',
     );
     expect(declaredStyle({ element: getEnglishLink(), property: 'text-decoration-color' })).toBe(

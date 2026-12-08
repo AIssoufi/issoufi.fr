@@ -21,9 +21,10 @@ export const holdsFunctionSource = (rule: unknown): boolean =>
 
 /**
  * Makes the `insertRule` of a style sheet prototype log with `console.error` each rule that
- * browsers would drop: one holding the source of a function, which jsdom keeps, and one that the
- * CSSOM refuses, which styled-components skips without a word. `src/setupTests.ts` applies it to
- * `CSSStyleSheet.prototype`, so that a test inserting such a rule fails.
+ * browsers would drop, in part or whole: one holding the source of a function, whose declaration
+ * jsdom drops without a word, and one that the CSSOM refuses, which styled-components skips
+ * without a word. `src/setupTests.ts` applies it to `CSSStyleSheet.prototype`, so that a test
+ * inserting such a rule fails.
  *
  * @param styleSheetPrototype - Object whose `insertRule` is wrapped, such as
  * `CSSStyleSheet.prototype`; the rule is still inserted, and a refusal still throws.

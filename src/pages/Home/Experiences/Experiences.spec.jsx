@@ -56,8 +56,10 @@ describe('Experiences', () => {
     const [sewan, ...pastJobs] = getCards();
     expect(within(sewan).getByText('En poste')).toBeInTheDocument();
     expect(within(sewan).getByText('2021 à aujourd’hui')).toBeInTheDocument();
+    // Like Chromium and Safari, jsdom puts a space before a text hidden out of the flow
+    // (ISF-590-E1)
     expect(within(sewan).getByRole('heading', { level: 3 })).toHaveAccessibleName(
-      'Sewan Groupe Développeur fullstack senior, en poste',
+      'Sewan Groupe Développeur fullstack senior , en poste',
     );
     pastJobs.forEach(card => {
       expect(within(card).queryByText('En poste')).not.toBeInTheDocument();

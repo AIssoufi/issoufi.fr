@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { styled, ThemeProvider } from 'styled-components';
 
-import { listStyleRules, serializeCssValue } from '../styleTestUtils.js';
+import { listStyleRules, serializeCssValue, serializeSelector } from '../styleTestUtils.js';
 import {
   FORCED_COLORS_QUERY,
   FULL_MOTION_QUERY,
@@ -43,17 +43,20 @@ const renderWithGlobalStyle = children =>
   );
 
 /**
- * Style rules of the document whose selector lists all the given `selectors`, outside any media
- * query by default, or in the media query whose condition is `media`.
+ * Style rules of the document whose selector lists all the given `selectors`, written as the
+ * global style writes them, outside any media query by default, or in the media query whose
+ * condition is `media`.
  */
-const findRulesSelecting = ({ selectors, media = '' }) =>
-  listStyleRules()
+const findRulesSelecting = ({ selectors, media = '' }) => {
+  const wantedSelectors = selectors.map(serializeSelector);
+  return listStyleRules()
     .filter(rule => rule.media === media)
     .map(({ rule }) => rule)
     .filter(rule => {
       const ruleSelectors = rule.selectorText?.split(',').map(selector => selector.trim()) ?? [];
-      return selectors.every(selector => ruleSelectors.includes(selector));
+      return wantedSelectors.every(selector => ruleSelectors.includes(selector));
     });
+};
 
 /**
  * Style rules of the document, outside any media query, that select the element and declare its
@@ -152,7 +155,8 @@ describe('GlobalStyle', () => {
       renderWithGlobalStyle();
 
       const [rule] = findRulesSelecting({ selectors: [`${element}[tabindex='-1']:focus`] });
-      expect(rule.style.getPropertyValue('outline')).toBe('none');
+      // jsdom 31 writes `outline: none` back as `medium`, the first of its initial values
+      expect(rule.style.getPropertyValue('outline-style')).toBe('none');
     },
   );
 
