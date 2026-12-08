@@ -7,8 +7,8 @@
  * checks when it gets no URL, and that {@link REDIRECTED_SITE_URLS} must redirect to. The app
  * builds its canonical URLs from its own `SITE_URL` (`src/utils/pages.ts`), written without the
  * trailing slash, and `public/robots.txt` declares its sitemap at the same address: the
- * `production address` tests of `scripts/ci/utils/pages.spec.js` fail when one of the three
- * changes alone.
+ * `production address` tests of `scripts/ci/utils/smoke-test-report.spec.js` fail when one of
+ * the three changes alone.
  */
 export const SITE_URL = 'https://issoufi.fr/';
 
