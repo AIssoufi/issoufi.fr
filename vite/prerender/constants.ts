@@ -24,7 +24,7 @@ export const APP_MODULE_PATTERN = /\.tsx?$/;
  * Module that the app imports `styled` from, to define its styled components, and the other tags
  * of its CSS templates: `css`, `keyframes`, `createGlobalStyle`.
  */
-export const STYLED_MODULE = '@xstyled/styled-components';
+export const STYLED_MODULE = 'styled-components';
 
 /** Name of the export of `styled` by {@link STYLED_MODULE}, besides its default export. */
 export const STYLED_EXPORT_NAME = 'styled';

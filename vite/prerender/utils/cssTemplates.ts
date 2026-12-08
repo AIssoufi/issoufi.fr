@@ -49,7 +49,7 @@ interface FindCssTemplatesParams {
  *
  * @example
  * findCssTemplates({
- *   code: "import { css } from '@xstyled/styled-components';\nconst a = css`color: red;`;",
+ *   code: "import { css } from 'styled-components';\nconst a = css`color: red;`;",
  *   modulePath: 'src/a.styled.ts',
  * });
  * // [the template literal `color: red;`]
@@ -104,7 +104,7 @@ interface MinifyCssTemplatesParams {
  *
  * @example
  * minifyCssTemplates({
- *   code: "import { css } from '@xstyled/styled-components';\nconst a = css`\n  color: red;\n`;",
+ *   code: "import { css } from 'styled-components';\nconst a = css`\n  color: red;\n`;",
  *   modulePath: 'src/a.styled.ts',
  * });
  * // "…const a = css` color: red; `;"

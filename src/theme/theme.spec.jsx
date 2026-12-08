@@ -2,7 +2,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { render } from '@testing-library/react';
-import styled, { th, ThemeProvider } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled, ThemeProvider } from 'styled-components';
 
 import { declaredStyle, getContrastRatio, MIN_TEXT_CONTRAST_RATIO } from '../styleTestUtils.js';
 import { MIN_FONT_SIZE_PX } from './constants.ts';
@@ -126,15 +127,14 @@ describe('theme', () => {
     expect(unknownHelpers.map(({ call }) => call)).toEqual([]);
   });
 
-  it('imports styled-components only through @xstyled/styled-components', () => {
-    const sourceFiles = listFiles({ directory: 'src', pattern: /\.(ts|tsx|js|jsx)$/ }).filter(
-      // Type-only augmentation of the styled-components module is allowed
-      file => !file.endsWith('styled.d.ts'),
-    );
+  it('imports styled-components directly, without the value transform of xstyled', () => {
+    const sourceFiles = listFiles({ directory: 'src', pattern: /\.(ts|tsx|js|jsx)$/ });
     // Built from parts so that this test file does not match its own pattern
-    const directImport = new RegExp("from '" + 'styled-components' + "'");
-    const directImports = sourceFiles.filter(file => directImport.test(readFileSync(file, 'utf8')));
-    expect(directImports).toEqual([]);
+    const xstyledImport = new RegExp("from '" + '@xstyled/styled-components' + "'");
+    const xstyledImports = sourceFiles.filter(file =>
+      xstyledImport.test(readFileSync(file, 'utf8')),
+    );
+    expect(xstyledImports).toEqual([]);
   });
 
   it(`keeps every font size at ${MIN_FONT_SIZE_PX} px or more, so that every text stays readable`, () => {

@@ -1,4 +1,5 @@
-import styled, { css, th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { css, styled } from 'styled-components';
 
 import List from '../../../components/List/index.ts';
 import LocalizedLink from '../../../components/LocalizedLink/index.ts';

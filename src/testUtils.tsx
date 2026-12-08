@@ -1,5 +1,5 @@
 import type { RenderOptions } from '@testing-library/react';
-import { ThemeProvider } from '@xstyled/styled-components';
+import { ThemeProvider } from 'styled-components';
 import type { ReactNode } from 'react';
 
 import { GlobalStyle, theme } from './theme/index.ts';

@@ -8,8 +8,7 @@ import { findCssTemplates, minifyCssTemplates } from './cssTemplates.ts';
 
 const MODULE_PATH = 'src/App/App.styled.ts';
 
-const IMPORT =
-  "import styled, { createGlobalStyle, css, keyframes } from '@xstyled/styled-components';";
+const IMPORT = "import styled, { createGlobalStyle, css, keyframes } from 'styled-components';";
 
 /** Code of a module that imports the tags of {@link IMPORT}, then holds the given lines. */
 const moduleOf = (...lines: string[]) => [IMPORT, ...lines].join('\n');
@@ -73,9 +72,12 @@ describe('findCssTemplates', () => {
   });
 
   it.each([
-    ['a tag of another module', "import styled from 'styled-components';\nconst A = styled.a``;"],
+    [
+      'a tag of another module',
+      "import styled from '@xstyled/styled-components';\nconst A = styled.a``;",
+    ],
     ['no template of the module', moduleOf('const text = `Kept`;')],
-    ['the name of the module in a comment only', "// '@xstyled/styled-components'\nconst a = 1;"],
+    ['the name of the module in a comment only', "// 'styled-components'\nconst a = 1;"],
     ['code that does not parse', moduleOf('const A = styled.a``; const = ;')],
     ['empty code', ''],
   ])('finds none for %s', (_, code) => {
@@ -123,8 +125,8 @@ describe('minifyCssTemplates', () => {
   });
 
   it.each([
-    ['an alias', "import { css as style } from '@xstyled/styled-components';", 'style'],
-    ['a namespace', "import * as xstyled from '@xstyled/styled-components';", 'xstyled.css'],
+    ['an alias', "import { css as style } from 'styled-components';", 'style'],
+    ['a namespace', "import * as sc from 'styled-components';", 'sc.css'],
   ])('finds a tag imported with %s', (_, importLine, tag) => {
     const code = `${importLine}\nconst a = ${tag}\`\n  color: red;\n\`;`;
 
@@ -170,13 +172,13 @@ describe('minifyCssTemplates', () => {
   it.each([
     [
       'a tag of another module',
-      "import styled from 'styled-components';\nconst A = styled.a`\n  color: red;\n`;",
+      "import styled from '@xstyled/styled-components';\nconst A = styled.a`\n  color: red;\n`;",
     ],
     ['a tag that starts with another expression than a name', moduleOf('const a = [css][0]`\n`;')],
     ['templates already minified', moduleOf('const A = styled.a`color: red;`;')],
     ['templates left as they are', moduleOf('const A = styled.a`\n  color: red; // Note\n`;')],
     ['no template of the module', moduleOf('const text = `\n  Kept\n`;')],
-    ['the name of the module in a comment only', "// '@xstyled/styled-components'\nconst a = 1;"],
+    ['the name of the module in a comment only', "// 'styled-components'\nconst a = 1;"],
     ['no mention of the module', 'const a = 1;'],
     ['code that does not parse', moduleOf('const A = styled.a`\n`; const = ;')],
     ['empty code', ''],

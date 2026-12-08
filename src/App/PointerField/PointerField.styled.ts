@@ -1,4 +1,5 @@
-import styled, { th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled } from 'styled-components';
 
 import { FORCED_COLORS_QUERY } from '../../theme/constants.ts';
 

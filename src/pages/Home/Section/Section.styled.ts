@@ -1,4 +1,5 @@
-import styled, { th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled } from 'styled-components';
 
 /* Leaves some room above the section when a link of the menu scrolls to it */
 export const Wrapper = styled.section`

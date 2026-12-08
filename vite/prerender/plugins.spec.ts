@@ -9,7 +9,7 @@ import { addComponentIds } from './utils/componentIds.ts';
 
 const ROOT = resolve('/project');
 
-const CODE = "import styled from '@xstyled/styled-components';\nconst A = styled.a``;";
+const CODE = "import styled from 'styled-components';\nconst A = styled.a``;";
 
 /** Hooks of the plugin as Vite calls them, outside of a build. */
 const getHooks = () => {

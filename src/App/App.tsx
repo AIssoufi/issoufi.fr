@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
-import { ThemeProvider } from '@xstyled/styled-components';
+import { ThemeProvider } from 'styled-components';
 
 import { LANGUAGES, ROOT_PATH } from '../i18n/constants.ts';
 import { localizePath } from '../i18n/utils.ts';

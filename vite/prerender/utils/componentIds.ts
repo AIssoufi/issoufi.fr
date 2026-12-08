@@ -125,7 +125,7 @@ interface AddComponentIdsParams {
  *
  * @example
  * addComponentIds({
- *   code: "import styled from '@xstyled/styled-components';\nconst A = styled.a`color: red;`;",
+ *   code: "import styled from 'styled-components';\nconst A = styled.a`color: red;`;",
  *   modulePath: 'src/A.styled.ts',
  * });
  * // "…const A = styled.a.withConfig({ componentId: \"sc-…\" })`color: red;`;"
