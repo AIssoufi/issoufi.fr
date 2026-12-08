@@ -82,6 +82,7 @@ Each spec that depends on the size of the screen still sets it. The `chromium` p
 ### Playwright
 
 - **Animations**: wait for them to end before measuring a box (`waitForEndingAnimations`), or open the page with reduced motion. An element still sliding in stands elsewhere.
+- **Project videos**: a spec that scrolls through the project cards without testing their videos opens the page with reduced motion, which leaves the videos out. With them playing over the screenshots, Playwright at times waited past the timeout of the test for a thumbnail to be stable before scrolling to it, 3 tests out of 320 of `e2e/image-sizes.e2e.ts` ([#624](https://github.com/AIssoufi/issoufi.fr/issues/624)).
 - **Loading**: wait for what the page shows with `await page.evaluate(waitForPageContent)` (`e2e/loading.ts`): its images on the screen, its background images, then its web fonts. Never wait for `networkidle`, which waits for requests that no test measures and, in WebKit, sometimes never ends ([#413](https://github.com/AIssoufi/issoufi.fr/issues/413)).
 - **Proof**: check that a new test fails without its fix, at every size it covers.
 - **Download priorities**: Chromium raises the priority of an image that shows on the screen while it downloads, which a local server answers first. Slow the network down (`SLOW_4G_NETWORK`), as `e2e/download-priorities.e2e.ts` does.
