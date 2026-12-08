@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.21.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.20.0...v1.21.0) (2026-12-08)
+
+
+### Features
+
+* **contact:** add a copy button beside the email address ([80ca858](https://github.com/AIssoufi/issoufi.fr/commit/80ca858bbc54f651fbe0c5362c49c9845ca48780))
+* **experiences:** show the three latest jobs and unfold the others ([b982491](https://github.com/AIssoufi/issoufi.fr/commit/b98249146304456eb67717375de89e44ed7f7530))
+* **home:** show the projects before the experiences ([a74b7e6](https://github.com/AIssoufi/issoufi.fr/commit/a74b7e621f505e4f412161c025858fb40ab0c29e))
+* **projects:** filter the projects by design system and API ([97d47c3](https://github.com/AIssoufi/issoufi.fr/commit/97d47c3058eb793b404594c914e778155eea2176))
+* **projects:** play a looping video of each project on its card ([d38175d](https://github.com/AIssoufi/issoufi.fr/commit/d38175d9bf363ab28e6709b2ac91fce6f42b6983))
+* **projects:** redesign the project cards and add Fanal ([be7a845](https://github.com/AIssoufi/issoufi.fr/commit/be7a8453fb73bd5928a0c2eab050a2faf401a83d))
+
+
+### Performance
+
+* render the tagged texts without the Trans component of react-i18next ([e5de546](https://github.com/AIssoufi/issoufi.fr/commit/e5de546dd9d052cde77cf047e120abd7d764890a))
+
+
+### Code Refactoring
+
+* **e2e:** watch the policy violations of every page with the shared helper ([09b0cd3](https://github.com/AIssoufi/issoufi.fr/commit/09b0cd3c5333f753a1ccfffa98853f62b45a8b22))
+
+
+### Documentation
+
+* describe the ticket skills that replaced the agent fleet ([eb4d71f](https://github.com/AIssoufi/issoufi.fr/commit/eb4d71f9d7708d921e287511afd2bcbb217b585c))
+* note the deviations of ISF-571 for the designer ([bb7b71d](https://github.com/AIssoufi/issoufi.fr/commit/bb7b71d5008898c493f94a49f7cffe015f119fba))
+* note the deviations of ISF-572 for the designer ([2bd838c](https://github.com/AIssoufi/issoufi.fr/commit/2bd838c844b7a6de12067978c27027a20eb10e65))
+* note the deviations of ISF-573 for the designer ([662aee7](https://github.com/AIssoufi/issoufi.fr/commit/662aee7fea35e4fca9a813ea5651e7e77f6e5a97))
+
 ## [1.20.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.19.0...v1.20.0) (2026-12-07)
 
 
