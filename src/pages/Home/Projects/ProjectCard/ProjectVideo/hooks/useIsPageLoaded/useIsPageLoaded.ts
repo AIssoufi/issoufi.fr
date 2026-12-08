@@ -22,7 +22,7 @@ const getServerSnapshot = () => false;
  *
  * @example
  * const isPageLoaded = useIsPageLoaded();
- * return isPageLoaded && <video src="/fanal.mp4" />;
+ * return isPageLoaded && <video src="/fanal-960.mp4" />;
  */
 export function useIsPageLoaded(): boolean {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);

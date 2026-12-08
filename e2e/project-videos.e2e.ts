@@ -38,10 +38,13 @@ const VIDEO_BUTTON_AXE_RULES = [
 ] as const;
 
 /** Projects of the section, in the order of their cards. */
-const PROJECTS: { videos?: { url: string }[] }[] = projectsData.projects;
+const PROJECTS: { featured?: boolean; videos?: { url: string }[] }[] = projectsData.projects;
 
 /** Whether the project at a place of the list has a video. */
 const hasVideo = (index: number) => (PROJECTS[index]?.videos ?? []).length > 0;
+
+/** Place of the featured card, Fanal, whose video comes in two sizes for the screen widths. */
+const FEATURED_CARD_INDEX = PROJECTS.findIndex(({ featured }) => featured);
 
 /** Place of the last card with a video, the one furthest from the first screen. */
 const LAST_VIDEO_CARD_INDEX = PROJECTS.findLastIndex(({ videos = [] }) => videos.length > 0);
@@ -57,7 +60,7 @@ interface VideoRequests {
   beforeLoad: string[];
 }
 
-/** Collects the paths of the video files that the page requests, such as `/fanal.webm`. */
+/** Collects the paths of the video files that the page requests, such as `/fanal-960.webm`. */
 const watchVideoRequests = (page: Page): VideoRequests => {
   const requests: VideoRequests = { all: [], beforeLoad: [] };
   let isLoaded = false;
@@ -83,6 +86,14 @@ const isPaused = (video: Locator) => video.evaluate((element: HTMLVideoElement) 
 /** Position of a video in its loop, in seconds. */
 const getCurrentTime = (video: Locator) =>
   video.evaluate((element: HTMLVideoElement) => element.currentTime);
+
+/** Width, in pixels, of the file that a video plays. */
+const getVideoWidth = (video: Locator) =>
+  video.evaluate((element: HTMLVideoElement) => element.videoWidth);
+
+/** Path of the file that a video plays, the one of its sources that the browser chose. */
+const getPlayedPath = (video: Locator) =>
+  video.evaluate((element: HTMLVideoElement) => new URL(element.currentSrc).pathname);
 
 /** Name of the button of a video while it plays, with the name of any project. */
 const PAUSE_NAME = new RegExp(`^${fr.projects.video.pause.replace('{{name}}', '\\S')}`);
@@ -157,7 +168,7 @@ const jumpToSection = ({ page, selector }: JumpToSectionParams) =>
     selector,
   );
 
-for (const { width, height } of PROJECT_VIDEO_SCREENS) {
+for (const { width, height, featuredVideoWidth } of PROJECT_VIDEO_SCREENS) {
   test.describe(`on a ${width} px wide screen`, () => {
     test.use({ viewport: { width, height }, reducedMotion: 'no-preference' });
 
@@ -251,6 +262,24 @@ for (const { width, height } of PROJECT_VIDEO_SCREENS) {
       await card.scrollIntoViewIfNeeded();
 
       await expect.poll(() => isPlaying(video)).toBe(true);
+    });
+
+    test(`the Fanal card downloads and plays its ${featuredVideoWidth} px video alone`, async ({
+      page,
+    }) => {
+      const requests = watchVideoRequests(page);
+      await page.goto(HOME_ROUTE);
+      const card = page.locator(PROJECT_CARD_SELECTOR).nth(FEATURED_CARD_INDEX);
+      const video = card.locator(CARD_VIDEO_SELECTOR);
+
+      await card.scrollIntoViewIfNeeded();
+      await expect.poll(() => isPlaying(video)).toBe(true);
+
+      expect(await getVideoWidth(video)).toBe(featuredVideoWidth);
+      const featuredUrls = (PROJECTS[FEATURED_CARD_INDEX]?.videos ?? []).map(({ url }) => url);
+      const requestedFeaturedUrls = requests.all.filter(path => featuredUrls.includes(path));
+      // The browser may request one file in several ranges, never the other sizes
+      expect([...new Set(requestedFeaturedUrls)]).toEqual([await getPlayedPath(video)]);
     });
 
     test('the button of a card pauses its video, which stays paused off the screen and back', async ({

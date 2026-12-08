@@ -20,6 +20,48 @@ describe('getVideoSources', () => {
     ]);
   });
 
+  describe('with media queries', () => {
+    const WIDE = '(min-width: 520px)';
+    const WIDE_MP4 = { url: '/fanal-1440.mp4', type: 'video/mp4', media: WIDE };
+    const WIDE_WEBM = { url: '/fanal-1440.webm', type: 'video/webm', media: WIDE };
+
+    it('keeps a file of each format for the wide screens, then one for every screen', () => {
+      const files = [WIDE_MP4, WIDE_WEBM, MP4, WEBM];
+
+      expect(getVideoSources(files)).toEqual(files);
+    });
+
+    it('keeps files of the same format for different screens', () => {
+      const narrowMp4 = { url: '/fanal-480.mp4', type: 'video/mp4', media: '(max-width: 519px)' };
+
+      expect(getVideoSources([WIDE_MP4, narrowMp4, MP4])).toEqual([WIDE_MP4, narrowMp4, MP4]);
+    });
+
+    it('keeps the first file of a format given twice for the same screens', () => {
+      const otherWideMp4 = { url: '/other.mp4', type: 'video/mp4', media: WIDE };
+
+      expect(getVideoSources([WIDE_MP4, otherWideMp4, MP4])).toEqual([WIDE_MP4, MP4]);
+    });
+
+    it('leaves out a file of a format that an earlier one already gives every screen', () => {
+      expect(getVideoSources([MP4, WIDE_MP4, WIDE_WEBM])).toEqual([MP4, WIDE_WEBM]);
+    });
+
+    it('keeps a file of another format after one for every screen', () => {
+      expect(getVideoSources([MP4, WIDE_WEBM])).toEqual([MP4, WIDE_WEBM]);
+    });
+
+    it.each([
+      ['empty', ''],
+      ['blank', ' '],
+      ['a number', 520],
+      ['null', null],
+      ['a list', [WIDE]],
+    ])('leaves out a file whose media query is %s', (_, media) => {
+      expect(getVideoSources([{ ...WIDE_MP4, media }, MP4])).toEqual([MP4]);
+    });
+  });
+
   it.each([
     ['without a URL', { type: 'video/mp4' }],
     ['with a blank URL', { url: ' ', type: 'video/mp4' }],
