@@ -101,7 +101,28 @@ describe('ProjectVideo', () => {
       ['/fanal.mp4', 'video/mp4'],
       ['/fanal.webm', 'video/webm'],
     ]);
+    // Files for every screen name no media query
+    expect(video.querySelector('source[media]')).toBeNull();
     expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives each file its media query, so the browser skips it on the other screens', () => {
+    const { setOnScreen } = stubIntersectionObserver();
+    stubPlayback();
+    const wideMp4 = { url: '/fanal-1440.mp4', type: 'video/mp4', media: '(min-width: 520px)' };
+    const { frame } = renderVideo({ files: [wideMp4, MP4] });
+
+    showCard({ setOnScreen, frame });
+
+    expect(
+      [...frame.querySelectorAll('source')].map(source => [
+        source.getAttribute('src'),
+        source.getAttribute('media'),
+      ]),
+    ).toEqual([
+      ['/fanal-1440.mp4', '(min-width: 520px)'],
+      ['/fanal.mp4', null],
+    ]);
   });
 
   it('waits until its card has stayed on the screen before it downloads the video', () => {

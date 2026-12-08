@@ -7,6 +7,7 @@ import { isPublicFile } from '../../../publicFileTestUtils.ts';
 import { declaredStyle } from '../../../styleTestUtils.js';
 import projectsData from './.data/projects.json';
 import { PROJECT_LIST_ID } from './constants.ts';
+import { VIDEO_TYPES } from './ProjectCard/ProjectVideo/constants.ts';
 import { getVideoSources } from './ProjectCard/ProjectVideo/utils.ts';
 import Projects from './Projects.tsx';
 
@@ -71,7 +72,8 @@ describe('Projects', () => {
       getVideoSources(videos).map(({ url }) => url),
     );
 
-    expect(videoUrls.map(urls => urls.length)).toEqual([2, 0, 2, 2, 2]);
+    // The Fanal card gives a sharper video to the screens of 520 px and wider
+    expect(videoUrls.map(urls => urls.length)).toEqual([4, 0, 2, 2, 2]);
     videoUrls.flat().forEach(url => {
       expect(url).toMatch(/^\/[^/]+\.(?:mp4|webm)$/);
       expect(isPublicFile(url), url).toBe(true);
@@ -80,6 +82,20 @@ describe('Projects', () => {
     projectsData.projects.forEach(({ videos = [] }) => {
       expect(getVideoSources(videos)).toHaveLength(videos.length);
     });
+  });
+
+  it('gives every screen a file of each format of a video, after those for some screens', () => {
+    projectsData.projects
+      .map(({ videos }) => getVideoSources(videos))
+      .filter(sources => sources.length > 0)
+      .forEach(sources => {
+        const firstForEveryScreen = sources.findIndex(({ media }) => media === undefined);
+        const forEveryScreen = sources.slice(firstForEveryScreen);
+
+        expect(firstForEveryScreen).toBeGreaterThanOrEqual(0);
+        expect(forEveryScreen.every(({ media }) => media === undefined)).toBe(true);
+        expect(forEveryScreen.map(({ type }) => type)).toEqual([...VIDEO_TYPES]);
+      });
   });
 
   it('keeps each video file light', () => {

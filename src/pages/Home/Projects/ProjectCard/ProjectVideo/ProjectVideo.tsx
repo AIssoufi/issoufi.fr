@@ -38,7 +38,7 @@ interface ProjectVideoProps {
  * @example
  * <ThumbnailBox>
  *   <Thumbnail src="/fanal-960.webp" alt="" />
- *   <ProjectVideo files={[{ url: '/fanal.mp4', type: 'video/mp4' }]} name="Fanal" />
+ *   <ProjectVideo files={[{ url: '/fanal-960.mp4', type: 'video/mp4' }]} name="Fanal" />
  * </ThumbnailBox>
  */
 const ProjectVideo = ({ files, name }: ProjectVideoProps) => {
@@ -87,11 +87,13 @@ const ProjectVideo = ({ files, name }: ProjectVideoProps) => {
             preload="none"
             tabIndex={-1}
           >
-            {sources.map(({ url, type }) => (
+            {sources.map(({ url, type, media }) => (
               <source
-                key={type}
+                // getVideoSources keeps one file per format and media query
+                key={`${type} ${media ?? ''}`}
                 src={url}
                 type={type}
+                media={media}
               />
             ))}
           </Video>
