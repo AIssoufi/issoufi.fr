@@ -124,8 +124,9 @@ export const HSTS_MAX_AGE_SECONDS = 31_536_000;
  * Security headers of every response of the site, which {@link HEADER_RULES} give to Cloudflare
  * Pages and `vite preview` sends too, so the browser tests run under the same policy:
  * - `Content-Security-Policy`: the directives of {@link CONTENT_SECURITY_POLICY_DIRECTIVES};
- * - `Strict-Transport-Security`: HTTPS only, for this host alone, not its subdomains, which the
- * site owner may add later for the whole domain, with the preload list;
+ * - `Strict-Transport-Security`: HTTPS only, for this host alone: the mail names of the domain
+ * serve no HTTPS, so its subdomains and the preload list wait for a decision of the site owner
+ * (`docs/deployment.md`, HTTP headers);
  * - `Permissions-Policy`: no camera, microphone, location nor advertising topics, which the site
  * never uses;
  * - `X-Frame-Options`: no frame, for the browsers that do not read `frame-ancestors`;
