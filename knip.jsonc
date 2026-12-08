@@ -5,6 +5,8 @@
   "entry": [
     // pull-request-title.yml passes it to commitlint with --config, which knip does not read
     "scripts/commits/title.config.mjs",
+    // check-develop-ci.spec.js preloads it with node --import, which knip does not read
+    "scripts/ci/utils/skipPauses.js",
   ],
   "playwright": {
     // pnpm test:visual runs the second one from scripts/ci/compare-screenshots.mjs

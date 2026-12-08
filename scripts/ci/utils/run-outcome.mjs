@@ -97,7 +97,7 @@ export const getCiVerdict = ({ run, sha, branch = DEVELOP_BRANCH }) => {
     return {
       isTested: false,
       level: 'notice',
-      message: `Nothing deployed: a later scheduled run tries again, since the CI has not run on ${branch} for ${shortenSha(sha) || 'this commit'}.`,
+      message: `Nothing deployed: a later scheduled run tries again, since GitHub lists no run of the CI on ${branch} for ${shortenSha(sha) || 'this commit'}.`,
     };
   }
 

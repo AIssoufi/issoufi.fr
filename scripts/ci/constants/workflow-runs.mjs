@@ -77,6 +77,22 @@ export const PULL_REQUEST_RUN_LOOKUP_ATTEMPTS = 6;
 export const PULL_REQUEST_RUN_LOOKUP_DELAY_MS = 10_000;
 
 /**
+ * Number of times the deploy looks for the run of the CI on the commit of develop to deploy,
+ * every {@link DEVELOP_RUN_LOOKUP_DELAY_MS}, before it concludes that the CI has not run: the
+ * listing of the runs filtered to a commit may show a new run minutes after GitHub created it.
+ * 5 minutes in all, which covers the usual delay: on 2026-12-02, during an incident of GitHub,
+ * the run of a commit just merged showed there 20 minutes after it was created, a lag that the
+ * deploy leaves to the next scheduled run.
+ */
+export const DEVELOP_RUN_LOOKUP_ATTEMPTS = 10;
+
+/** Pause between two lookups of the run of the CI of develop, in milliseconds. */
+export const DEVELOP_RUN_LOOKUP_DELAY_MS = 30_000;
+
+/** Milliseconds per second, to write in a log the pause before the next lookup of a run. */
+export const MS_PER_SECOND = 1000;
+
+/**
  * Number of times the deploy report looks for the CI run that the push to main started, which
  * GitHub creates a few seconds after the push.
  */
