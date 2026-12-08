@@ -24,6 +24,11 @@ overrides:
   # advisory of pnpm audit on a memory exhaustion asks for. Remove it once wrangler brings a
   # miniflare that depends on ws 8.23.0 or later (wrangler 4.171.0, too recent on 2026-12-04)
   miniflare>ws: 8.23.1
+  # eslint-plugin-jsx-a11y-x 0.2.0 depends on minimatch ^10.2.5, which two moderate advisories of
+  # pnpm audit cover: this gives it the minimatch 11 of ESLint, whose minimatch export is the same.
+  # Remove it once the plugin is 0.2.1 or later, which replaces minimatch with picomatch (too
+  # recent on 2026-12-08)
+  eslint-plugin-jsx-a11y-x>minimatch: 11.0.10
 
 # Keeps pnpm-lock.yaml one YAML document: when pnpm switches to the version of packageManager, it
 # writes that version in a first document, and the dependency graph of GitHub then sees no

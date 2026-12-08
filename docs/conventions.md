@@ -47,6 +47,7 @@ The agents read these rules, one line each, in [`CLAUDE.md`](../CLAUDE.md).
 
 ## Accessibility
 
+- ESLint runs the recommended rules of `eslint-plugin-jsx-a11y-x` on the app ([0028](decisions/0028-jsx-a11y-fork.md)): an image without `alt`, a click handler on an element that is not interactive or a redundant role fails `pnpm lint`. The rules see the elements written in lowercase only, not those of styled components, which the axe-core tests of the browser check.
 - Each page has one `<main>` and one `h1`, and its headings skip no level.
 - Lists use the shared `List` component: Safari stops reading a list without bullets as a list.
 - A link that opens a new tab uses `NewTabLink`, which tells screen readers.

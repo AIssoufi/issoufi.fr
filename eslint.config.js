@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import { defineConfig, globalIgnores } from 'eslint/config';
@@ -47,9 +48,16 @@ export default defineConfig([
       tseslint.configs.recommended,
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
+      // The maintained fork of eslint-plugin-jsx-a11y, whose 6.10.2 accepts ESLint up to 9
+      jsxA11y.configs.recommended,
     ],
     languageOptions: {
       globals: globals.browser,
+    },
+    rules: {
+      // List gives its ul the role="list" that Safari drops from a list without bullets. The
+      // default exception of the rule, a nav with role="navigation", stays
+      'jsx-a11y-x/no-redundant-roles': ['error', { ul: ['list'] }],
     },
   },
   {

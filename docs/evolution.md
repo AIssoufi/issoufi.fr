@@ -250,4 +250,15 @@ Measured on 2026-12-04, with Node.js 26.14.0.
 | Unit tests            | 3,442, in 238 files | 2,651, in 203 files |
 | Browser tests         | 1,395, in 33 files  | 634, in 21 files    |
 
-Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md).
+On 2026-12-08, ESLint runs the recommended rules of `eslint-plugin-jsx-a11y-x`, the fork of `eslint-plugin-jsx-a11y` under `eslint-community`, on the app ([#36](https://github.com/AIssoufi/issoufi.fr/issues/36)): the original still accepts ESLint up to 9 only. They found one problem, the role that `List` sets on purpose for Safari, which an option allows. They see the 14 elements written in lowercase in the JSX of the app, not the 160 components, most of them styled, which the axe-core tests of the browser check. Medians of three runs; the time of a whole `pnpm lint` is not compared, since other sessions loaded the machine. The duration of the CI is in the pull request.
+
+Measured on 2026-12-08, with Node.js 26.14.0.
+
+| Figure                            | Before (`222dbfd`) | After                   |
+| --------------------------------- | ------------------ | ----------------------- |
+| jsx-a11y rules on                 | 0                  | 31                      |
+| Time of the jsx-a11y rules, local |                    | 31 ms, of 2.0 s for all |
+| Clean install                     | 0.64 s             | 0.64 s                  |
+| `pnpm audit` advisories           | 0                  | 0                       |
+
+Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md), [0028](decisions/0028-jsx-a11y-fork.md).
