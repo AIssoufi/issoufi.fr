@@ -1,7 +1,7 @@
 # 0010. Read the styles from xstyled design tokens
 
 - Date: 2026-10-17
-- Status: Accepted
+- Status: Accepted, superseded for the imports of styled-components by [0029](0029-styled-components-without-xstyled-transform.md)
 
 ## Context
 

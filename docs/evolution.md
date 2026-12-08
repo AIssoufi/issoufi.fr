@@ -261,4 +261,15 @@ Measured on 2026-12-08, with Node.js 26.14.0.
 | Clean install                     | 0.64 s             | 0.64 s                  |
 | `pnpm audit` advisories           | 0                  | 0                       |
 
-Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md), [0028](decisions/0028-jsx-a11y-fork.md).
+On 2026-12-08, the styles import `styled-components` directly and `th` from `@xstyled/system`, without the CSS value transform of `@xstyled/styled-components`, which no template needed ([#342](https://github.com/AIssoufi/issoufi.fr/issues/342)): the initial load had 2.6 kB of margin left under its budget of 150.0 kB. A throwaway test checked before the change that the transform gave back the text of each of the 124 templates, and the four prerendered pages keep every CSS rule and class name. The other saving that #342 keeps in reserve, replacing i18next, waits for the next time the margin falls.
+
+Measured on 2026-12-08, with Node.js 26.14.0.
+
+| Figure                   | Before (`74ff3b2`) | After              |
+| ------------------------ | ------------------ | ------------------ |
+| Initial load, gzip       | 147.4 kB           | 141.5 kB           |
+| All scripts, gzip        | 148.0 kB           | 142.1 kB           |
+| Packages in the lockfile | 544                | 542                |
+| Build                    | 3.5 s (3.4 to 4.3) | 3.8 s (3.3 to 3.9) |
+
+Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md), [0028](decisions/0028-jsx-a11y-fork.md), [0029](decisions/0029-styled-components-without-xstyled-transform.md).

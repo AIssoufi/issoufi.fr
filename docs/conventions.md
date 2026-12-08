@@ -36,7 +36,7 @@ The agents read these rules, one line each, in [`CLAUDE.md`](../CLAUDE.md).
 
 ## Styles
 
-- Styles use styled-components through xstyled, imported from `@xstyled/styled-components` only.
+- Styles use styled-components, imported from `styled-components`, and read the tokens with the `th` helpers of `@xstyled/system`. ESLint refuses `@xstyled/styled-components`, whose CSS value transform no style needs and which added 5.9 kB gzip to the initial load ([0029](decisions/0029-styled-components-without-xstyled-transform.md)).
 - Every color, length, duration and breakpoint comes from the design tokens of `src/theme`.
   A test fails on a raw value in a style file, so the theme stays the single source of the design.
 - Two breakpoints shape the layout: `tablet`, 600 px, and `desktop`, 1200 px, from which the header is the left column of the page.

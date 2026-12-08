@@ -28,7 +28,12 @@ export const SCRIPT_BUDGET_GZIP_BYTES = 170_000;
  * renders: those that its HTML file ({@link HOME_PAGE_FILE}) references. Tighter than
  * {@link SCRIPT_BUDGET_GZIP_BYTES}, so that code added to the main chunk fails the build even
  * when the total stays under its budget. In October 2026 the home page loaded the main chunk
- * alone, 131.9 kB; the margin leaves room for React 19.3, which adds about 9.3 kB.
+ * alone, 131.9 kB; the margin leaves room for React 19.3, which adds about 9.3 kB. In December
+ * 2026, at 147.4 kB, importing styled-components without the value transform of xstyled took it
+ * to 141.5 kB (docs/decisions/0029-styled-components-without-xstyled-transform.md). When the
+ * margin falls under about 3 kB again, the saving kept in reserve by issue #342 comes next:
+ * replacing i18next and react-i18next with about 100 lines of tested code, measured there at
+ * about 15 kB.
  */
 export const INITIAL_LOAD_BUDGET_GZIP_BYTES = 150_000;
 
