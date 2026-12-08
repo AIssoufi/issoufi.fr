@@ -78,6 +78,12 @@ const measureThumbnails = async (page: Page): Promise<ShownThumbnail[]> => {
   return shownThumbnails;
 };
 
+// Reduced motion leaves out the videos that play over the screenshots on the screen, the tilt of
+// the cards and the smooth scroll, none of which changes the file that a thumbnail picks nor its
+// size. With them, Playwright at times waited past the timeout of the test for a thumbnail to be
+// stable before scrolling to it, 3 tests out of 320 in 20 runs, and the file ran twice as long
+test.use({ reducedMotion: 'reduce' });
+
 // jsdom downloads no image and lays nothing out: only a real browser tells which file of a
 // srcset it picks for a screen, and at what size it draws it
 for (const width of SHARP_IMAGE_SCREEN_WIDTHS_PX) {
