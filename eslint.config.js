@@ -76,9 +76,15 @@ export default defineConfig([
         {
           paths: [
             {
-              name: 'styled-components',
+              name: '@xstyled/styled-components',
               message:
-                'Import styled, css, keyframes, th and the other styled-components APIs from @xstyled/styled-components.',
+                'Import styled, css, keyframes and the other styled-components APIs from styled-components, and th from @xstyled/system: the CSS value transform of @xstyled/styled-components adds 5.9 kB gzip to the initial load, and no style needs it (docs/decisions/0029-styled-components-without-xstyled-transform.md).',
+            },
+            {
+              name: 'styled-components',
+              importNames: ['default'],
+              message:
+                "Import { styled } from 'styled-components': the render at build time loads its CommonJS build in Node.js, whose default export is the whole module, so styled.a is undefined there.",
             },
           ],
           patterns: [
@@ -150,10 +156,5 @@ export default defineConfig([
         },
       ],
     },
-  },
-  {
-    // Augments the theme types of styled-components, which needs the module itself
-    files: ['src/theme/styled.d.ts'],
-    rules: { 'no-restricted-imports': 'off' },
   },
 ]);

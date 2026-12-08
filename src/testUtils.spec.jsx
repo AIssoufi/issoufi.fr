@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import styled, { th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled } from 'styled-components';
 
 import { theme } from './theme/index.ts';
 import { withTheme } from './testUtils.tsx';

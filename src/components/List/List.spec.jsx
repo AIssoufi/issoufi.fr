@@ -1,6 +1,6 @@
 import { createRef } from 'react';
 import { render, screen, within } from '@testing-library/react';
-import styled from '@xstyled/styled-components';
+import { styled } from 'styled-components';
 
 import List from './List.tsx';
 

@@ -1,4 +1,5 @@
-import styled, { th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled } from 'styled-components';
 
 // A box of one pixel, clipped and out of the flow, that changes nothing on screen: out of the
 // flow, it takes no cell of a grid nor any room in a flex container either

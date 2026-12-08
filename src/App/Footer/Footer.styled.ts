@@ -1,4 +1,5 @@
-import styled, { th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled } from 'styled-components';
 
 /* Under the contact panel, as the mockups place it, with the bottom space of the page */
 export const Wrapper = styled.footer`

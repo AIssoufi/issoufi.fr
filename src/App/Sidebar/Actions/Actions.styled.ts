@@ -1,4 +1,5 @@
-import styled, { th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled } from 'styled-components';
 
 import ActionLink from '../../../components/ActionLink/index.ts';
 

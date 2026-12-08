@@ -1,4 +1,5 @@
-import { css, th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { css } from 'styled-components';
 
 /* Smallest side of the area that a finger taps on a control: the finger-target size of the
    theme, the target size that the Web Content Accessibility Guidelines recommend (44 px). */

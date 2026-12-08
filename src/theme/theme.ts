@@ -109,7 +109,7 @@ const colors = {
 /**
  * Semantic design tokens of the site, following the xstyled theme conventions (`colors`,
  * `space`, `fontSizes`, `radii`…). Styled-components read them with the `th` helpers of
- * `@xstyled/styled-components`, e.g. `th.color('accent')` or `th.space(16)`. Every value comes
+ * `@xstyled/system`, e.g. `th.color('accent')` or `th.space(16)`. Every value comes
  * from the primitive scales of `tokens.ts`, which `theme.spec.jsx` checks; names describe roles.
  */
 export const theme = {

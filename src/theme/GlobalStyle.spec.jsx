@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import styled, { ThemeProvider } from '@xstyled/styled-components';
+import { styled, ThemeProvider } from 'styled-components';
 
 import { listStyleRules, serializeCssValue } from '../styleTestUtils.js';
 import {

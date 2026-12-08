@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import styled from '@xstyled/styled-components';
+import { styled } from 'styled-components';
 
 import { MAIN_CONTENT_ID } from '../../constants/landmarks.ts';
 import { declaredStyle } from '../../styleTestUtils.js';

@@ -1,4 +1,4 @@
-import styled from '@xstyled/styled-components';
+import { styled } from 'styled-components';
 import { render } from '@testing-library/react';
 
 import { declaredStyle, mediaDeclaringStyle } from '../styleTestUtils.js';

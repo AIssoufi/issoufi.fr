@@ -1,4 +1,5 @@
-import styled, { th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled } from 'styled-components';
 
 /* Whether the video has started playing, which shows it over the screenshot */
 interface PlayingProps {

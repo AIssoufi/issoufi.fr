@@ -1,4 +1,5 @@
-import styled, { th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled } from 'styled-components';
 
 /* The header above the content below desktop; on desktop, the header in a left column beside the
    content, as wide as the mockups up to the width of the container, centered beyond. At least one

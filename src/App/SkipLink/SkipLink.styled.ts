@@ -1,4 +1,5 @@
-import styled, { th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled } from 'styled-components';
 
 // Clipped to nothing until it has the focus, so it changes nothing on screen nor under the pointer,
 // then over the top left corner of the header, which it covers until the next Tab

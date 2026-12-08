@@ -1,4 +1,5 @@
-import styled, { css, th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { css, styled } from 'styled-components';
 
 import { HOVER_POINTER_QUERY, NO_SCRIPT_QUERY } from '../../../theme/constants.ts';
 import { NO_SCRIPT_MOBILE_MEDIA_QUERY } from '../constants.ts';

@@ -13,9 +13,9 @@ importers:
 
   .:
     dependencies:
-      '@xstyled/styled-components':
-        specifier: 4.1.1
-        version: 4.1.1(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@xstyled/system':
+        specifier: ^3.8.3
+        version: 3.8.3
       i18next:
         specifier: ^26.5.2
         version: 26.5.2(typescript@6.0.3)
@@ -1542,14 +1542,6 @@ packages:
 
   '@vitest/spy@5.0.5':
     resolution: {integrity: sha512-lwJRExuH417257Q5wv9QYugN9IMJkoxcrKrYxGPQkBzl7wlNpTUxD/5yNX4ESKVUIShKPgkGchYPFMWOOk0wzw==}
-
-  '@xstyled/core@3.8.2':
-    resolution: {integrity: sha512-47WG0DwQNwNHFuQwYmScatkcx/VrFepAjLCDZDCPTjK3mCQitwZqf4AmEOV4rnx31akfzs20oBaiy869EweUlQ==}
-
-  '@xstyled/styled-components@4.1.1':
-    resolution: {integrity: sha512-zfeTp150/a8gzdEPNNUBqwked5BUueDehfo0+wax3riq6BjX4YuKHoF37VJRTgIx64+W9/rfpWMa0AI3e1EWEg==}
-    peerDependencies:
-      styled-components: ^6.1.11
 
   '@xstyled/system@3.8.3':
     resolution: {integrity: sha512-xGEfVglycaIk7/BuGD9sVfDjMU/3oqT/LIk37WkTm1Sw23v+tiuy1aP9ZVIoULUa2fNG9BnP6p0PLVB8UrbRmw==}
@@ -3950,19 +3942,6 @@ snapshots:
       vite: 8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   '@vitest/spy@5.0.5': {}
-
-  '@xstyled/core@3.8.2':
-    dependencies:
-      '@xstyled/system': 3.8.3
-      '@xstyled/util': 3.7.0
-
-  '@xstyled/styled-components@4.1.1(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
-    dependencies:
-      '@emotion/is-prop-valid': 1.4.0
-      '@xstyled/core': 3.8.2
-      '@xstyled/system': 3.8.3
-      '@xstyled/util': 3.7.0
-      styled-components: 6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
   '@xstyled/system@3.8.3':
     dependencies:

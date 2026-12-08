@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import styled from '@xstyled/styled-components';
+import { styled } from 'styled-components';
 
 import { useIsHydrated } from './hooks/useIsHydrated/index.ts';
 import { renderHydrated } from './hydrationTestUtils.tsx';
