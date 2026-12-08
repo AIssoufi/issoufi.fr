@@ -81,6 +81,13 @@ export const PNPM_LOCKFILE = 'pnpm-lock.yaml';
 /** Top-level key of the lockfile of pnpm under which each project lists its dependencies. */
 export const LOCKFILE_IMPORTERS_LINE = 'importers:';
 
+/**
+ * Line that starts a YAML document, alone or before a comment or a value. pnpm 12 writes its
+ * lockfile as two documents, each after such a line: the version of pnpm itself first, then the
+ * dependencies of the projects.
+ */
+export const YAML_DOCUMENT_START_PATTERN = /^---(?:\s|$)/;
+
 /** Key of a dependency of a project in the lockfile of pnpm, under which its version stands. */
 export const LOCKFILE_VERSION_KEY = 'version';
 

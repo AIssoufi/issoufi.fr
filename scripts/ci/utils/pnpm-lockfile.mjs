@@ -4,6 +4,7 @@ import {
   LOCKFILE_IMPORTERS_LINE,
   LOCKFILE_PEER_SUFFIX_PATTERN,
   LOCKFILE_VERSION_KEY,
+  YAML_DOCUMENT_START_PATTERN,
 } from './constants.mjs';
 import { readIndentation, unquote } from './yaml.mjs';
 
@@ -48,9 +49,22 @@ const takeLinesWhile = ({ lines, isKept }) => {
 };
 
 /**
+ * Keeps the lines of the last YAML document of a file: those after its last `---` line, or all of
+ * them in a file without one. The lockfile of pnpm 12 pins pnpm itself in a first document, which
+ * has an `importers:` of its own, and lists the dependencies of the projects in the last one.
+ * @param {string[]} lines - Lines of the file.
+ * @returns {string[]} The lines of the last document, empty when the file ends with a `---` line.
+ */
+const keepLastDocumentLines = lines => {
+  const lastStartIndex = lines.findLastIndex(line => YAML_DOCUMENT_START_PATTERN.test(line));
+  return lines.slice(lastStartIndex + 1);
+};
+
+/**
  * Reads the version of a package that the lockfile of pnpm installs: the `version:` of its entry
- * in the first project of `importers:` that depends on it, without the peer dependencies that may
- * follow it. Reads the lines as pnpm writes them, not a YAML file of any shape.
+ * in the first project of `importers:` that depends on it, in the last YAML document of the file,
+ * without the peer dependencies that may follow it. Reads the lines as pnpm writes them, not a
+ * YAML file of any shape.
  * @param {ReadLockedVersionParams} [params] - The lockfile and the name of the package.
  * @returns {string | undefined} The version, e.g. `1.64.0`, or `undefined` when the lockfile has
  * no such entry or the entry no version.
@@ -67,7 +81,7 @@ export const readLockedVersion = ({ source, packageName } = {}) => {
   if (!name) return undefined;
 
   const text = typeof source === 'string' ? source : '';
-  const lines = text.split(TEXT_LINE_BREAK_PATTERN);
+  const lines = keepLastDocumentLines(text.split(TEXT_LINE_BREAK_PATTERN));
   const importersIndex = lines.indexOf(LOCKFILE_IMPORTERS_LINE);
   if (importersIndex === -1) return undefined;
 
