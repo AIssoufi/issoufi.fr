@@ -9,7 +9,13 @@ import {
   SCHEDULED_INPUT,
   SCHEDULED_RUN_TITLE,
 } from '../constants/schedule.mjs';
-import { fetchScheduledRuns, mergeScheduledRuns } from './scheduled-runs.mjs';
+import {
+  fetchScheduledRuns,
+  getEarlierRuns,
+  getRunMoment,
+  isScheduledRun,
+  mergeScheduledRuns,
+} from './scheduled-runs.mjs';
 import { apiRun, scheduledRun, stubGitHub, stubGitHubEnv, triggerRun } from './testUtils.js';
 
 describe('mergeScheduledRuns', () => {
@@ -110,6 +116,100 @@ describe('fetchScheduledRuns', () => {
     await expect(fetchScheduledRuns({ perPage: 20 })).rejects.toThrow(
       'The GitHub API answered 500',
     );
+  });
+});
+
+describe('isScheduledRun', () => {
+  it.each([
+    ['a run of a cron', { eventName: 'schedule' }],
+    ['a cron run with the input', { eventName: 'schedule', hasScheduledInput: true }],
+    ['a run of the trigger', { eventName: 'workflow_dispatch', hasScheduledInput: true }],
+  ])('is true for %s', (_case, params) => {
+    expect(isScheduledRun(params)).toBe(true);
+  });
+
+  it.each([
+    ['a run by hand without the input', { eventName: 'workflow_dispatch' }],
+    [
+      'a run by hand with the input off',
+      { eventName: 'workflow_dispatch', hasScheduledInput: false },
+    ],
+    [
+      'an input that is not a boolean',
+      { eventName: 'workflow_dispatch', hasScheduledInput: 'true' },
+    ],
+    ['a push with the input', { eventName: 'push', hasScheduledInput: true }],
+    ['an empty event', { eventName: '' }],
+    ['a missing event', {}],
+    ['missing params', undefined],
+  ])('is false for %s', (_case, params) => {
+    expect(isScheduledRun(params)).toBe(false);
+  });
+});
+
+describe('getRunMoment', () => {
+  const NOW = new Date('2026-10-20T08:00:00Z');
+  const runs = [
+    scheduledRun({ id: 2, createdAt: '2026-10-20T04:37:00Z' }),
+    scheduledRun({ id: 1, createdAt: '2026-10-20T04:07:00Z' }),
+  ];
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: NOW });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('keeps the given date, even when the run is among the runs', () => {
+    const date = new Date('2026-10-20T05:00:00Z');
+    expect(getRunMoment({ runId: 1, runs, date })).toBe(date);
+  });
+
+  it('reads the creation date of the run among the runs', () => {
+    expect(getRunMoment({ runId: 1, runs })).toEqual(new Date('2026-10-20T04:07:00Z'));
+  });
+
+  it.each([
+    ['a run missing from the runs', { runId: 3, runs }],
+    ['no run identifier', { runs }],
+    ['no runs', { runId: 1 }],
+    ['empty runs', { runId: 1, runs: [] }],
+    ['missing params', undefined],
+  ])('falls back to now for %s', (_case, params) => {
+    expect(getRunMoment(params)).toEqual(NOW);
+  });
+});
+
+describe('getEarlierRuns', () => {
+  const moment = new Date('2026-10-20T04:37:00Z');
+  const runs = [
+    scheduledRun({ id: 4, createdAt: '2026-10-20T05:07:00Z' }),
+    scheduledRun({ id: 3, createdAt: '2026-10-20T04:37:00Z' }),
+    scheduledRun({ id: 2, createdAt: '2026-10-20T04:36:59Z' }),
+    scheduledRun({ id: 1, createdAt: '2026-10-19T04:07:00Z' }),
+  ];
+
+  it('keeps the runs created before the moment, in their order', () => {
+    expect(getEarlierRuns({ runs, moment }).map(run => run.id)).toEqual([2, 1]);
+  });
+
+  it('leaves out this run, even when it was created before the moment', () => {
+    expect(getEarlierRuns({ runId: 2, runs, moment }).map(run => run.id)).toEqual([1]);
+  });
+
+  it('leaves out a run created at the moment itself', () => {
+    const atMoment = getEarlierRuns({ runs, moment }).filter(run => run.id === 3);
+    expect(atMoment).toEqual([]);
+  });
+
+  it.each([
+    ['no runs', { moment }],
+    ['empty runs', { runs: [], moment }],
+    ['an invalid moment', { runs, moment: new Date('not a date') }],
+  ])('returns an empty list for %s', (_case, params) => {
+    expect(getEarlierRuns(params)).toEqual([]);
   });
 });
 

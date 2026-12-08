@@ -76,20 +76,20 @@ export const fetchScheduledRuns = async ({ perPage, ...api }) => {
  * Tells whether this run is a scheduled run: one that a cron of the workflow started, or one
  * started by hand with its `scheduled` input (`SCHEDULED_INPUT`), as the Cloudflare trigger
  * starts it.
- * @param {ScheduledRunsParams} params
+ * @param {ScheduledRunsParams} [params]
  * @returns {boolean} False for a run started by hand without the input, and for any other event.
  */
-export const isScheduledRun = ({ eventName, hasScheduledInput }) => {
+export const isScheduledRun = ({ eventName, hasScheduledInput } = {}) => {
   const isScheduledDispatch = eventName === MANUAL_EVENT && hasScheduledInput === true;
   return eventName === SCHEDULE_EVENT || isScheduledDispatch;
 };
 
 /**
  * Tells when a run started, for the comparisons with the other scheduled runs.
- * @param {ScheduledRunsParams} params
+ * @param {ScheduledRunsParams} [params]
  * @returns {Date} The given date, or the creation date of the run among `runs`, or now.
  */
-export const getRunMoment = ({ runId, runs = [], date }) =>
+export const getRunMoment = ({ runId, runs = [], date } = {}) =>
   date ?? runs.find(run => run.id === runId)?.createdAt ?? new Date();
 
 /**
