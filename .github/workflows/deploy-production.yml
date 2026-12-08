@@ -98,8 +98,9 @@ jobs:
     needs: [schedule, release]
     if: ${{ !cancelled() && needs.schedule.outputs.due == 'true' }}
     runs-on: ubuntu-latest
-    # Waits up to 20 minutes for a run of the CI of develop still going (RUN_WAIT_ATTEMPTS), after
-    # the checkout of the whole history
+    # Looks for the run of the CI of develop for up to 5 minutes (DEVELOP_RUN_LOOKUP_ATTEMPTS), then
+    # waits up to 20 minutes for it while it is still going (RUN_WAIT_ATTEMPTS), after the checkout
+    # of the whole history
     timeout-minutes: 30
     outputs:
       sha: ${{ steps.ci.outputs.sha }}

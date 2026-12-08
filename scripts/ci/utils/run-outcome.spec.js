@@ -119,7 +119,7 @@ describe('getCiVerdict', () => {
     expect(getCiVerdict({ run: missingRun, sha: SHA })).toEqual({
       isTested: false,
       level: 'notice',
-      message: `${STOPPED} the CI has not run on develop for 58ff9ea.`,
+      message: `${STOPPED} GitHub lists no run of the CI on develop for 58ff9ea.`,
     });
   });
 
@@ -127,7 +127,7 @@ describe('getCiVerdict', () => {
     expect(getCiVerdict({ run: workflowRun({ sha: OTHER_SHA }), sha: SHA })).toEqual({
       isTested: false,
       level: 'notice',
-      message: `${STOPPED} the CI has not run on develop for 58ff9ea.`,
+      message: `${STOPPED} GitHub lists no run of the CI on develop for 58ff9ea.`,
     });
   });
 
@@ -135,12 +135,14 @@ describe('getCiVerdict', () => {
     const verdict = getCiVerdict({ run: workflowRun(), sha });
     expect(verdict.isTested).toBe(false);
     expect(verdict.level).toBe('notice');
-    expect(verdict.message.startsWith(`${STOPPED} the CI has not run on develop for `)).toBe(true);
+    expect(
+      verdict.message.startsWith(`${STOPPED} GitHub lists no run of the CI on develop for `),
+    ).toBe(true);
   });
 
   it('names a missing commit', () => {
     expect(getCiVerdict({ run: workflowRun() }).message).toBe(
-      `${STOPPED} the CI has not run on develop for this commit.`,
+      `${STOPPED} GitHub lists no run of the CI on develop for this commit.`,
     );
   });
 });
