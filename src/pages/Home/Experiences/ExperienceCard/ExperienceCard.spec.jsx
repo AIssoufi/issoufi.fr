@@ -106,7 +106,9 @@ describe('ExperienceCard', () => {
     renderCard({ ...SEWAN, isCurrent: true });
 
     const heading = screen.getByRole('heading', { level: 3 });
-    expect(heading).toHaveAccessibleName('Sewan Groupe Développeur fullstack senior, en poste');
+    // Like Chromium and Safari, jsdom puts a space before a text hidden out of the flow
+    // (ISF-590-E1)
+    expect(heading).toHaveAccessibleName('Sewan Groupe Développeur fullstack senior , en poste');
     const suffix = within(heading).getByText(', en poste');
     expect(heading.lastElementChild).toBe(suffix);
     expect(declaredStyle({ element: suffix, property: 'clip-path' })).toBe('inset(50%)');
@@ -128,7 +130,7 @@ describe('ExperienceCard', () => {
 
     expect(screen.getByText('Current')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3 })).toHaveAccessibleName(
-      'Sewan Groupe Senior full stack developer, current',
+      'Sewan Groupe Senior full stack developer , current',
     );
   });
 

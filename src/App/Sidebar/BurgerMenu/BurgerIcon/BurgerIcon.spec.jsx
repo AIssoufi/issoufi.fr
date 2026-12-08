@@ -14,19 +14,23 @@ const transitionsOf = element =>
     .split(',')
     .map(transition => transition.trim());
 
+/** Each transition as the CSSOM writes it, which leaves out the default timing function. */
+const serializeTransitions = transitions =>
+  transitions.map(value => serializeCssValue({ property: 'transition', value }));
+
 /** Transitions of the bars while the menu opens: they slide together, then turn into a cross. */
-const OPENING_TRANSITIONS = [
+const OPENING_TRANSITIONS = serializeTransitions([
   `translate ${theme.durations[200]} ${theme.timingFunctions.inOut}`,
   `rotate ${theme.durations[700]} ${theme.timingFunctions.standard} ${theme.durations[200]}`,
   `opacity 0s ${theme.durations[200]}`,
-];
+]);
 
 /** Transitions of the bars while the menu closes: the cross turns back, then they slide apart. */
-const CLOSING_TRANSITIONS = [
+const CLOSING_TRANSITIONS = serializeTransitions([
   `rotate ${theme.durations[300]} ${theme.timingFunctions.standard}`,
   `translate ${theme.durations[100]} ${theme.timingFunctions.inOut} ${theme.durations[300]}`,
   `opacity 0s ${theme.durations[300]}`,
-];
+]);
 
 /** Renders the icon in a control, as the burger button and its links hold it. */
 const renderIcon = (props = {}) => {

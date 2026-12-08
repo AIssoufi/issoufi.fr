@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { LANGUAGE_STORAGE_KEY } from '../i18n/constants.ts';
 import { en } from '../i18n/en.ts';
 import { fr } from '../i18n/fr.ts';
-import { declaredStyle } from '../styleTestUtils.js';
+import { declaredStyle, serializeCssValue } from '../styleTestUtils.js';
 import { theme } from '../theme/index.ts';
 import App from './App.tsx';
 
@@ -167,7 +167,9 @@ describe('App', () => {
     // A plain 1fr column grows to its widest content and makes narrow screens scroll sideways
     render(<App />);
 
-    expect(getComputedStyle(screen.getByTestId('app')).gridTemplateColumns).toBe('minmax(0, 1fr)');
+    expect(getComputedStyle(screen.getByTestId('app')).gridTemplateColumns).toBe(
+      serializeCssValue({ property: 'grid-template-columns', value: 'minmax(0, 1fr)' }),
+    );
   });
 
   it('puts the header in a column beside the sections on desktop, which shrink to the rest', () => {
@@ -179,7 +181,12 @@ describe('App', () => {
         property: 'grid-template-columns',
         media: DESKTOP_MEDIA,
       }),
-    ).toBe(`${theme.sizes.sidebar} minmax(0, 1fr)`);
+    ).toBe(
+      serializeCssValue({
+        property: 'grid-template-columns',
+        value: `${theme.sizes.sidebar} minmax(0, 1fr)`,
+      }),
+    );
   });
 
   it('grows with the page, so the column of the header stays on screen down to its end', () => {
@@ -258,7 +265,7 @@ describe('App', () => {
 
       const section = screen.getByRole('region', { name: 'Expériences' });
       expect(section).toHaveFocus();
-      expect(getComputedStyle(section).outline).toBe('none');
+      expect(getComputedStyle(section).outlineStyle).toBe('none');
     });
   });
 

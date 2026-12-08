@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 import i18n from '../../../../i18n/index.ts';
-import { declaredStyle, serializeCssValue } from '../../../../styleTestUtils.js';
+import { declaredStyle, serializeCssValue, serializeSelector } from '../../../../styleTestUtils.js';
 import {
   FORCED_COLORS_QUERY,
   HOVER_POINTER_QUERY,
@@ -19,8 +19,11 @@ const PROJECTS = [
 /** A color of the theme as the CSSOM writes it. */
 const cssColor = name => serializeCssValue({ property: 'color', value: theme.colors[name] });
 
-/** The button of a filter, by the start of its name. */
-const getButton = label => screen.getByRole('button', { name: new RegExp(`^${label}, \\d`) });
+/**
+ * The button of a filter, by the start of its name. Like Chromium and Safari, jsdom puts a space
+ * before the count, a text hidden out of the flow (ISF-590-E1): `Tout , 3 projets`.
+ */
+const getButton = label => screen.getByRole('button', { name: new RegExp(`^${label} , \\d`) });
 
 /** The figure that a button shows after its name. */
 const getCount = button => button.querySelector('[aria-hidden="true"]');
@@ -55,9 +58,9 @@ describe('ProjectFilters', () => {
   it('names each button, then its number of projects in words, and shows the figure', () => {
     render(<ProjectFilters projects={PROJECTS} />);
 
-    expect(getButton('Tout')).toHaveAccessibleName('Tout, 3 projets');
-    expect(getButton('Design system')).toHaveAccessibleName('Design system, 1 projet');
-    expect(getButton('API')).toHaveAccessibleName('API, 2 projets');
+    expect(getButton('Tout')).toHaveAccessibleName('Tout , 3 projets');
+    expect(getButton('Design system')).toHaveAccessibleName('Design system , 1 projet');
+    expect(getButton('API')).toHaveAccessibleName('API , 2 projets');
     expect(getCount(getButton('Tout'))).toHaveTextContent(/^3$/);
     expect(getCount(getButton('Design system'))).toHaveTextContent(/^1$/);
     expect(getCount(getButton('API'))).toHaveTextContent(/^2$/);
@@ -92,7 +95,7 @@ describe('ProjectFilters', () => {
   it('counts no project in data that is not a list', () => {
     render(<ProjectFilters projects={null} />);
 
-    expect(getButton('Tout')).toHaveAccessibleName('Tout, 0 projet');
+    expect(getButton('Tout')).toHaveAccessibleName('Tout , 0 projet');
   });
 
   it('calls onSelect with the filter of the pressed button', () => {
@@ -124,9 +127,9 @@ describe('ProjectFilters', () => {
     await act(() => i18n.changeLanguage('en'));
 
     expect(screen.getByRole('group', { name: 'Filter the projects' })).toBeInTheDocument();
-    expect(getButton('All')).toHaveAccessibleName('All, 3 projects');
-    expect(getButton('Design system')).toHaveAccessibleName('Design system, 1 project');
-    expect(getButton('API')).toHaveAccessibleName('API, 2 projects');
+    expect(getButton('All')).toHaveAccessibleName('All , 3 projects');
+    expect(getButton('Design system')).toHaveAccessibleName('Design system , 1 project');
+    expect(getButton('API')).toHaveAccessibleName('API , 2 projects');
   });
 
   it('is hidden without JavaScript, which the filters need', () => {
@@ -194,8 +197,9 @@ describe('ProjectFilters', () => {
       .flatMap(rule => (rule.cssRules ? [rule, ...rule.cssRules] : [rule]))
       .map(rule => rule.selectorText ?? '');
     const [buttonClass] = [...button.classList].filter(name => !name.startsWith('sc-'));
-    const hoverIndex = rules.findIndex(selector => selector === `.${buttonClass}:hover`);
-    const pressedIndex = rules.findIndex(selector => selector === `.${buttonClass}${PRESSED}`);
+    const indexOfRule = selector => rules.indexOf(serializeSelector(selector));
+    const hoverIndex = indexOfRule(`.${buttonClass}:hover`);
+    const pressedIndex = indexOfRule(`.${buttonClass}${PRESSED}`);
 
     expect(hoverIndex).toBeGreaterThan(-1);
     expect(pressedIndex).toBeGreaterThan(hoverIndex);

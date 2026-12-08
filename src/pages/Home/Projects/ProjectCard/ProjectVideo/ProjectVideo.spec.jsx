@@ -5,7 +5,7 @@ import { renderHydrated } from '../../../../../hydrationTestUtils.tsx';
 import { stubIntersectionObserver } from '../../../../../intersectionObserverTestUtils.ts';
 import { stubMatchMedia } from '../../../../../mediaQueryTestUtils.ts';
 import { setReadyState } from '../../../../../pageLoadTestUtils.ts';
-import { declaredStyle } from '../../../../../styleTestUtils.js';
+import { declaredStyle, serializeCssValue } from '../../../../../styleTestUtils.js';
 import { REDUCED_MOTION_QUERY } from '../../../../../theme/constants.ts';
 import { theme } from '../../../../../theme/index.ts';
 import { VIDEO_LOAD_DELAY_MS } from './constants.ts';
@@ -261,7 +261,10 @@ describe('ProjectVideo', () => {
     showCard({ setOnScreen, frame });
 
     expect(declaredStyle({ element: frame.querySelector('video'), property: 'transition' })).toBe(
-      `opacity ${theme.durations.base} ${theme.timingFunctions.standard}`,
+      serializeCssValue({
+        property: 'transition',
+        value: `opacity ${theme.durations.base} ${theme.timingFunctions.standard}`,
+      }),
     );
   });
 

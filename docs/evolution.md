@@ -272,4 +272,15 @@ Measured on 2026-12-08, with Node.js 26.14.0.
 | Packages in the lockfile | 544                | 542                |
 | Build                    | 3.5 s (3.4 to 4.3) | 3.8 s (3.3 to 3.9) |
 
-Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md), [0028](decisions/0028-jsx-a11y-fork.md), [0029](decisions/0029-styled-components-without-xstyled-transform.md).
+On 2026-12-08, the tests run in jsdom 31, whose one CSS engine applies a rule whose selector list holds a pseudo-element ([#137](https://github.com/AIssoufi/issoufi.fr/issues/137)): the spec of the global style reads the computed box sizing of every box and of its `::before` and `::after` again. 39 tests in 14 files expected the values and selectors as jsdom 30 wrote them, or the accessible names it computed; they now expect what a browser gives, as Chromium does for the names. Processor time, median of three runs; the wall time is not compared, since other sessions loaded the machine. The duration of the CI is in the pull request.
+
+Measured on 2026-12-08, with Node.js 26.14.0.
+
+| Figure                             | Before (`74ff3b2`)  | After               |
+| ---------------------------------- | ------------------- | ------------------- |
+| Unit and component tests           | 6,125, in 230 files | 6,144, in 230 files |
+| Processor time of the tests, local | 265 s               | 272 s               |
+| Packages in the lockfile           | 544                 | 538                 |
+| `pnpm audit` advisories            | 0                   | 0                   |
+
+Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md), [0028](decisions/0028-jsx-a11y-fork.md), [0029](decisions/0029-styled-components-without-xstyled-transform.md), [0030](decisions/0030-jsdom-31.md).

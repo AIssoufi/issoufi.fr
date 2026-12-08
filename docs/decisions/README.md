@@ -71,3 +71,4 @@ An ADR is not rewritten later: a new decision supersedes it, and the old one get
 | [0027](0027-one-page-of-sections.md)                        | 2026-12-04 | Show the site as one page of sections                           |
 | [0028](0028-jsx-a11y-fork.md)                               | 2026-12-08 | Lint the JSX accessibility with the jsx-a11y fork               |
 | [0029](0029-styled-components-without-xstyled-transform.md) | 2026-12-08 | Import styled-components without the value transform of xstyled |
+| [0030](0030-jsdom-31.md)                                    | 2026-12-08 | Update jsdom to 31                                              |

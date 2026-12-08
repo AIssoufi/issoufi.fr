@@ -163,7 +163,7 @@ describe('PlayPauseButton', () => {
     const button = screen.getByRole('button');
 
     expect(declaredStyle({ element: button, property: 'transition-property' })).toBe(
-      'opacity,border-color',
+      serializeCssValue({ property: 'transition-property', value: 'opacity, border-color' }),
     );
     expect(declaredStyle({ element: button, property: 'transition-duration' })).toBe(
       theme.durations.base,
