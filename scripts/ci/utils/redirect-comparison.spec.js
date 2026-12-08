@@ -2,6 +2,7 @@ import { REDIRECT_STATUSES } from '../constants/http.mjs';
 import {
   compareRedirect,
   compareRedirectChain,
+  hasValidAddresses,
   resolveRedirectUrl,
 } from './redirect-comparison.mjs';
 
@@ -21,6 +22,43 @@ const HTTP_WWW_ANSWER = { url: URL_HTTP_WWW, status: 301, location: URL_WWW };
 
 /** Answer of `https://www.issoufi.fr/`, which redirects to the expected address. */
 const WWW_ANSWER = { url: URL_WWW, status: 301, location: EXPECTED_URL };
+
+describe('hasValidAddresses', () => {
+  it.each([
+    [URL_HTTP, EXPECTED_URL],
+    [URL_WWW, URL_WWW],
+    ['https://develop.issoufi-fr.pages.dev/code', 'https://github.com/AIssoufi/issoufi.fr'],
+    ['https://issoufi.fr/é?a=1', 'https://issoufi.fr/en/#projects'],
+  ])('accepts the address %j and the expected address %j', (url, expectedUrl) => {
+    expect(hasValidAddresses({ url, expectedUrl })).toBe(true);
+  });
+
+  it.each([
+    [undefined, EXPECTED_URL],
+    [null, EXPECTED_URL],
+    ['', EXPECTED_URL],
+    ['/code', EXPECTED_URL],
+    ['issoufi.fr', EXPECTED_URL],
+    ['http://', EXPECTED_URL],
+    [URL_HTTP, undefined],
+    [URL_HTTP, null],
+    [URL_HTTP, ''],
+    [URL_HTTP, '/'],
+    [URL_HTTP, 'www.issoufi.fr'],
+    [URL_HTTP, 'https://'],
+    [undefined, undefined],
+    [42, EXPECTED_URL],
+    [true, EXPECTED_URL],
+    [URL_HTTP, 301],
+    [URL_HTTP, {}],
+  ])('rejects the address %j and the expected address %j', (url, expectedUrl) => {
+    expect(hasValidAddresses({ url, expectedUrl })).toBe(false);
+  });
+
+  it('works without addresses', () => {
+    expect(hasValidAddresses({})).toBe(false);
+  });
+});
 
 describe('resolveRedirectUrl', () => {
   it.each(REDIRECT_STATUSES)('reads the location of a %s redirect', status => {
