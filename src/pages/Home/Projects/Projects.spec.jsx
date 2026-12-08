@@ -12,10 +12,11 @@ import { getVideoSources } from './ProjectCard/ProjectVideo/utils.ts';
 import Projects from './Projects.tsx';
 
 /**
- * Most bytes of a file of a project video (`docs/assets.md`): the heaviest, the WebM of the audio
- * plugins, weighs 512 kB.
+ * Most bytes of a file of a project video (`docs/assets.md`): the `LARGE_FILE_BYTES` above which
+ * `pnpm size` warns (`scripts/ci/constants/bundle.mjs`). The heaviest, the WebM of the audio
+ * plugins, weighs 429 kB.
  */
-const PROJECT_VIDEO_MAX_BYTES = 520_000;
+const PROJECT_VIDEO_MAX_BYTES = 500_000;
 
 /** Names of the projects, in the order of their cards. */
 const getProjectNames = () =>
