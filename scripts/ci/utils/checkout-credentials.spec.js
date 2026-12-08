@@ -1,6 +1,5 @@
 import { describeCredentialsProblem, findCheckoutSteps } from './checkout-credentials.mjs';
-
-const SHA = '58ff9ea0c3f4e1b2a9d8c7b6a5f4e3d2c1b0a9f8';
+import { SHA } from './testUtils.js';
 
 /** End of the messages that ask a checkout step for a setting. */
 const FIX = [

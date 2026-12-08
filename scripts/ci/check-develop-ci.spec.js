@@ -5,24 +5,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
+import { REPOSITORY, SHA, apiRun } from './utils/testUtils.js';
+
 // Runs check-develop-ci.mjs against a local server standing for the REST API of GitHub
 
-const SHA = '58ff9ea0c3f4e1b2a9d8c7b6a5f4e3d2c1b0a9f8';
-const REPOSITORY = 'AIssoufi/issoufi.fr';
-const RUN_URL = `https://github.com/${REPOSITORY}/actions/runs/123`;
+/** The run of the CI of develop that the server lists and reads, the shared run of the specs. */
+const { id: RUN_ID, html_url: RUN_URL } = apiRun();
 const LIST_PATH = `/repos/${REPOSITORY}/actions/workflows/ci.yml/runs`;
-const RUN_PATH = `/repos/${REPOSITORY}/actions/runs/123`;
-
-/** A run of the CI of develop, as the REST API writes it. */
-const apiRun = (fields = {}) => ({
-  id: 123,
-  head_sha: SHA,
-  status: 'completed',
-  conclusion: 'success',
-  created_at: '2026-10-19T05:00:00Z',
-  html_url: RUN_URL,
-  ...fields,
-});
+const RUN_PATH = `/repos/${REPOSITORY}/actions/runs/${RUN_ID}`;
 
 const runFile = promisify(execFile);
 
