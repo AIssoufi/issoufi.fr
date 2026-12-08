@@ -19,6 +19,23 @@ done
   `cwebp -q 80 -m 6 -sharp_yuv original.png -o public/chess-W.webp`.
 - List the files in the `thumbnails` of the project.
 
+## Project videos
+
+- A card may play a short silent loop of its project over its screenshot, which stays under it as its poster. The video downloads only once the first load of the page has ended and its card has stayed on the screen for 750 ms (`VIDEO_LOAD_DELAY_MS`), longer than a smooth scroll of the navigation keeps a card it passes over there. It plays while the card stays there and pauses when it leaves. A visitor who asks to reduce motion never downloads one (`ProjectVideo`).
+- Each video comes in two files of the same 16:10 clip, without sound: an MP4 (H.264), which every browser plays, then a WebM (VP9), for the browsers without H.264, such as the Chromium of the browser tests on Linux, in the CI. The browser takes the first one it can play: list the MP4 first.
+- Keep them light: 960 × 600 px at 30 frames a second, 6 to 15 seconds, and at most 520 kB a file, which `Projects.spec.jsx` checks. A screen recording needs no more: the card shows it at most 1082 px wide. The video of Connect Four came at 1280 × 800 px, and stays so.
+- Put them at the root of `public/` (`/fanal.mp4`), never in a subfolder: the standalone build rewrites the URLs of the files at the root of `public/` only.
+- Record the screen with Playwright at 1440 × 900 px, then encode both files from the recording, cutting its start:
+
+```bash
+ffmpeg -ss 1.3 -i recording.webm -vf "scale=960:600:flags=lanczos,fps=30,format=yuv420p" \
+  -c:v libx264 -preset veryfast -crf 27 -movflags +faststart -an public/fanal.mp4
+ffmpeg -ss 1.3 -i recording.webm -vf "scale=960:600:flags=lanczos,fps=30" \
+  -c:v libvpx-vp9 -crf 40 -b:v 0 -an public/fanal.webm
+```
+
+- List the files in the `videos` of the project, each with its URL and its `type` (`video/mp4`, `video/webm`). The Content Security Policy needs no change: its `default-src 'self'` lets the site play its own files.
+
 ## README screenshot
 
 The README shows the English home page in `docs/images/home.webp`, at 1440 × 900 px and at most 70 kB, which `src/docsImages.spec.ts` checks for every image of `docs/images/`.

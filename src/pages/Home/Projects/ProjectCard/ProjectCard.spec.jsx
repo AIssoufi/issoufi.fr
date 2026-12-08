@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import List from '../../../../components/List/index.ts';
+import { stubIntersectionObserver } from '../../../../intersectionObserverTestUtils.ts';
 import { declaredStyle, serializeCssValue } from '../../../../styleTestUtils.js';
 import {
   FULL_MOTION_QUERY,
@@ -13,6 +14,7 @@ import {
 import { theme } from '../../../../theme/index.ts';
 import { FEATURED_THUMBNAIL_SIZES, THUMBNAIL_ASPECT_RATIO, THUMBNAIL_SIZES } from './constants.ts';
 import ProjectCard from './ProjectCard.tsx';
+import { VIDEO_LOAD_DELAY_MS } from './ProjectVideo/constants.ts';
 
 /** Renders a card in a list, as the projects section does. */
 const renderCard = props =>
@@ -46,6 +48,12 @@ const FANAL = {
   designSystemUrl: 'https://storybook.issoufi.fr/',
   apiUrl: 'https://api.fanal.issoufi.fr/docs',
 };
+
+/** Files of a looping video, as `.data/projects.json` gives them. */
+const VIDEOS = [
+  { url: '/fanal.mp4', type: 'video/mp4' },
+  { url: '/fanal.webm', type: 'video/webm' },
+];
 
 /** The card, the item of the list that holds the heading of the project. */
 const getCard = () => screen.getByRole('heading', { level: 3 }).closest('li');
@@ -224,6 +232,52 @@ describe('ProjectCard', () => {
 
     expect(container.querySelector('img')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3 })).toBeInTheDocument();
+  });
+
+  describe('with a video', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    it('plays its video over its screenshot, which stays under it, once on the screen', () => {
+      const { setOnScreen } = stubIntersectionObserver();
+      vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+      const { container } = renderCard({ ...FANAL, videos: VIDEOS });
+      const thumbnailBox = container.querySelector('img').parentElement;
+      const frame = thumbnailBox.lastElementChild;
+
+      setOnScreen({ element: frame, isOnScreen: true });
+      act(() => {
+        vi.advanceTimersByTime(VIDEO_LOAD_DELAY_MS);
+      });
+
+      expect(thumbnailBox.querySelector('img')).toBeInTheDocument();
+      expect(frame.querySelector('video')).toBeInTheDocument();
+      expect(declaredStyle({ element: thumbnailBox, property: 'position' })).toBe('relative');
+    });
+
+    it('keeps its screenshot alone without a video', () => {
+      stubIntersectionObserver();
+      const { container } = renderCard(FANAL);
+
+      const thumbnailBox = container.querySelector('img').parentElement;
+      expect(thumbnailBox.children).toHaveLength(1);
+      expect(container.querySelector('video')).not.toBeInTheDocument();
+    });
+
+    it('draws no video without a screenshot, which would show nothing while it loads', () => {
+      stubIntersectionObserver();
+      const { container } = renderCard({ ...FANAL, thumbnails: [], videos: VIDEOS });
+
+      expect(container.querySelector('[aria-hidden="true"]:empty')).not.toBeInTheDocument();
+      expect(container.querySelector('video')).not.toBeInTheDocument();
+    });
   });
 
   it('names the buttons by their text alone without a project name', () => {

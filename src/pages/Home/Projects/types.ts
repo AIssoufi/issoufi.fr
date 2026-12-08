@@ -27,6 +27,12 @@ export interface ProjectData {
    * each an absolute URL of a WebP file of `public/`.
    */
   thumbnails?: unknown;
+  /**
+   * Files of its looping video, which plays over the screenshot, in the order the browser tries
+   * them: each an absolute URL of a file at the root of `public/` and its format. The screenshot
+   * shows alone without them.
+   */
+  videos?: unknown;
   /** Address of the project online. */
   url?: string;
   /** Address of its code on GitHub. */

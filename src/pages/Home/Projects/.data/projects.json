@@ -48,6 +48,16 @@
           "height": 1800
         }
       ],
+      "videos": [
+        {
+          "url": "/fanal.mp4",
+          "type": "video/mp4"
+        },
+        {
+          "url": "/fanal.webm",
+          "type": "video/webm"
+        }
+      ],
       "url": "https://fanal.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/fanal",
       "designSystemUrl": "https://storybook.issoufi.fr/",
@@ -127,6 +137,16 @@
           "height": 750
         }
       ],
+      "videos": [
+        {
+          "url": "/connect-four.mp4",
+          "type": "video/mp4"
+        },
+        {
+          "url": "/connect-four.webm",
+          "type": "video/webm"
+        }
+      ],
       "url": "https://connect-four.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/connect-four",
       "apiUrl": "https://connect-four.issoufi.fr/api/v1/",
@@ -159,6 +179,16 @@
           "height": 750
         }
       ],
+      "videos": [
+        {
+          "url": "/pedalboards.mp4",
+          "type": "video/mp4"
+        },
+        {
+          "url": "/pedalboards.webm",
+          "type": "video/webm"
+        }
+      ],
       "url": "https://pedalboards.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/pedalboards",
       "technologies": ["React", "Redux Toolkit", "Vite", "Express", "Cloudflare Workers", "D1"]
@@ -188,6 +218,16 @@
           "url": "/calculatrice-1200.webp",
           "width": 1200,
           "height": 750
+        }
+      ],
+      "videos": [
+        {
+          "url": "/calculator.mp4",
+          "type": "video/mp4"
+        },
+        {
+          "url": "/calculator.webm",
+          "type": "video/webm"
         }
       ],
       "url": "https://calculator.issoufi.fr/",
