@@ -89,4 +89,34 @@ describe('TagList', () => {
     );
     expect(declaredStyle({ element: tag, property: 'background-color' })).toBe('');
   });
+
+  it('draws compact accent tags, 2 × 8 px around their text with their border, 4 px apart', () => {
+    render(<TagList tags={['React', 'Vite']} />);
+
+    const [tag] = screen.getAllByRole('listitem');
+    expect(declaredStyle({ element: tag, property: 'padding' })).toBe(
+      `${theme.space[1]} ${theme.space[7]}`,
+    );
+    expect(declaredStyle({ element: tag, property: 'border-width' })).toBe(theme.borderWidths.thin);
+    expect(declaredStyle({ element: screen.getByRole('list'), property: 'gap' })).toBe(
+      theme.space[4],
+    );
+  });
+
+  it('keeps the outline tags roomier, 6 px apart', () => {
+    render(
+      <TagList
+        tags={['React', 'Vite']}
+        variant="outline"
+      />,
+    );
+
+    const [tag] = screen.getAllByRole('listitem');
+    expect(declaredStyle({ element: tag, property: 'padding' })).toBe(
+      `${theme.space[5]} ${theme.space[11]}`,
+    );
+    expect(declaredStyle({ element: screen.getByRole('list'), property: 'gap' })).toBe(
+      theme.space[6],
+    );
+  });
 });

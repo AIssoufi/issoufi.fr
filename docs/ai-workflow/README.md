@@ -1,30 +1,28 @@
 # AI workflow
 
-The site owner decides. A fleet of [Claude Code](https://claude.com/claude-code) agents plans, implements, reviews and ships.
-The agents, skills and hooks live in the Claude Code setup of the owner (`~/.claude`); this repository holds their work.
+The site owner decides, and the designer settles what the design leaves open. [Claude Code](https://claude.com/claude-code) sessions implement, check and ship the tickets: one master session for the repository, and one session per ticket.
+The skills and scripts live in the Claude Code setup of the owner (`~/.claude`); this repository holds their work, and the deviations the designer answers.
 
 ```mermaid
 flowchart LR
-  owner([Site owner]) -- requests, decisions --> super[Super master]
-  super -- one per repository --> master[Master agent]
-  master -- one ticket each --> workers[Worker agents]
-  workers -- findings, pull requests --> master
-  workers <--> review[Review agents]
-  master -- merge --> develop[develop]
+  owner([Site owner]) -- requests, answers --> master[Master session]
+  master -- one ticket each --> sessions[Ticket sessions]
+  sessions -- DONE, WAITING --> master
+  sessions -- deviations --> deviations[(docs/deviations)]
+  designer([Designer]) -- answers --> deviations
+  sessions -- merge --> develop[develop]
   develop -- every morning --> prod[issoufi.fr]
-  master -- lessons, proposals --> super
-  super -- updates --> skills[(Skills, rules, hooks)]
 ```
 
 ## Topics
 
-| File                                    | Content                                                                                             |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| [Roles](roles.md)                       | The owner, the super master, the masters, the workers and the sub-agents, and what each one decides |
-| [Life of a ticket](ticket-lifecycle.md) | From a finding to an issue, a worker, a pull request, a merge and the daily deploy                  |
-| [Reviews](reviews.md)                   | The conventions review, the visual test, and what waits for the owner                               |
-| [Journal and lessons](journal.md)       | What the fleet journal and the lessons journal record, and why                                      |
-| [Tooling](tooling.md)                   | Claude Code, cmux, Worktrunk and its hooks, commitlint, the CI and Cloudflare in this repository    |
+| File                                    | Content                                                                                                        |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [Roles](roles.md)                       | The owner, the designer, the master and the ticket sessions, what each one decides, and their messages         |
+| [Life of a ticket](ticket-lifecycle.md) | From an issue to a ticket session, a browser check, a pull request, its merge and the daily deploy             |
+| [Checks](checks.md)                     | What a ticket session checks before its pull request and before its merge, and what waits for the owner        |
+| [Deviations](deviations.md)             | The gaps and lone decisions of the ticket sessions, which the designer reads and answers in `docs/deviations/` |
+| [Tooling](tooling.md)                   | Claude Code, cmux, Worktrunk and its hooks, commitlint, the CI and Cloudflare in this repository               |
 
 ## Guardrails in the repository
 

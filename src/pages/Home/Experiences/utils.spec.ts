@@ -1,5 +1,6 @@
 import i18n from '../../../i18n/index.ts';
-import { formatJobPeriod, isCurrentJob } from './utils.ts';
+import { VISIBLE_JOB_COUNT } from './constants.ts';
+import { countEarlierJobs, formatJobPeriod, isCurrentJob, isPositiveInteger } from './utils.ts';
 
 const fr = i18n.getFixedT('fr');
 const en = i18n.getFixedT('en');
@@ -55,5 +56,51 @@ describe('formatJobPeriod', () => {
     ['an end of no whole year', { startYear: 2019, endYear: 2020.5 }],
   ])('writes nothing for %s', (_, years) => {
     expect(formatJobPeriod({ ...years, t: fr })).toBe('');
+  });
+});
+
+describe('isPositiveInteger', () => {
+  it.each([1, 3, 2021])('accepts %s', value => {
+    expect(isPositiveInteger(value)).toBe(true);
+  });
+
+  it.each([
+    ['zero', 0],
+    ['a negative number', -1],
+    ['a fraction', 1.5],
+    ['NaN', Number.NaN],
+    ['Infinity', Number.POSITIVE_INFINITY],
+    ['a string', '3'],
+    ['null', null],
+    ['undefined', undefined],
+  ])('refuses %s', (_, value) => {
+    expect(isPositiveInteger(value)).toBe(false);
+  });
+});
+
+describe('countEarlierJobs', () => {
+  it(`counts the jobs after the ${VISIBLE_JOB_COUNT} visible ones`, () => {
+    expect(countEarlierJobs({ jobCount: 6 })).toBe(6 - VISIBLE_JOB_COUNT);
+    expect(countEarlierJobs({ jobCount: VISIBLE_JOB_COUNT + 1 })).toBe(1);
+  });
+
+  it.each([0, 1, VISIBLE_JOB_COUNT])('counts none when %s jobs are all visible', jobCount => {
+    expect(countEarlierJobs({ jobCount })).toBe(0);
+  });
+
+  it.each([
+    ['a negative number', -1],
+    ['a fraction', 4.5],
+    ['NaN', Number.NaN],
+    ['Infinity', Number.POSITIVE_INFINITY],
+    ['a string', '6'],
+    ['null', null],
+    ['undefined', undefined],
+  ])('counts none for %s, so that every job shows', (_, jobCount) => {
+    expect(countEarlierJobs({ jobCount })).toBe(0);
+  });
+
+  it('counts none without parameters', () => {
+    expect(countEarlierJobs()).toBe(0);
   });
 });

@@ -4,7 +4,7 @@
  * title under `sections` in the translations. `public/_redirects` sends the former `/projects` and
  * `/experiences` pages to their fragments.
  */
-export const HOME_SECTION_IDS = ['about', 'experiences', 'projects', 'contact'] as const;
+export const HOME_SECTION_IDS = ['about', 'projects', 'experiences', 'contact'] as const;
 
 /** Id of a section of the home page. */
 export type HomeSectionId = (typeof HOME_SECTION_IDS)[number];

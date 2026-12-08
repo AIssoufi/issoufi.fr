@@ -55,10 +55,6 @@ export const frApp = {
   },
   cv: {
     download: 'Télécharger le CV',
-    // Link under the experiences, which opens the PDF
-    fullCv: 'Voir le CV complet',
-    // Link of the contact section, which opens the PDF
-    short: 'CV',
     // Name of the document, which `pnpm cv` writes in the title of the PDF
     documentName: 'CV',
   },
@@ -104,6 +100,10 @@ export const frApp = {
     period: '{{start}} à {{end}}',
     periodToNow: '{{start}} à aujourd’hui',
     technologies: 'Technologies',
+    // Button under the latest jobs, which shows the earlier ones, then hides them
+    showEarlier_one: 'Voir l’expérience précédente',
+    showEarlier_other: 'Voir les {{count}} expériences précédentes',
+    hideEarlier: 'Masquer',
     // Short texts of each job, by the summary of its company in
     // src/pages/Home/Experiences/.data/experiences.json; the CV prints the long ones (exp.*)
     jobs: {
@@ -118,7 +118,7 @@ export const frApp = {
         text: 'Back et front de trois solutions SaaS (WiService V3, WiManager, WiSell) dans une équipe de deux développeurs\u00a0: API REST Node.js, fonctions serverless AWS documentées avec Swagger, écrans React à partir des maquettes produit.',
       },
       supralog: {
-        title: 'Développeur fullstack, alternance',
+        title: 'Développeur fullstack',
         company: 'Supralog',
         text: 'Refonte complète de l’espace licencié de la Fédération française de badminton (microservices NestJS sur Google Cloud, SPA React) et refonte en React du système d’information CLARIS d’Eurovent Certita.',
       },
@@ -140,23 +140,56 @@ export const frApp = {
     },
   },
   projects: {
-    visitSite: 'Voir le site',
+    tryIt: 'Essayer',
     sourceCode: 'GitHub',
+    designSystem: 'Design system',
+    api: 'API',
     technologies: 'Technologies',
-    // Names and types of the projects, by the nameKey and typeKey of
-    // src/pages/Home/Projects/.data/projects.json
+    // Toggle buttons above the cards, which show the projects with a design system or an API. A
+    // screen reader hears the name of a button, then its count ("Tout 5 projets")
+    filters: {
+      label: 'Filtrer les projets',
+      all: 'Tout',
+      designSystem: 'Design system',
+      api: 'API',
+      count_one: '{{count}} projet',
+      count_other: '{{count}} projets',
+    },
+    // Names, types and descriptions of the projects, by the nameKey, typeKey and descriptionKey
+    // of src/pages/Home/Projects/.data/projects.json
     names: {
+      fanal: 'Fanal',
       chess: 'Jeu d’échecs',
       connectFour: 'Puissance 4',
-      audioPluginStore: 'Magasin de plugins audio',
+      audioPlugins: 'Plugins audio',
       calculator: 'Calculatrice',
     },
     types: {
-      webApp: 'Application web',
+      saas: 'SaaS',
+      game: 'Jeu',
+      catalog: 'Catalogue',
+      tool: 'Outil',
+    },
+    descriptions: {
+      fanal:
+        'Programmateur de publications pour Facebook, LinkedIn, YouTube, TikTok et X\u00a0: calendrier, rôles d’équipe, validation avant publication et statistiques.',
+      chess:
+        'Jeu d’échecs à deux dans le navigateur, avec toutes les règles (roque, prise en passant, promotion, pat et parties nulles) et l’historique des coups en notation algébrique.',
+      connectFour:
+        'Puissance 4 en ligne avec un ami grâce à un lien ou un code, contre l’ordinateur sur trois niveaux, ou à deux sur le même écran. Jouable entièrement au clavier.',
+      audioPlugins:
+        'Catalogue de plugins audio où chaque effet prend la forme d’une pédale\u00a0: réglages interactifs, comparaison et constructeur de pédalier à partager.',
+      calculator:
+        'Une calculatrice repensée en instrument néon\u00a0: particules à chaque touche, historique synchronisé et calcul en direct à plusieurs.',
     },
   },
   contact: {
-    intro: 'Écrivez-moi directement\u00a0:',
+    intro: 'Un poste, un projet ou simplement une question\u202f? Écrivez-moi.',
+    // Button beside the email address, which copies it: its text, the end of its name for screen
+    // readers, then its text once it copied
+    copy: 'Copier',
+    emailAddress: 'l’adresse e-mail',
+    copied: 'Copié',
   },
   footer: {
     copyright: '© {{year}} Issoufi ADAM',

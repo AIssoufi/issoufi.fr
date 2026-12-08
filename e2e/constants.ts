@@ -157,8 +157,17 @@ export const NOT_SHORT_LINK_ROUTES: readonly string[] = ['/Code', '/c%6Fde', '/e
 /** Card of each project of the projects section of the home page, an item of its list of cards. */
 export const PROJECT_CARD_SELECTOR = '#projects > ul > li';
 
+/** Screenshot of a project card, inside its card. */
+export const CARD_THUMBNAIL_SELECTOR = 'img';
+
 /** Screenshot of each project card that has one, at the top of the card. */
-export const PROJECT_THUMBNAIL_SELECTOR = `${PROJECT_CARD_SELECTOR} img`;
+export const PROJECT_THUMBNAIL_SELECTOR = `${PROJECT_CARD_SELECTOR} ${CARD_THUMBNAIL_SELECTOR}`;
+
+/** Looping video of a project card, inside its card, over its screenshot. */
+export const CARD_VIDEO_SELECTOR = 'video';
+
+/** Looping video of each project card that has one. */
+export const PROJECT_VIDEO_SELECTOR = `${PROJECT_CARD_SELECTOR} ${CARD_VIDEO_SELECTOR}`;
 
 /**
  * Cards of the home page that light up and tilt under the pointer (`pointerSpotlight`,
@@ -408,6 +417,12 @@ export const NETWORK_PROTOCOLS = ['http:', 'https:', 'ws:', 'wss:'] as const;
 export const REDUCED_MOTION_SCREEN_WIDTHS_PX = [375, 1440] as const;
 
 /**
+ * Screen widths, in pixels, at which the browser test of the project filters presses them: a
+ * phone (390), whose cards stack, and a laptop (1440), with two columns of cards.
+ */
+export const PROJECT_FILTER_SCREEN_WIDTHS_PX = [390, 1440] as const;
+
+/**
  * Longest time, in milliseconds, that an animation or a transition may last with reduced motion,
  * its delay included: the `instant` duration of the theme (0.01 ms), with room for the rounding
  * of the browser, far shorter than a frame.
@@ -474,10 +489,12 @@ export const FORCED_COLORS_SCREEN_WIDTHS_PX = [375, 1440] as const;
 
 /**
  * Screen widths, in pixels, at which no screenshot of a project may be enlarged on a 2x screen: a
- * phone, with one column of cards (375), a tablet held sideways, with two (1024), the width of the
- * app container (1440), and a desktop screen wider than it (1920, as a 4K screen at 200 %).
+ * phone, with one column of cards (375), a tablet held sideways, with two (1024), a larger one,
+ * near the widest screen without the left column, where the featured card is the widest (1180), the
+ * width of the app container (1440), and a desktop screen wider than it (1920, as a 4K screen at
+ * 200 %).
  */
-export const SHARP_IMAGE_SCREEN_WIDTHS_PX = [375, 1024, 1440, 1920] as const;
+export const SHARP_IMAGE_SCREEN_WIDTHS_PX = [375, 1024, 1180, 1440, 1920] as const;
 
 /** Device pixels per CSS pixel of the screens of {@link SHARP_IMAGE_SCREEN_WIDTHS_PX}. */
 export const HIGH_DENSITY_SCALE = 2;
@@ -596,3 +613,36 @@ export const BLANK_PAGE_URL = 'about:blank';
  * started twice, which WebKit bug 327297 warns about.
  */
 export const NAVIGATION_COMMIT_TIMEOUT_MS = 10_000;
+
+/**
+ * Screens on which the browser test of the project videos opens the home page, those of the
+ * mockups: a phone (390 × 844), whose first screen shows no card, and a laptop (1440 × 900), whose
+ * first screen shows the Fanal card, which must wait for the end of the first load to play.
+ */
+export const PROJECT_VIDEO_SCREENS = [
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+] as const;
+
+/**
+ * Section that the browser test of the project videos jumps to, as the navigation does: the one
+ * right after the projects, so that the smooth scroll slows down over the last cards and keeps
+ * them on the screen the longest.
+ */
+export const VIDEO_JUMP_TARGET_SELECTOR = '#experiences';
+
+/**
+ * Address of a file that the first load of a page waits for and React does not: an image or a
+ * font, which the test of the project videos slows down.
+ */
+export const SLOW_ASSET_PATTERN = /\.(?:webp|woff2)$/;
+
+/**
+ * Time, in milliseconds, by which the test of the project videos slows down each image and font,
+ * so the page still loads once React has taken it over, as on a slow network: the local server
+ * answers so fast that the load ends before.
+ */
+export const SLOW_ASSET_DELAY_MS = 1_500;
+
+/** Address of a video file of the site, the files of the project videos: `/fanal.webm`. */
+export const VIDEO_FILE_PATTERN = /\.(?:mp4|webm)$/;

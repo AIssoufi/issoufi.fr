@@ -5,16 +5,17 @@ import List from '../List/index.ts';
 /** Looks of the tags of a `TagList`. */
 export type TagVariant = 'accent' | 'outline';
 
-export const Tags = styled(List)`
+/* The compact accent tags stand closer together than the outlined ones */
+export const Tags = styled(List)<{ $variant: TagVariant }>`
   display: flex;
   flex-wrap: wrap;
-  gap: ${th.space(6)};
+  gap: ${({ $variant }) => ($variant === 'outline' ? th.space(6) : th.space(4))};
 `;
 
-/* Lime text on a dark olive pill. Its transparent border shows in forced colors mode, which
-   removes the fill */
+/* Lime text on a compact dark olive pill, 2 × 8 px around its text with its border. Its
+   transparent border shows in forced colors mode, which removes the fill */
 const accentTag = css`
-  padding: ${th.space(3)} ${th.space(10)};
+  padding: ${th.space(1)} ${th.space(7)};
   border-color: transparent;
   background-color: ${th.color('accent-surface')};
   color: ${th.color('accent-foreground')};

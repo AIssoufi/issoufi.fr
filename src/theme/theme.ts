@@ -39,7 +39,7 @@ const colors = {
   'border-control': palette.ink700,
   /** Border of a secondary button under a pointer that hovers it, a little lighter. */
   'border-control-hover': palette.ink600,
-  /** Border of the card of the current job. */
+  /** Border of the card of the current job, and of the copy button of the contact once copied. */
   'border-current': palette.olive800,
   /** Main text and icons: name, titles, emphasized words, current section link. */
   foreground: palette.bone,
@@ -81,6 +81,11 @@ const colors = {
    * that show it otherwise, such as the current section link.
    */
   'forced-active': systemColors.highlight,
+  /**
+   * Text of an element that `forced-active` fills in forced colors mode, such as the pressed
+   * project filter, readable on it in every palette of that mode.
+   */
+  'forced-active-text': systemColors.highlightText,
   /** Icon of a button in forced colors mode, as its text. */
   'forced-icon': systemColors.buttonText,
   /**
@@ -132,16 +137,14 @@ export const theme = {
     container: sizes[1440],
     /** Width of the left column, which holds the identity and the section links on desktop. */
     sidebar: sizes[420],
-    /** Width of the column of the period of a job card, from the `tablet` breakpoint. */
-    'job-period': sizes[140],
-    /** Height of the screenshot of a project card. */
-    'project-thumbnail': sizes[140],
     /** Radius of the glow that follows the pointer over a card (`pointerSpotlight`). */
     spotlight: sizes[320],
     /** Distance of the eye from a card that tilts under the pointer (`pointerTilt`). */
     'tilt-perspective': sizes[1000],
     /** Side of the dot of the location badge. */
     'location-dot': sizes[7],
+    /** Side of the icon of the button that copies the email address of the contact section. */
+    'copy-icon': sizes[14],
     /**
      * Width of the slash between the two links of the language toggle, which the targets of the
      * links share: about three letters of its mono font, as ` / `.
@@ -251,8 +254,8 @@ export const theme = {
   /** Breakpoints, in `em` so they follow the browser's font size. */
   screens: {
     /**
-     * From this width, 600 px, the tablet layout: wider page padding, the period of a job beside
-     * its card and the projects in two columns.
+     * From this width, 600 px, the tablet layout: wider page padding, more padding in the job
+     * cards and the projects in two columns.
      */
     tablet: breakpoints[37.5],
     /**

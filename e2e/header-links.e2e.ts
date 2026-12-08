@@ -178,6 +178,36 @@ for (const language of LANGUAGES) {
         }
       });
 
+      test('scrolling down the page marks each section in turn, in the order of the menu', async ({
+        page,
+      }) => {
+        await page.goto(route);
+        await waitForReactTakeover(page);
+        const menu = getMenu(page);
+        const sectionTops = await page.evaluate(
+          ids => ids.map(id => document.getElementById(id)?.getBoundingClientRect().top),
+          [...HOME_SECTION_IDS],
+        );
+
+        expect(sectionTops, 'tops of the sections, in the order of the menu').toEqual(
+          [...sectionTops].sort((top, nextTop) => (top ?? 0) - (nextTop ?? 0)),
+        );
+        for (const id of HOME_SECTION_IDS) {
+          // Brings the section to the top of the screen as the wheel would, with no link and no
+          // fragment; the page stops at its end before the last section reaches the top
+          await page.evaluate(sectionId => {
+            const section = document.getElementById(sectionId);
+            if (section) window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY);
+          }, id);
+
+          await expect(getSectionLink({ menu, id })).toHaveAttribute(
+            'aria-current',
+            CURRENT_SECTION_VALUE,
+          );
+          await expect(menu.locator('[aria-current]')).toHaveCount(1);
+        }
+      });
+
       test(`the menu marks the section of the fragment of the URL, ${SECTION_FRAGMENT}`, async ({
         page,
       }) => {
@@ -227,7 +257,12 @@ for (const language of LANGUAGES) {
         await expect(footer).toBeInViewport();
         const headerBox = await page.getByRole('banner').boundingBox();
 
-        expect(headerBox?.y, 'top of the header').toBeCloseTo(0, 0);
+        // At the end of the page, subpixel rounding may move the header by half a pixel, as the
+        // CI found once at 1280 px in English (-0.5 px): the top gets the tolerance of the bottom
+        expect(
+          Math.abs(headerBox?.y ?? Number.NaN),
+          'distance in px from the top of the header to the top of the screen',
+        ).toBeLessThanOrEqual(MAX_ALIGNMENT_OFFSET_PX);
         expect(
           Math.abs(getBoxBottom(headerBox) - STICKY_HEADER_SCREEN_HEIGHT_PX),
           'distance in px from the bottom of the header to the bottom of the screen',

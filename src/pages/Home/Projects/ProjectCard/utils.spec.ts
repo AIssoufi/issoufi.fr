@@ -1,4 +1,7 @@
-import { getThumbnailSources } from './utils.ts';
+import { theme } from '../../../../theme/index.ts';
+import { getThumbnailSizes, getThumbnailSources, halfOf, wholeOf } from './utils.ts';
+
+const { screens, sizes, space } = theme;
 
 describe('getThumbnailSources', () => {
   const NARROW = { url: '/chess-480.webp', width: 480, height: 300 };
@@ -65,4 +68,61 @@ describe('getThumbnailSources', () => {
       expect(getThumbnailSources(files)).toBeUndefined();
     },
   );
+});
+
+describe('halfOf', () => {
+  it('halves the row less the gap between two cards', () => {
+    expect(halfOf('100vw')).toBe(`calc((100vw - ${space['card-gap']}) / 2)`);
+  });
+
+  it('keeps the expression of the row whole inside its own parentheses', () => {
+    expect(halfOf('100vw - 2 * 48px')).toBe(`calc((100vw - 2 * 48px - ${space['card-gap']}) / 2)`);
+  });
+});
+
+describe('wholeOf', () => {
+  it('gives the whole row, in a calc() that sizes reads', () => {
+    expect(wholeOf('100vw - 2 * 48px')).toBe('calc(100vw - 2 * 48px)');
+  });
+});
+
+describe('getThumbnailSizes', () => {
+  /** The conditions and widths of a `sizes`, one entry per comma that separates them. */
+  const splitSizes = (value: string) => value.split(/, (?=\(min-width|calc\(100vw)/);
+
+  it('gives a width from the widest screen to a phone, the last without a condition', () => {
+    const entries = splitSizes(getThumbnailSizes(wholeOf));
+
+    expect(entries).toHaveLength(5);
+    expect(entries[0]).toMatch(new RegExp(`^\\(min-width: ${sizes.container}\\) `));
+    expect(entries[1]).toMatch(new RegExp(`^\\(min-width: ${screens.desktop}\\) `));
+    expect(entries[2]).toMatch(new RegExp(`^\\(min-width: ${screens.desktop}\\) `));
+    expect(entries[3]).toBe(
+      `(min-width: ${screens.tablet}) calc(100vw - 2 * ${space['page-tablet']})`,
+    );
+    expect(entries[4]).toBe(`calc(100vw - 2 * ${space.page})`);
+  });
+
+  it('sizes the cards of a row by the given width from the tablet breakpoint, not on a phone', () => {
+    const entries = splitSizes(getThumbnailSizes(halfOf));
+
+    expect(entries[3]).toBe(
+      `(min-width: ${screens.tablet}) ${halfOf(`100vw - 2 * ${space['page-tablet']}`)}`,
+    );
+    expect(entries[4]).toBe(`calc(100vw - 2 * ${space.page})`);
+  });
+
+  it('takes off the left column and its gap from the sections on desktop', () => {
+    const [widest] = splitSizes(getThumbnailSizes(wholeOf));
+
+    expect(widest).toBe(
+      `(min-width: ${sizes.container}) calc(${sizes.container} - 2 * ${space[120]} - ${sizes.sidebar} - ${space['sidebar-gap']})`,
+    );
+  });
+
+  it('halves the width of the cards that share their row only', () => {
+    expect(getThumbnailSizes(halfOf)).not.toBe(getThumbnailSizes(wholeOf));
+    expect(getThumbnailSizes(halfOf)).toContain(`/ 2)`);
+    expect(getThumbnailSizes(wholeOf)).not.toContain(`/ 2)`);
+  });
 });

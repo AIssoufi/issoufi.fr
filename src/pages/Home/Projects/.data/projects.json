@@ -1,9 +1,82 @@
 {
   "projects": [
     {
+      "id": 5,
+      "nameKey": "fanal",
+      "typeKey": "saas",
+      "descriptionKey": "fanal",
+      "featured": true,
+      "thumbnails": [
+        {
+          "url": "/fanal-480.webp",
+          "width": 480,
+          "height": 300
+        },
+        {
+          "url": "/fanal-720.webp",
+          "width": 720,
+          "height": 450
+        },
+        {
+          "url": "/fanal-960.webp",
+          "width": 960,
+          "height": 600
+        },
+        {
+          "url": "/fanal-1200.webp",
+          "width": 1200,
+          "height": 750
+        },
+        {
+          "url": "/fanal-1440.webp",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "url": "/fanal-1920.webp",
+          "width": 1920,
+          "height": 1200
+        },
+        {
+          "url": "/fanal-2400.webp",
+          "width": 2400,
+          "height": 1500
+        },
+        {
+          "url": "/fanal-2880.webp",
+          "width": 2880,
+          "height": 1800
+        }
+      ],
+      "videos": [
+        {
+          "url": "/fanal.mp4",
+          "type": "video/mp4"
+        },
+        {
+          "url": "/fanal.webm",
+          "type": "video/webm"
+        }
+      ],
+      "url": "https://fanal.issoufi.fr/",
+      "githubUrl": "https://github.com/AIssoufi/fanal",
+      "designSystemUrl": "https://storybook.issoufi.fr/",
+      "apiUrl": "https://api.fanal.issoufi.fr/docs",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "TanStack",
+        "FastAPI",
+        "Python",
+        "Postgres",
+        "Cloud Run"
+      ]
+    },
+    {
       "id": 1,
       "nameKey": "chess",
-      "typeKey": "webApp",
+      "typeKey": "game",
+      "descriptionKey": "chess",
       "thumbnails": [
         {
           "url": "/chess-480.webp",
@@ -40,7 +113,8 @@
     {
       "id": 3,
       "nameKey": "connectFour",
-      "typeKey": "webApp",
+      "typeKey": "game",
+      "descriptionKey": "connectFour",
       "thumbnails": [
         {
           "url": "/connect-four-480.webp",
@@ -63,14 +137,26 @@
           "height": 750
         }
       ],
+      "videos": [
+        {
+          "url": "/connect-four.mp4",
+          "type": "video/mp4"
+        },
+        {
+          "url": "/connect-four.webm",
+          "type": "video/webm"
+        }
+      ],
       "url": "https://connect-four.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/connect-four",
+      "apiUrl": "https://connect-four.issoufi.fr/api/v1/",
       "technologies": ["JavaScript", "Express", "Swagger", "Cloudflare Workers", "Durable Objects"]
     },
     {
       "id": 2,
-      "nameKey": "audioPluginStore",
-      "typeKey": "webApp",
+      "nameKey": "audioPlugins",
+      "typeKey": "catalog",
+      "descriptionKey": "audioPlugins",
       "thumbnails": [
         {
           "url": "/pedalboards-480.webp",
@@ -93,6 +179,16 @@
           "height": 750
         }
       ],
+      "videos": [
+        {
+          "url": "/pedalboards.mp4",
+          "type": "video/mp4"
+        },
+        {
+          "url": "/pedalboards.webm",
+          "type": "video/webm"
+        }
+      ],
       "url": "https://pedalboards.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/pedalboards",
       "technologies": ["React", "Redux Toolkit", "Vite", "Express", "Cloudflare Workers", "D1"]
@@ -100,7 +196,8 @@
     {
       "id": 4,
       "nameKey": "calculator",
-      "typeKey": "webApp",
+      "typeKey": "tool",
+      "descriptionKey": "calculator",
       "thumbnails": [
         {
           "url": "/calculatrice-480.webp",
@@ -121,6 +218,16 @@
           "url": "/calculatrice-1200.webp",
           "width": 1200,
           "height": 750
+        }
+      ],
+      "videos": [
+        {
+          "url": "/calculator.mp4",
+          "type": "video/mp4"
+        },
+        {
+          "url": "/calculator.webm",
+          "type": "video/webm"
         }
       ],
       "url": "https://calculator.issoufi.fr/",

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
+import RichText from '../../../components/RichText/index.ts';
 import { IDENTITY_TECHNOLOGIES } from './constants.ts';
 import {
   Accent,
@@ -49,9 +50,9 @@ const Identity = ({ className, besideLocation }: IdentityProps) => {
       </LocationRow>
       <Name>{t('identity.name')}</Name>
       <Title>
-        <Trans
-          i18nKey="identity.title"
-          components={TITLE_TAGS}
+        <RichText
+          text={t('identity.title')}
+          tags={TITLE_TAGS}
         />
       </Title>
       <Technologies

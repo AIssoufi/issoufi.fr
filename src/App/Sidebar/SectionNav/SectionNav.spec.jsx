@@ -43,8 +43,8 @@ describe('SectionNav', () => {
     const links = within(getNav()).getAllByRole('link', { hidden: true });
     expect(links.map(link => [link.textContent, link.getAttribute('href')])).toEqual([
       ['01À propos', '/#about'],
-      ['02Expériences', '/#experiences'],
-      ['03Projets', '/#projects'],
+      ['02Projets', '/#projects'],
+      ['03Expériences', '/#experiences'],
       ['04Contact', '/#contact'],
     ]);
   });
@@ -53,7 +53,7 @@ describe('SectionNav', () => {
     renderNav();
 
     expect(getLink('Projets')).toBeInTheDocument();
-    expect(screen.getByText('03')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('02')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('leads to the sections of the English home page from an English page', async () => {
@@ -71,7 +71,7 @@ describe('SectionNav', () => {
     expect(declaredStyle({ element: current, property: 'background-color' })).toBe(
       colorOf('surface'),
     );
-    expect(declaredStyle({ element: screen.getByText('03'), property: 'color' })).toBe(
+    expect(declaredStyle({ element: screen.getByText('02'), property: 'color' })).toBe(
       colorOf('accent-foreground'),
     );
     expect(

@@ -1,5 +1,6 @@
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
+import RichText from '../../../components/RichText/index.ts';
 import { useToday } from '../../../hooks/useToday/index.ts';
 import { getYearsOfExperience } from '../../../utils/career.ts';
 import Section from '../Section/index.ts';
@@ -21,23 +22,22 @@ const About = () => {
   return (
     <Section id="about">
       <Lead>
-        <Trans
-          i18nKey="about.lead"
-          components={TEXT_TAGS}
+        <RichText
+          text={t('about.lead')}
+          tags={TEXT_TAGS}
         />
       </Lead>
       <Paragraph>
-        <Trans
-          i18nKey="about.discovery"
-          count={yearsOfExperience}
-          components={TEXT_TAGS}
+        <RichText
+          text={t('about.discovery', { count: yearsOfExperience })}
+          tags={TEXT_TAGS}
         />
       </Paragraph>
       <Paragraph>{t('about.react')}</Paragraph>
       <Paragraph>
-        <Trans
-          i18nKey="about.ai"
-          components={TEXT_TAGS}
+        <RichText
+          text={t('about.ai')}
+          tags={TEXT_TAGS}
         />
       </Paragraph>
     </Section>

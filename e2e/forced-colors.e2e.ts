@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { LANGUAGE_NAMES } from '../src/App/Sidebar/LangToggle/constants.ts';
 import { DEFAULT_LANGUAGE, LANGUAGES } from '../src/i18n/constants.ts';
@@ -11,6 +11,13 @@ import {
   SCREEN_HEIGHT_PX,
 } from './constants.ts';
 import { waitForReactTakeover } from './loading.ts';
+
+/** Colors of an element, its text and its background, as the palette of the mode draws them. */
+const getColors = (element: Locator) =>
+  element.evaluate(node => {
+    const { color, backgroundColor } = getComputedStyle(node);
+    return { color, backgroundColor };
+  });
 
 /** A language of the site other than the default one, whose link the toggle test follows. */
 const OTHER_LANGUAGE: Language =
@@ -74,6 +81,25 @@ for (const width of FORCED_COLORS_SCREEN_WIDTHS_PX) {
       const otherImage = await aboutLink.screenshot();
 
       expect(currentImage.equals(otherImage), 'the first link, current then not').toBe(false);
+    });
+
+    // The palette removes the fill of the pressed filter, and its border alone stood too little
+    // apart from the borders of the others: it takes the colors of a selection
+    test('the pressed project filter stands out from the others', async ({ page }) => {
+      await page.goto(HOME_ROUTE);
+      await waitForReactTakeover(page);
+      const filters = page.getByRole('group', { name: fr.projects.filters.label });
+      const pressedFilter = filters.getByRole('button', { pressed: true });
+      await expect(pressedFilter).toHaveCount(1);
+
+      const pressedColors = await getColors(pressedFilter);
+      const otherColors = await getColors(filters.getByRole('button', { pressed: false }).first());
+
+      // The palette draws the text of every button in one color: only its own stands apart
+      expect(pressedColors.color, 'text color').not.toBe(otherColors.color);
+      expect(pressedColors.backgroundColor, 'background color').not.toBe(
+        otherColors.backgroundColor,
+      );
     });
   });
 }

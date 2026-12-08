@@ -50,8 +50,6 @@ export const enApp = {
   },
   cv: {
     download: 'Download my CV',
-    fullCv: 'View the full CV',
-    short: 'CV',
     documentName: 'CV',
   },
   profiles: {
@@ -89,6 +87,9 @@ export const enApp = {
     period: '{{start}} to {{end}}',
     periodToNow: '{{start}} to present',
     technologies: 'Technologies',
+    showEarlier_one: 'Show the earlier job',
+    showEarlier_other: 'Show the {{count}} earlier jobs',
+    hideEarlier: 'Hide',
     jobs: {
       sewan: {
         title: 'Senior fullstack developer',
@@ -101,7 +102,7 @@ export const enApp = {
         text: 'Back end and front end of three SaaS products (WiService V3, WiManager, WiSell) in a team of two developers: a Node.js REST API, AWS serverless functions documented with Swagger, and React screens built from the product mockups.',
       },
       supralog: {
-        title: 'Fullstack developer, work-study',
+        title: 'Fullstack developer',
         company: 'Supralog',
         text: "Complete redesign of the member area of the French Badminton Federation (NestJS microservices on Google Cloud, a React single-page app) and React redesign of Eurovent Certita's CLARIS information system.",
       },
@@ -123,21 +124,50 @@ export const enApp = {
     },
   },
   projects: {
-    visitSite: 'Visit the site',
+    tryIt: 'Try it',
     sourceCode: 'GitHub',
+    designSystem: 'Design system',
+    api: 'API',
     technologies: 'Technologies',
+    filters: {
+      label: 'Filter the projects',
+      all: 'All',
+      designSystem: 'Design system',
+      api: 'API',
+      count_one: '{{count}} project',
+      count_other: '{{count}} projects',
+    },
     names: {
+      fanal: 'Fanal',
       chess: 'Chess game',
       connectFour: 'Connect Four',
-      audioPluginStore: 'Audio plugin store',
+      audioPlugins: 'Audio plugins',
       calculator: 'Calculator',
     },
     types: {
-      webApp: 'Web application',
+      saas: 'SaaS',
+      game: 'Game',
+      catalog: 'Catalog',
+      tool: 'Tool',
+    },
+    descriptions: {
+      fanal:
+        'A post scheduler for Facebook, LinkedIn, YouTube, TikTok and X: calendar, team roles, review before publishing and statistics.',
+      chess:
+        'Two-player chess in the browser, with every rule (castling, en passant, promotion, stalemate and draws) and the move list in algebraic notation.',
+      connectFour:
+        'Connect Four online with a friend through a link or a code, against the computer on three levels, or two players on one screen. Fully playable with the keyboard.',
+      audioPlugins:
+        'A catalog of audio plugins where every effect takes the shape of a pedal: interactive controls, comparison and a pedalboard builder to share.',
+      calculator:
+        'A calculator rethought as a neon instrument: particles on every key, a synced history and live calculations with others.',
     },
   },
   contact: {
-    intro: 'Write to me directly:',
+    intro: 'A job, a project or just a question? Write to me.',
+    copy: 'Copy',
+    emailAddress: 'the email address',
+    copied: 'Copied',
   },
   footer: {
     copyright: '© {{year}} Issoufi ADAM',

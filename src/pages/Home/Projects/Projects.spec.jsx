@@ -1,12 +1,30 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
 
 import i18n from '../../../i18n/index.ts';
+import { isPublicFile } from '../../../publicFileTestUtils.ts';
+import { declaredStyle } from '../../../styleTestUtils.js';
 import projectsData from './.data/projects.json';
+import { PROJECT_LIST_ID } from './constants.ts';
+import { getVideoSources } from './ProjectCard/ProjectVideo/utils.ts';
 import Projects from './Projects.tsx';
+
+/**
+ * Most bytes of a file of a project video (`docs/assets.md`): the heaviest, the WebM of the audio
+ * plugins, weighs 512 kB.
+ */
+const PROJECT_VIDEO_MAX_BYTES = 520_000;
 
 /** Names of the projects, in the order of their cards. */
 const getProjectNames = () =>
   screen.getAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
+
+/** The filter button whose name starts with a label, such as `API`. */
+const getFilter = label => screen.getByRole('button', { name: new RegExp(`^${label} \\d`) });
+
+/** Card of a project, the item of the list that holds the heading of its name. */
+const getCardOf = name => screen.getByRole('heading', { level: 3, name }).closest('li');
 
 describe('Projects', () => {
   afterEach(async () => {
@@ -19,38 +37,154 @@ describe('Projects', () => {
     expect(screen.getByRole('region', { name: 'Projets' })).toHaveAttribute('id', 'projects');
   });
 
-  it('shows the four personal projects, in the order of the data', () => {
+  it('shows the five personal projects, in the order of the data, Fanal first', () => {
     render(<Projects />);
 
     expect(getProjectNames()).toEqual([
+      'Fanal',
       'Jeu d’échecs',
       'Puissance 4',
-      'Magasin de plugins audio',
+      'Plugins audio',
       'Calculatrice',
     ]);
   });
 
-  it('gives each project its screenshot, its site and its code', () => {
+  it('gives each project its screenshot and a button for each of its addresses', () => {
     const { container } = render(<Projects />);
 
+    const links = screen.getAllByRole('link').map(link => link.getAttribute('href'));
     expect(container.querySelectorAll('img')).toHaveLength(projectsData.projects.length);
-    projectsData.projects.forEach(({ url, githubUrl }) => {
-      const links = screen.getAllByRole('link').map(link => link.getAttribute('href'));
+    projectsData.projects.forEach(({ url, githubUrl, designSystemUrl, apiUrl }) => {
       expect(links).toContain(url);
       expect(links).toContain(githubUrl);
+      [designSystemUrl, apiUrl].filter(Boolean).forEach(href => expect(links).toContain(href));
+    });
+    expect(screen.getAllByRole('link', { name: /^Design system/ })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: /^API/ })).toHaveLength(2);
+  });
+
+  it('gives a video to each project but the chess game, from files at the root of public/', () => {
+    const videoUrls = projectsData.projects.map(({ videos }) =>
+      getVideoSources(videos).map(({ url }) => url),
+    );
+
+    expect(videoUrls.map(urls => urls.length)).toEqual([2, 0, 2, 2, 2]);
+    videoUrls.flat().forEach(url => {
+      expect(url).toMatch(/^\/[^/]+\.(?:mp4|webm)$/);
+      expect(isPublicFile(url), url).toBe(true);
+    });
+    // Every file of the data is a valid one, which the card keeps
+    projectsData.projects.forEach(({ videos = [] }) => {
+      expect(getVideoSources(videos)).toHaveLength(videos.length);
     });
   });
 
-  it('gives each project its type and its technologies', () => {
+  it('keeps each video file light', () => {
+    const videoUrls = projectsData.projects.flatMap(({ videos = [] }) =>
+      videos.map(({ url }) => url),
+    );
+
+    expect(videoUrls.length).toBeGreaterThan(0);
+    videoUrls.forEach(url => {
+      expect(statSync(join('public', url)).size, url).toBeLessThanOrEqual(PROJECT_VIDEO_MAX_BYTES);
+    });
+  });
+
+  it('gives each project its type, its description and its technologies', () => {
     render(<Projects />);
 
-    const [chess] = screen
-      .getAllByRole('heading', { level: 3 })
-      .map(heading => heading.closest('li'));
-    expect(within(chess).getByText('Application web')).toBeInTheDocument();
+    const chess = getCardOf('Jeu d’échecs');
+    const chessData = projectsData.projects.find(({ nameKey }) => nameKey === 'chess');
+    expect(within(chess).getByText('Jeu')).toBeInTheDocument();
+    expect(within(chess).getByText(/^Jeu d’échecs à deux dans le navigateur/)).toBeInTheDocument();
     expect(
       within(chess).getByRole('list', { name: 'Technologies' }).querySelectorAll('li'),
-    ).toHaveLength(projectsData.projects[0].technologies.length);
+    ).toHaveLength(chessData.technologies.length);
+    expect(within(getCardOf('Fanal')).getByText('SaaS')).toBeInTheDocument();
+    expect(within(getCardOf('Plugins audio')).getByText('Catalogue')).toBeInTheDocument();
+    expect(within(getCardOf('Calculatrice')).getByText('Outil')).toBeInTheDocument();
+  });
+
+  it('features the first project alone, on a card as wide as the grid', () => {
+    render(<Projects />);
+
+    const featuredNames = screen
+      .getAllByRole('heading', { level: 3 })
+      .filter(
+        heading =>
+          declaredStyle({ element: heading.closest('li'), property: 'grid-column' }) !== '',
+      )
+      .map(heading => heading.textContent);
+    expect(featuredNames).toEqual(['Fanal']);
+  });
+
+  it.each(['fr', 'en'])(
+    'gives every project the name, the type and the description of its keys, in %s',
+    async language => {
+      render(<Projects />);
+      await act(() => i18n.changeLanguage(language));
+
+      projectsData.projects.forEach(({ nameKey, typeKey, descriptionKey }) => {
+        const keys = [
+          `projects.names.${nameKey}`,
+          `projects.types.${typeKey}`,
+          `projects.descriptions.${descriptionKey}`,
+        ];
+        keys.forEach(key => expect(i18n.exists(key), key).toBe(true));
+        const card = getCardOf(i18n.t(keys[0]));
+        // The matchers of Testing Library turn a no-break space into a plain one: read the text
+        const texts = [...card.querySelectorAll('h3 ~ *, p')].map(({ textContent }) => textContent);
+        expect(texts.join(' ')).toContain(i18n.t(keys[1]));
+        expect(card.querySelector('p')?.textContent).toBe(i18n.t(keys[2]));
+      });
+    },
+  );
+
+  it('shows every project under the filters, the first one pressed, which control the list', () => {
+    render(<Projects />);
+
+    const group = screen.getByRole('group', { name: 'Filtrer les projets' });
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Tout 5 projets5', 'Design system 1 projet1', 'API 2 projets2']);
+    expect(getFilter('Tout')).toHaveAttribute('aria-pressed', 'true');
+    expect(getFilter('API')).toHaveAttribute('aria-controls', PROJECT_LIST_ID);
+    expect(document.getElementById(PROJECT_LIST_ID)).toContainElement(getCardOf('Fanal'));
+    expect(group.compareDocumentPosition(getCardOf('Fanal'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('shows only the projects of the pressed filter, then all of them again', () => {
+    render(<Projects />);
+
+    fireEvent.click(getFilter('Design system'));
+
+    expect(getProjectNames()).toEqual(['Fanal']);
+    expect(getFilter('Design system')).toHaveAttribute('aria-pressed', 'true');
+    expect(getFilter('Tout')).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(getFilter('API'));
+
+    expect(getProjectNames()).toEqual(['Fanal', 'Puissance 4']);
+    expect(getFilter('API')).toHaveAttribute('aria-pressed', 'true');
+    expect(getFilter('Design system')).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(getFilter('Tout'));
+
+    expect(getProjectNames()).toHaveLength(projectsData.projects.length);
+    expect(getFilter('Tout')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('keeps the counts of the buttons while a filter hides cards', () => {
+    render(<Projects />);
+
+    fireEvent.click(getFilter('Design system'));
+
+    expect(getFilter('Tout')).toHaveAccessibleName('Tout 5 projets');
+    expect(getFilter('API')).toHaveAccessibleName('API 2 projets');
   });
 
   it('writes its texts in English', async () => {
@@ -59,6 +193,16 @@ describe('Projects', () => {
 
     expect(screen.getByRole('region', { name: 'Projects' })).toBeInTheDocument();
     expect(getProjectNames()).toContain('Connect Four');
-    expect(screen.getAllByRole('link', { name: /^Visit the site/ })).toHaveLength(4);
+    expect(getProjectNames()).toContain('Audio plugins');
+    expect(within(getCardOf('Connect Four')).getByText('Game')).toBeInTheDocument();
+    expect(
+      within(getCardOf('Fanal')).getByText(/^A post scheduler for Facebook/),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /^Try it/ })).toHaveLength(5);
+    expect(screen.getByRole('group', { name: 'Filter the projects' })).toBeInTheDocument();
+
+    fireEvent.click(getFilter('API'));
+
+    expect(getProjectNames()).toEqual(['Fanal', 'Connect Four']);
   });
 });
