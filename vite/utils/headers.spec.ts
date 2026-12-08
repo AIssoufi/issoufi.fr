@@ -4,7 +4,7 @@ import {
   NO_INDEX_HEADERS,
   PAGES_PROJECT_HOST,
   SECURITY_HEADERS,
-} from '../constants.ts';
+} from '../constants/headers.ts';
 import type { HeaderRule } from '../types.ts';
 import { renderHeaderRules } from './headers.ts';
 

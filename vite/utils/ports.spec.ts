@@ -1,4 +1,4 @@
-import { DEFAULT_DEV_PORT, DEFAULT_PREVIEW_PORT, MAX_PORT, MIN_PORT } from '../constants.ts';
+import { DEFAULT_DEV_PORT, DEFAULT_PREVIEW_PORT, MAX_PORT, MIN_PORT } from '../constants/ports.ts';
 import { getServerPorts, parsePort } from './ports.ts';
 
 describe('parsePort', () => {

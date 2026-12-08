@@ -2,7 +2,7 @@ import { relative } from 'node:path';
 
 import { normalizePath, type Plugin } from 'vite';
 
-import { NODE_MODULES_PATTERN } from '../constants.ts';
+import { NODE_MODULES_PATTERN } from '../constants/chunks.ts';
 import { APP_MODULE_PATTERN, STYLED_MODULE } from './constants.ts';
 import { addComponentIds } from './utils/componentIds.ts';
 import { minifyCssTemplates } from './utils/cssTemplates.ts';

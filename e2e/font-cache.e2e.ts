@@ -22,10 +22,10 @@ const readFontTransferSizes = (fileFormat: string) => {
     .map(entry => (entry as PerformanceResourceTiming).transferSize);
 };
 
-// The browser keeps each font of assets/ a year (HEADER_RULES, vite/constants.ts). The preload of
-// a page requests it with an Origin header, and WebKit requests it again for its @font-face
-// without one: a Vary: Origin in the answer, which Cloudflare Pages does not send, made the memory
-// cache of WebKit drop the font at each load, which downloaded it again
+// The browser keeps each font of assets/ a year (HEADER_RULES, vite/constants/headers.ts). The
+// preload of a page requests it with an Origin header, and WebKit requests it again for its
+// @font-face without one: a Vary: Origin in the answer, which Cloudflare Pages does not send, made
+// the memory cache of WebKit drop the font at each load, which downloaded it again
 test(`${HOME_ROUTE} downloads its web fonts on its first load only, of ${LOAD_COUNT}`, async ({
   page,
 }) => {

@@ -25,7 +25,7 @@ done
 - Each video comes in two files of the same 16:10 clip, without sound: an MP4 (H.264), which every browser plays, then a WebM (VP9), for the browsers without H.264, such as the Chromium of the browser tests on Linux, in the CI. The browser takes the first one it can play: list the MP4 first.
 - Keep them light: 960 × 600 px at 30 frames a second, 6 to 15 seconds, and at most 520 kB a file, which `Projects.spec.jsx` checks. A screen recording needs no more for a card of one column. The video of Connect Four came at 1280 × 800 px, and stays so.
 - The Fanal card spans the whole grid, up to 1082 px wide, so 2164 pixels on a high-density screen: its video keeps the 1440 × 900 px of the recording, about 360 kB a file, so that it looks as sharp as its screenshot ([#589](https://github.com/AIssoufi/issoufi.fr/issues/589)).
-- Put them at the root of `public/` (`/fanal.mp4`), never in a subfolder: the standalone build rewrites the URLs of the files at the root of `public/` only. A new version of a video takes the name of the old one: the files of `public/` keep the default cache policy of Cloudflare Pages, which revalidates them (`HEADER_RULES`, `vite/constants.ts`).
+- Put them at the root of `public/` (`/fanal.mp4`), never in a subfolder: the standalone build rewrites the URLs of the files at the root of `public/` only. A new version of a video takes the name of the old one: the files of `public/` keep the default cache policy of Cloudflare Pages, which revalidates them (`HEADER_RULES`, `vite/constants/headers.ts`).
 - Record the screen with Playwright at 1440 × 900 px, then encode both files from the recording, cutting its start. For the Fanal card, leave `scale=960:600:flags=lanczos,` out of both commands:
 
 ```bash

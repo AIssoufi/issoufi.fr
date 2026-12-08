@@ -6,7 +6,7 @@ export const DIST_DIR = 'dist';
 
 /**
  * Folder of the hashed scripts and style sheets, relative to {@link DIST_DIR}, where
- * `vite.config.ts` writes the chunks (`ASSETS_DIR` in `vite/constants.ts`): keep both equal.
+ * `vite.config.ts` writes the chunks (`ASSETS_DIR` in `vite/constants/files.ts`): keep both equal.
  */
 export const ASSETS_SUBDIR = 'assets';
 

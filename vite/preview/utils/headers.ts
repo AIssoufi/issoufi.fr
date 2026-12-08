@@ -1,5 +1,5 @@
 import { PATH_SEPARATOR } from '../../../src/i18n/constants.ts';
-import { HEADER_PATH_PATTERN, HEADER_RULES, LINE_BREAK_PATTERN } from '../../constants.ts';
+import { HEADER_PATH_PATTERN, HEADER_RULES, LINE_BREAK_PATTERN } from '../../constants/headers.ts';
 import type { HeaderRule } from '../../types.ts';
 import { escapeRegExp } from '../../utils/strings.ts';
 import {
