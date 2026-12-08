@@ -4,15 +4,10 @@ import { PULL_REQUEST_EVENT } from '../constants/workflow-runs.mjs';
 import { shortenSha } from './commit-sha.mjs';
 import { getErrorMessage } from './errors.mjs';
 import { approveHeldRuns, nameRun } from './held-runs.mjs';
-import {
-  describeMergeBlock,
-  describeUnpassedChecks,
-  fetchPullRequestState,
-  fetchUnpassedChecks,
-  isMergeableState,
-  waitForMergeable,
-} from './mergeability.mjs';
+import { describeMergeBlock } from './merge-block.mjs';
+import { fetchPullRequestState, isMergeableState, waitForMergeable } from './mergeable-state.mjs';
 import { mergePullRequest } from './release-pull-request.mjs';
+import { describeUnpassedChecks, fetchUnpassedChecks } from './required-checks.mjs';
 import { describeRunOutcome } from './run-outcome.mjs';
 import { isHeldRun } from './run-reading.mjs';
 import { waitForLatestRun, waitForRun } from './run-waiting.mjs';
@@ -78,7 +73,7 @@ const hasHeadMoved = async ({ number, sha }) => {
  * @property {import('./run-waiting.mjs').RunLookupOptions} [runLookup] - How long to look for
  * the run of its CI.
  * @property {import('./run-waiting.mjs').RunWaitOptions} [runWait] - How long to wait for it.
- * @property {import('./mergeability.mjs').MergeableWaitOptions} [mergeableWait] - How long to
+ * @property {import('./mergeable-state.mjs').MergeableWaitOptions} [mergeableWait] - How long to
  * wait for GitHub to say that it can merge.
  */
 
