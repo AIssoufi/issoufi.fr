@@ -22,7 +22,7 @@ import { fetchReleasePullRequest } from './release-pull-request.mjs';
  * the run of the CI of the release pull request. Defaults to the options of `waitForLatestRun`.
  * @property {import('./run-waiting.mjs').RunWaitOptions} [runWait] - How long to wait for each
  * run of the CI. Defaults to the options of `waitForRun`.
- * @property {import('./mergeability.mjs').MergeableWaitOptions} [mergeableWait] - How long to
+ * @property {import('./mergeable-state.mjs').MergeableWaitOptions} [mergeableWait] - How long to
  * wait for GitHub to say that the release pull request can merge. Defaults to the options of
  * `waitForMergeable`.
  */
