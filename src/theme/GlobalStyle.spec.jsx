@@ -58,21 +58,6 @@ const findRulesSelecting = ({ selectors, media = '' }) => {
     });
 };
 
-/**
- * Style rules of the document, outside any media query, that select the element and declare its
- * box sizing. jsdom 30 leaves a rule out of the computed styles when its selector list holds a
- * pseudo-element, as `*, *::before, *::after` does, so the tests read the rules themselves until
- * it is fixed (ISF-137).
- */
-const findBoxSizingRulesOf = element =>
-  listStyleRules()
-    .filter(({ media, rule }) => media === '' && rule instanceof CSSStyleRule)
-    .map(({ rule }) => rule)
-    .filter(rule => {
-      const declaresBoxSizing = rule.style.getPropertyValue('box-sizing') !== '';
-      return declaresBoxSizing && element.matches(rule.selectorText);
-    });
-
 describe('GlobalStyle', () => {
   it('renders without crashing', () => {
     expect(() => renderWithGlobalStyle()).not.toThrow();
@@ -96,19 +81,25 @@ describe('GlobalStyle', () => {
     );
 
     for (const testId of ['box', 'image', 'button', 'input']) {
-      const boxSizings = findBoxSizingRulesOf(screen.getByTestId(testId)).map(rule =>
-        rule.style.getPropertyValue('box-sizing'),
-      );
-      expect(boxSizings).toEqual(['border-box']);
+      expect(getComputedStyle(screen.getByTestId(testId)).boxSizing, testId).toBe('border-box');
     }
   });
 
-  it('sizes the ::before and ::after pseudo-elements with border-box', () => {
-    renderWithGlobalStyle();
+  it.each(['::before', '::after'])('sizes the %s pseudo-element with border-box', pseudoElement => {
+    renderWithGlobalStyle(
+      <>
+        <div data-testid="box" />
+        <button
+          data-testid="button"
+          type="button"
+        />
+      </>,
+    );
 
-    const rules = findRulesSelecting({ selectors: ['*', '*::before', '*::after'] });
-    expect(rules).toHaveLength(1);
-    expect(rules[0].style.getPropertyValue('box-sizing')).toBe('border-box');
+    for (const testId of ['box', 'button']) {
+      const style = getComputedStyle(screen.getByTestId(testId), pseudoElement);
+      expect(style.boxSizing, testId).toBe('border-box');
+    }
   });
 
   it('lets a component that sets its own box sizing keep it', () => {
