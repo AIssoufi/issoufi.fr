@@ -29,7 +29,7 @@ import {
  * @returns {string} The encoded character, e.g. `%0A` for a line feed.
  */
 const escapeCharacter = character =>
-  WORKFLOW_COMMAND_ESCAPES[/** @type {keyof WORKFLOW_COMMAND_ESCAPES} */ (character)];
+  WORKFLOW_COMMAND_ESCAPES[/** @type {keyof typeof WORKFLOW_COMMAND_ESCAPES} */ (character)];
 
 /**
  * Tells whether a name can be written as is before the `=` of a property of an annotation.
