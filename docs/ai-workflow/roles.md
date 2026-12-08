@@ -5,36 +5,37 @@ Each agent is a Claude Code session that follows the skills of the owner's setup
 | Role           | Runs in                                                                         | Decides                                                                                                    | Never does                                               |
 | -------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | Owner          |                                                                                 | the look of the site, new features, a rewrite, secrets, rulesets and deploy keys; which tickets come first |                                                          |
-| Designer       | Claude Cowork, reading `develop`                                                | the answers to the deviations: a text, a color, a state or a behavior that no source settles               |                                                          |
+| Designer       | Claude Cowork, reading `develop` and the `deviation` issues on GitHub           | the answers to the deviations: a text, a color, a state or a behavior that no source settles               |                                                          |
 | Master         | the main checkout, on `develop`, in a cmux workspace named after the repository | which ticket starts next, and how many run at once (three by default)                                      | implement, review or merge a ticket; edit the repository |
 | Ticket session | one Git worktree and one cmux workspace, both named after its ticket            | how to implement its ticket, its provisional choices, and its merge once every check holds                 | wait for an answer; start another ticket                 |
 
 ## The owner
 
-Starts the master (`/repo-master`) and talks to it in its workspace: the state of the tickets, a ticket to start now, the number of sessions at once, a pause. The owner may also open the workspace of a ticket session to talk to it directly, and passes on the answers the designer gives outside the files. What the owner says comes first.
+Starts the master (`/repo-master`) and talks to it in its workspace: the state of the tickets, a ticket to start now, the number of sessions at once, a pause. The owner may also open the workspace of a ticket session to talk to it directly. What the owner says comes first. The owner answers the deviations labelled `needs-owner` on their issue, or in a session, which writes the answer on the issue.
 
 ## The designer
 
-Reads the deviations of the ticket sessions in `docs/deviations/` on `develop`, with Claude Cowork, and answers each one on its `Réponse` line, or through the owner ([deviations](deviations.md)).
+Reads the deviations of the ticket sessions, the GitHub issues labelled `deviation` and `needs-designer`, with Claude Cowork, following its guide, [`docs/deviations/README.md`](../deviations/README.md). Answers each one on its issue with a `Décision :` comment, then closes it when the provisional choice stays, removes `needs-designer` when a change is wanted, or replaces it with `needs-owner` when only the owner can settle it ([deviations](deviations.md)). Those labelled `blocks-merge` come first: they hold back the merge of their ticket.
 
 ## The master
 
 One per repository (`repo-master` skill). It stays open for days, so it keeps its context small: scripts do the work, and its state lives on disk, in `~/.claude/tickets/issoufi.fr/`, so that a compaction or a `/clear` loses nothing.
 
-It takes the open issues by priority, starts one ticket session per ticket with its own model and effort and the single instruction `Traite le ticket ISF-35.`, and gives every workspace the color of the repository. It relays the answers to the deviations, and opens a follow-up issue when an answer concerns a merged ticket. After a merge, it closes the session's workspace and removes its worktree and branches, then any other worktree whose work is merged.
+It takes the open issues by priority, starts one ticket session per ticket with its own model and effort and the single instruction `Traite le ticket ISF-35.`, and gives every workspace the color of the repository. It routes the answers to the deviations (`deviations.pl answered`): it tells the session of the ticket while that session is open, and a deviation released for a change once its ticket is closed is a ticket of its own, which it starts like any other. After a merge, it closes the session's workspace and removes its worktree and branches, then any other worktree whose work is merged.
 
 ## Ticket sessions
 
-One per ticket (`ticket-worker` skill). A ticket session renames its workspace after its ticket, reads the issue with its comments, and works in its own worktree with its own port. It notes every gap or decision it makes alone as a deviation and keeps going. It checks the change in the cmux browser, writes the tests, opens the pull request and merges it once every check holds ([checks](checks.md)). Then it reports to the master and stops: the next ticket gets a new session.
+One per ticket (`ticket-worker` skill). A ticket session renames its workspace after its ticket, reads the issue with its comments, and works in its own worktree with its own port. It opens every gap or decision it makes alone as a deviation, a sub-issue of its ticket, and keeps going. It checks the change in the cmux browser, writes the tests, opens the pull request and merges it once every check holds ([checks](checks.md)). Then it reports to the master and stops: the next ticket gets a new session.
 
 ## Messages
 
 The ticket sessions and the master talk through cmux messages (`cmux agent message`), each starting with a keyword:
 
-| Message                                                     | Sent by          | Means                                                                                    |
-| ----------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------- |
-| `DONE: ISF-35 PR #580 merged (a1b2c3d). Écarts: ISF-35-E1.` | a ticket session | merged: the master removes its workspace and worktree, then starts the next ticket       |
-| `WAITING: ISF-35 PR #580 open, not merged: <reason>`        | a ticket session | waits for an answer or a fix it could not make: its workspace stays open, its slot frees |
-| `Réponse à ISF-35-E2 : <answer>`                            | the master       | an answer to a deviation, which the session applies before it finishes its ticket        |
+| Message                                                                                 | Sent by          | Means                                                                                                                                          |
+| --------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DONE: ISF-35 PR #580 merged (a1b2c3d). Écarts: ISF-610.`                               | a ticket session | merged: the master removes its workspace and worktree, then starts the next ticket                                                             |
+| `WAITING: ISF-35 PR #580 open, not merged: <reason>`                                    | a ticket session | waits for an answer or a fix it could not make: its workspace stays open, its slot frees                                                       |
+| `L'écart ISF-610 a une réponse : applique-la dans ce ticket, ta pull request le ferme.` | the master       | a deviation of the ticket was answered with a change: the session reads the decision on its issue and applies it before it finishes its ticket |
+| `L'écart ISF-610 est tranché : le choix provisoire reste.`                              | the master       | a deviation of the ticket was answered without a change: a ticket that waited for it may merge                                                 |
 
 A ticket session sends nothing else: no progress report and no question. A question it would ask becomes a deviation.

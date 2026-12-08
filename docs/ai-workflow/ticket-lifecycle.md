@@ -34,13 +34,13 @@ The session reads the issue with its comments, the [`CLAUDE.md`](../../CLAUDE.md
 
 ## 3. A pull request
 
-Before the pull request, the session runs the app of its worktree on its own port, checks each acceptance criterion in a cmux browser split, and turns what it checked into tests ([checks](checks.md)). It commits with Conventional Commits and a `Refs:` footer, rebases on `develop` (never a merge), and opens the pull request against `develop`, with `Closes #<number>`, its test plan and the ids of its deviations.
+Before the pull request, the session runs the app of its worktree on its own port, checks each acceptance criterion in a cmux browser split, and turns what it checked into tests ([checks](checks.md)). It commits with Conventional Commits and a `Refs:` footer, rebases on `develop` (never a merge), and opens the pull request against `develop`, with `Closes #<number>`, its test plan and the keys of its deviation issues.
 
 ## 4. The merge
 
 The session waits for the CI and fixes it. When every point of the [checks before the merge](checks.md#before-the-merge) holds, it merges its own pull request, at the head the CI checked, with a merge commit whose body is `Closes #<number>`, so that release-please does not list a change twice, and deletes the remote branch. It sends `DONE:` to the master, which closes its workspace, removes its worktree and starts the next ticket.
 
-A pull request that cannot merge, because of a blocking deviation or a failure the session cannot fix, stays open: the session publishes its deviations on `develop` and sends `WAITING:` ([messages](roles.md#messages)). It finishes the ticket when the answer comes.
+A pull request that cannot merge, because of a blocking deviation or a failure the session cannot fix, stays open: the session sends `WAITING:` ([messages](roles.md#messages)), and the designer reads its deviations on GitHub, where it opened them as it went. It finishes the ticket when the answer comes.
 
 ## 5. The deploy
 

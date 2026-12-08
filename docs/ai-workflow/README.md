@@ -1,14 +1,14 @@
 # AI workflow
 
 The site owner decides, and the designer settles what the design leaves open. [Claude Code](https://claude.com/claude-code) sessions implement, check and ship the tickets: one master session for the repository, and one session per ticket.
-The skills and scripts live in the Claude Code setup of the owner (`~/.claude`); this repository holds their work, and the deviations the designer answers.
+The skills and scripts live in the Claude Code setup of the owner (`~/.claude`); this repository holds their work, and its GitHub issues labelled `deviation` hold the gaps the designer answers.
 
 ```mermaid
 flowchart LR
   owner([Site owner]) -- requests, answers --> master[Master session]
   master -- one ticket each --> sessions[Ticket sessions]
   sessions -- DONE, WAITING --> master
-  sessions -- deviations --> deviations[(docs/deviations)]
+  sessions -- deviations --> deviations[(deviation issues)]
   designer([Designer]) -- answers --> deviations
   sessions -- merge --> develop[develop]
   develop -- every morning --> prod[issoufi.fr]
@@ -16,13 +16,13 @@ flowchart LR
 
 ## Topics
 
-| File                                    | Content                                                                                                        |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| [Roles](roles.md)                       | The owner, the designer, the master and the ticket sessions, what each one decides, and their messages         |
-| [Life of a ticket](ticket-lifecycle.md) | From an issue to a ticket session, a browser check, a pull request, its merge and the daily deploy             |
-| [Checks](checks.md)                     | What a ticket session checks before its pull request and before its merge, and what waits for the owner        |
-| [Deviations](deviations.md)             | The gaps and lone decisions of the ticket sessions, which the designer reads and answers in `docs/deviations/` |
-| [Tooling](tooling.md)                   | Claude Code, cmux, Worktrunk and its hooks, commitlint, the CI and Cloudflare in this repository               |
+| File                                    | Content                                                                                                             |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [Roles](roles.md)                       | The owner, the designer, the master and the ticket sessions, what each one decides, and their messages              |
+| [Life of a ticket](ticket-lifecycle.md) | From an issue to a ticket session, a browser check, a pull request, its merge and the daily deploy                  |
+| [Checks](checks.md)                     | What a ticket session checks before its pull request and before its merge, and what waits for the owner             |
+| [Deviations](deviations.md)             | The gaps and lone decisions of the ticket sessions, as GitHub issues labelled `deviation` that the designer answers |
+| [Tooling](tooling.md)                   | Claude Code, cmux, Worktrunk and its hooks, commitlint, the CI and Cloudflare in this repository                    |
 
 ## Guardrails in the repository
 
