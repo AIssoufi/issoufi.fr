@@ -169,6 +169,9 @@ export const CARD_VIDEO_SELECTOR = 'video';
 /** Looping video of each project card that has one. */
 export const PROJECT_VIDEO_SELECTOR = `${PROJECT_CARD_SELECTOR} ${CARD_VIDEO_SELECTOR}`;
 
+/** Button that pauses and plays the video of a project card, inside its card, its only button. */
+export const CARD_VIDEO_BUTTON_SELECTOR = 'button';
+
 /**
  * Cards of the home page that light up and tilt under the pointer (`pointerSpotlight`,
  * `pointerTilt`): a job of the experiences section, whose first item is its first card, a project,

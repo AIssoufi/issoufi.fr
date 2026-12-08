@@ -36,6 +36,48 @@ describe('usePlayWhileOnScreen', () => {
     expect(play).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the video that the visitor paused still, on the screen too, until played again', () => {
+    const { video, play, pause } = createVideo();
+    const { rerender } = renderHook(props => usePlayWhileOnScreen(props), {
+      initialProps: { video, isOnScreen: true, isPaused: false },
+    });
+    expect(play).toHaveBeenCalledTimes(1);
+
+    rerender({ video, isOnScreen: true, isPaused: true });
+    expect(pause).toHaveBeenCalledTimes(1);
+
+    // The card leaves the screen, then comes back: the video stays paused
+    rerender({ video, isOnScreen: false, isPaused: true });
+    rerender({ video, isOnScreen: true, isPaused: true });
+    expect(play).toHaveBeenCalledTimes(1);
+
+    rerender({ video, isOnScreen: true, isPaused: false });
+    expect(play).toHaveBeenCalledTimes(2);
+  });
+
+  it('plays nothing off the screen when the visitor plays the video again', () => {
+    const { video, play } = createVideo();
+    const { rerender } = renderHook(props => usePlayWhileOnScreen(props), {
+      initialProps: { video, isOnScreen: false, isPaused: true },
+    });
+
+    rerender({ video, isOnScreen: false, isPaused: false });
+
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it('keeps telling true for a video that the visitor paused after it played', () => {
+    const { video } = createVideo();
+    const { result, rerender } = renderHook(props => usePlayWhileOnScreen(props), {
+      initialProps: { video, isOnScreen: true, isPaused: false },
+    });
+    firePlaying(video);
+
+    rerender({ video, isOnScreen: true, isPaused: true });
+
+    expect(result.current).toBe(true);
+  });
+
   it('tells that the video has started playing from its playing event, even paused since', () => {
     const { video } = createVideo();
     const { result, rerender } = renderHook(props => usePlayWhileOnScreen(props), {

@@ -56,7 +56,7 @@ A new route needs its entry in `src/utils/pages.ts`: without its HTML file, a re
 - The build drops the comments and the indentation of the CSS templates of the app, which styled-components reads in the scripts (`minifyStyledCss`). The render at build time runs it too, since the classes derive from the text of each template. A template with a `//` comment or an escape stays as it is.
 - The first paint of a page that the build rendered needs only its HTML and its fonts: its scripts download at a low priority, since they only hydrate what already shows.
 - The thumbnails of the projects download at a low priority, each once it nears the screen.
-- A project video downloads only after the first load of the page, once its card has stayed on the screen for 750 ms, so that a jump through the navigation downloads none of the videos it passes over: it plays while the card stays there, pauses when it leaves, and never downloads for a visitor who asks to reduce motion or in a browser without `IntersectionObserver` ([assets](assets.md#project-videos)).
+- A project video downloads only after the first load of the page, once its card has stayed on the screen for 750 ms, so that a jump through the navigation downloads none of the videos it passes over: it plays while the card stays there, pauses when it leaves, has a button that pauses it until the visitor plays it again, and never downloads for a visitor who asks to reduce motion or in a browser without `IntersectionObserver` ([assets](assets.md#project-videos)).
 - A page opened before a deployment reloads once when its chunk is gone.
 
 ## Behavior
