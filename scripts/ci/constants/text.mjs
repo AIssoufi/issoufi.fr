@@ -4,7 +4,7 @@
 /**
  * Line break of any platform, which a step output of GitHub Actions cannot hold, and before which
  * the summary of the screenshot comparison cuts the error of a screen, and on which
- * `REDIRECTS_FILE` (`redirects.mjs`) splits its lines.
+ * `REDIRECTS_FILE` (`redirect-rules.mjs`) splits its lines.
  */
 export const LINE_BREAK_PATTERN = /[\r\n]/;
 

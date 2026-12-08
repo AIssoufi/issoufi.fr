@@ -6,7 +6,7 @@
 // Usage: node scripts/ci/check-redirects.mjs
 import { REDIRECTED_SITE_URLS, SITE_URL } from './constants/site.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
-import { checkRedirect } from './utils/redirects.mjs';
+import { checkRedirect } from './utils/redirect-requests.mjs';
 
 const results = await Promise.all(
   REDIRECTED_SITE_URLS.map(url => checkRedirect({ url, expectedUrl: SITE_URL })),
