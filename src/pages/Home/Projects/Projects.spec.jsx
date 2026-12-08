@@ -21,7 +21,7 @@ const getProjectNames = () =>
   screen.getAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
 
 /** The filter button whose name starts with a label, such as `API`. */
-const getFilter = label => screen.getByRole('button', { name: new RegExp(`^${label} \\d`) });
+const getFilter = label => screen.getByRole('button', { name: new RegExp(`^${label}, \\d`) });
 
 /** Card of a project, the item of the list that holds the heading of its name. */
 const getCardOf = name => screen.getByRole('heading', { level: 3, name }).closest('li');
@@ -148,7 +148,7 @@ describe('Projects', () => {
       within(group)
         .getAllByRole('button')
         .map(({ textContent }) => textContent),
-    ).toEqual(['Tout 5 projets5', 'Design system 1 projet1', 'API 2 projets2']);
+    ).toEqual(['Tout, 5 projets5', 'Design system, 1 projet1', 'API, 2 projets2']);
     expect(getFilter('Tout')).toHaveAttribute('aria-pressed', 'true');
     expect(getFilter('API')).toHaveAttribute('aria-controls', PROJECT_LIST_ID);
     expect(document.getElementById(PROJECT_LIST_ID)).toContainElement(getCardOf('Fanal'));
@@ -183,8 +183,8 @@ describe('Projects', () => {
 
     fireEvent.click(getFilter('Design system'));
 
-    expect(getFilter('Tout')).toHaveAccessibleName('Tout 5 projets');
-    expect(getFilter('API')).toHaveAccessibleName('API 2 projets');
+    expect(getFilter('Tout')).toHaveAccessibleName('Tout, 5 projets');
+    expect(getFilter('API')).toHaveAccessibleName('API, 2 projets');
   });
 
   it('writes its texts in English', async () => {

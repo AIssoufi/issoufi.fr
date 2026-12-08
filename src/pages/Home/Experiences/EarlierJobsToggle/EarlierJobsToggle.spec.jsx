@@ -10,7 +10,7 @@ import {
 import { theme } from '../../../../theme/index.ts';
 import EarlierJobsToggle from './EarlierJobsToggle.tsx';
 
-const SHOW_NAME = 'Voir les 3 expériences précédentes';
+const SHOW_NAME = 'Voir les 3 précédentes';
 
 /** A color of the theme as the CSSOM writes it. */
 const cssColor = name => serializeCssValue({ property: 'color', value: theme.colors[name] });

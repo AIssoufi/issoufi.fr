@@ -20,7 +20,7 @@ const PROJECTS = [
 const cssColor = name => serializeCssValue({ property: 'color', value: theme.colors[name] });
 
 /** The button of a filter, by the start of its name. */
-const getButton = label => screen.getByRole('button', { name: new RegExp(`^${label} \\d`) });
+const getButton = label => screen.getByRole('button', { name: new RegExp(`^${label}, \\d`) });
 
 /** The figure that a button shows after its name. */
 const getCount = button => button.querySelector('[aria-hidden="true"]');
@@ -45,9 +45,9 @@ describe('ProjectFilters', () => {
     const group = screen.getByRole('group', { name: 'Filtrer les projets' });
     const buttons = within(group).getAllByRole('button');
     expect(buttons.map(button => button.textContent)).toEqual([
-      'Tout 0 projet0',
-      'Design system 0 projet0',
-      'API 0 projet0',
+      'Tout, 0 projet0',
+      'Design system, 0 projet0',
+      'API, 0 projet0',
     ]);
     expect(getButton('Tout')).toHaveAttribute('aria-pressed', 'true');
   });
@@ -55,9 +55,9 @@ describe('ProjectFilters', () => {
   it('names each button, then its number of projects in words, and shows the figure', () => {
     render(<ProjectFilters projects={PROJECTS} />);
 
-    expect(getButton('Tout')).toHaveAccessibleName('Tout 3 projets');
-    expect(getButton('Design system')).toHaveAccessibleName('Design system 1 projet');
-    expect(getButton('API')).toHaveAccessibleName('API 2 projets');
+    expect(getButton('Tout')).toHaveAccessibleName('Tout, 3 projets');
+    expect(getButton('Design system')).toHaveAccessibleName('Design system, 1 projet');
+    expect(getButton('API')).toHaveAccessibleName('API, 2 projets');
     expect(getCount(getButton('Tout'))).toHaveTextContent(/^3$/);
     expect(getCount(getButton('Design system'))).toHaveTextContent(/^1$/);
     expect(getCount(getButton('API'))).toHaveTextContent(/^2$/);
@@ -92,7 +92,7 @@ describe('ProjectFilters', () => {
   it('counts no project in data that is not a list', () => {
     render(<ProjectFilters projects={null} />);
 
-    expect(getButton('Tout')).toHaveAccessibleName('Tout 0 projet');
+    expect(getButton('Tout')).toHaveAccessibleName('Tout, 0 projet');
   });
 
   it('calls onSelect with the filter of the pressed button', () => {
@@ -124,9 +124,9 @@ describe('ProjectFilters', () => {
     await act(() => i18n.changeLanguage('en'));
 
     expect(screen.getByRole('group', { name: 'Filter the projects' })).toBeInTheDocument();
-    expect(getButton('All')).toHaveAccessibleName('All 3 projects');
-    expect(getButton('Design system')).toHaveAccessibleName('Design system 1 project');
-    expect(getButton('API')).toHaveAccessibleName('API 2 projects');
+    expect(getButton('All')).toHaveAccessibleName('All, 3 projects');
+    expect(getButton('Design system')).toHaveAccessibleName('Design system, 1 project');
+    expect(getButton('API')).toHaveAccessibleName('API, 2 projects');
   });
 
   it('is hidden without JavaScript, which the filters need', () => {

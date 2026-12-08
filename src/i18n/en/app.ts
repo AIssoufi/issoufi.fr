@@ -84,6 +84,7 @@ export const enApp = {
   },
   experiences: {
     current: 'Current',
+    currentInTitle: ', current',
     period: '{{start}} to {{end}}',
     periodToNow: '{{start}} to present',
     technologies: 'Technologies',
@@ -134,8 +135,8 @@ export const enApp = {
       all: 'All',
       designSystem: 'Design system',
       api: 'API',
-      count_one: '{{count}} project',
-      count_other: '{{count}} projects',
+      count_one: ', {{count}} project',
+      count_other: ', {{count}} projects',
     },
     names: {
       fanal: 'Fanal',

@@ -30,9 +30,13 @@ interface GetFilterParams {
   label: string;
 }
 
-/** The filter button whose name starts with a label, such as `API`. */
+/**
+ * The filter button whose name starts with a label, such as `API`, then its count after a comma.
+ * Browsers put a space before the count, a text hidden out of the flow ("API , 2 projets"), which
+ * a screen reader does not say before a comma (ISF-590-E1).
+ */
 const getFilter = ({ page, label }: GetFilterParams) =>
-  getFilterGroup(page).getByRole('button', { name: new RegExp(`^${label} \\d`) });
+  getFilterGroup(page).getByRole('button', { name: new RegExp(`^${label} ?, \\d`) });
 
 test.use({ reducedMotion: 'reduce' });
 
