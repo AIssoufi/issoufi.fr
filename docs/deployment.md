@@ -63,6 +63,8 @@ Every morning between 6:00 and 7:00, Paris time, a Cloudflare Worker starts a wo
 - Every file gets security headers: a Content Security Policy, HSTS, a Permissions-Policy, frame protection, `X-Content-Type-Options` and a Referrer-Policy.
 - Cloudflare sends these last two by default. The site states them with the same values, so that `pnpm preview` and the browser tests run under them, and a change of those defaults changes nothing here.
 - The Content Security Policy allows the files of the site only, and no inline script.
+- HSTS asks a browser to open `issoufi.fr` over HTTPS only, for a year after each response that sends it. It covers this host alone. Its subdomains (`includeSubDomains`) and the preload list of the browsers wait for a decision of the site owner ([#402](https://github.com/AIssoufi/issoufi.fr/issues/402)): the mail names that OVH serves under the domain (`mail`, `smtp`, `imap`, `pop3`, `autoconfig` and `autodiscover`) have no certificate for their name, so a browser that applied HSTS to them would refuse to open them.
+- To undo HSTS, the site sends `max-age=0`: a browser forgets the rule at its next visit over HTTPS, and one that does not come back keeps it until its year ends.
 - The files whose name holds a hash of their content are cached for a year; the others are revalidated.
 
 ## Dependencies
