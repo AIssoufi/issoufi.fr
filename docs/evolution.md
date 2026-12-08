@@ -283,4 +283,15 @@ Measured on 2026-12-08, with Node.js 26.14.0.
 | Packages in the lockfile           | 544                 | 538                 |
 | `pnpm audit` advisories            | 0                   | 0                   |
 
-Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md), [0028](decisions/0028-jsx-a11y-fork.md), [0029](decisions/0029-styled-components-without-xstyled-transform.md), [0030](decisions/0030-jsdom-31.md).
+On 2026-12-08, a pnpm of another version switches again to the one of `packageManager`, now that the dependency graph of GitHub reads a lockfile of two YAML documents ([#353](https://github.com/AIssoufi/issoufi.fr/issues/353)): `pmOnFail: ignore` goes, and `pnpm-lock.yaml` gets a first document that pins pnpm 12.15.0. The dependency graph of the branch lists the same packages as the one of `develop`. The CI runs the same pnpm as before. The time of a clean install is not compared, since other sessions loaded the machine.
+
+Measured on 2026-12-08, with Node.js 26.14.0 and pnpm 12.26.0 on the machine.
+
+| Figure                           | Before (`2dccae6`) | After   |
+| -------------------------------- | ------------------ | ------- |
+| Documents in `pnpm-lock.yaml`    | 1                  | 2       |
+| Packages in the dependency graph | 536                | 536     |
+| pnpm that runs the install       | 12.26.0            | 12.15.0 |
+| `pnpm audit` advisories          | 0                  | 0       |
+
+Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md), [0028](decisions/0028-jsx-a11y-fork.md), [0029](decisions/0029-styled-components-without-xstyled-transform.md), [0030](decisions/0030-jsdom-31.md), [0031](decisions/0031-pnpm-switches-to-pinned-version.md).
