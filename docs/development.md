@@ -31,7 +31,7 @@ pnpm dev        # http://localhost:3000
 | `pnpm test:browser`           | Browser tests, on the build                             |
 | `pnpm test:visual [--base]`   | Compare the screenshots of every page with `develop`    |
 | `pnpm typecheck`              | Type-check the app, the Node.js code and the scripts    |
-| `pnpm lint`                   | ESLint                                                  |
+| `pnpm lint`                   | ESLint, with the accessibility rules of jsx-a11y        |
 | `pnpm knip`                   | Unused files, exports and dependencies                  |
 | `pnpm format`, `format:check` | Prettier                                                |
 | `pnpm size`                   | Check the size of the scripts, after a build            |
