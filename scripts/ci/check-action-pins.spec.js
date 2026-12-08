@@ -3,11 +3,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { runNodeScript } from '../testUtils.js';
+import { SHA } from './utils/testUtils.js';
 
 // Runs check-action-pins.mjs on the workflows of the repository, then on files written for a test
 
 const SCRIPT = join(process.cwd(), 'scripts', 'ci', 'check-action-pins.mjs');
-const SHA = '58ff9ea0c3f4e1b2a9d8c7b6a5f4e3d2c1b0a9f8';
 const DIGEST = 'f2a5f9e1c3d4b5a6978877665544332211009988aabbccddeeff001122334455';
 
 describe('check-action-pins.mjs', () => {
