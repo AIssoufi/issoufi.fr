@@ -3,7 +3,7 @@ import { rmSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
 
-import { HASHED_ASSET_MAX_AGE_SECONDS } from '../../constants.ts';
+import { HASHED_ASSET_MAX_AGE_SECONDS } from '../../constants/headers.ts';
 import type { HeaderRule } from '../../types.ts';
 import { serve, writeBuild } from '../previewTestUtils.ts';
 import { createCacheHeadersMiddleware } from './cacheHeaders.ts';

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { SITEMAP_FILE_NAME } from '../../../src/utils/sitemap.ts';
-import { HEADERS_FILE_NAME, REDIRECTS_FILE_NAME, ROBOTS_FILE_NAME } from '../../constants.ts';
+import { HEADERS_FILE_NAME, REDIRECTS_FILE_NAME, ROBOTS_FILE_NAME } from '../../constants/files.ts';
 import { SERVER_ONLY_FILE_NAMES, STANDALONE_PAGE_FILE_NAME } from '../constants.ts';
 import { inlineScript, isEntryChunk, isServerOnlyFile, removePreloadMarkers } from './bundle.ts';
 

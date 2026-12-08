@@ -3,7 +3,7 @@ import { rmSync } from 'node:fs';
 
 import type { Connect, PreviewServer } from 'vite';
 
-import { HASHED_ASSET_MAX_AGE_SECONDS } from '../constants.ts';
+import { HASHED_ASSET_MAX_AGE_SECONDS } from '../constants/headers.ts';
 import {
   CACHE_HEADERS_PLUGIN_NAME,
   CANONICAL_REDIRECT_STATUS,

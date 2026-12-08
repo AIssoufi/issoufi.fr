@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { HASHED_ASSET_MAX_AGE_SECONDS } from '../../constants.ts';
+import { HASHED_ASSET_MAX_AGE_SECONDS } from '../../constants/headers.ts';
 import type { HeaderRule } from '../../types.ts';
 import { getCacheControl } from './headers.ts';
 

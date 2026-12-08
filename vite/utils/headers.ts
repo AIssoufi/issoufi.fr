@@ -4,7 +4,7 @@ import {
   HEADER_PATH_PATTERN,
   HEADER_RULES,
   LINE_BREAK_PATTERN,
-} from '../constants.ts';
+} from '../constants/headers.ts';
 import type { HeaderRule } from '../types.ts';
 
 /**

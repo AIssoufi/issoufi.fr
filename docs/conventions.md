@@ -32,7 +32,8 @@ The agents read these rules, one line each, in [`CLAUDE.md`](../CLAUDE.md).
 - Props are optional, and a missing one never crashes.
 - A meaningful number is a named constant with its unit. A computation is a pure helper, an effect a hook, each with its tests.
 - The constants of the CI scripts live in `scripts/ci/constants/`, one module per topic (`build.mjs`, `schedule.mjs`, `workflow-runs.mjs`, `yaml.mjs`…), and their helpers in `scripts/ci/utils/`.
-  A new constant goes into the module of its topic, or into a new module when none fits: no module mixes topics or grows past about 200 lines.
+  Those of the Vite configs live in `vite/constants/` (`headers.ts`, `chunks.ts`, `ports.ts`…), and their helpers in `vite/utils/`; a part of the build with a folder of its own keeps its constants there (`vite/preview/constants.ts`).
+  A new constant goes into the module of its topic, or into a new module when none fits: no module mixes topics or grows past about 200 lines, which the `modules.spec` of each folder checks.
 - Nothing stays that the site does not use: a file that no entry point reaches goes, and so does an export that no other module imports, or it loses its `export`, unless it is a type that its own file uses, such as one that an exported type names.
   `pnpm knip`, which the lint job of the CI runs, lists them with the unused dependencies. Its plugins find the entry points in the configs of Vite, Vitest and Playwright, the scripts of `package.json` and the workflows; [`knip.jsonc`](../knip.jsonc) adds the others, each with its reason.
 

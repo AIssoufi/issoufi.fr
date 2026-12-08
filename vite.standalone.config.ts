@@ -4,7 +4,7 @@ import { defineConfig, mergeConfig, normalizePath, type Plugin } from 'vite';
 
 import { FONT_FACES } from './src/theme/constants.ts';
 import productionConfig from './vite.config.ts';
-import { FONT_FACES_PLUGIN_NAME, PAGE_META_PLUGIN_NAME } from './vite/constants.ts';
+import { FONT_FACES_PLUGIN_NAME, PAGE_META_PLUGIN_NAME } from './vite/constants/plugins.ts';
 import {
   APP_DIR,
   HASH_ROUTER_MODULE,

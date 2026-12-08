@@ -34,19 +34,19 @@ import {
   renderWebManifest,
 } from './src/utils/webManifest.ts';
 import {
-  APP_ECMASCRIPT_LIBS,
-  APP_ECMASCRIPT_TARGET,
-  ASSETS_DIR,
-  BUILD_TARGET,
-  FONT_FACES_PLUGIN_NAME,
-  HEADERS_FILE_NAME,
   NODE_MODULES_PATTERN,
   PAGE_ENTRY_FILE,
   PAGES_DIR,
-  PAGES_PROJECT_HOST,
-  SECURITY_HEADERS,
   VENDOR_CHUNK_NAME,
-} from './vite/constants.ts';
+} from './vite/constants/chunks.ts';
+import { ASSETS_DIR, HEADERS_FILE_NAME } from './vite/constants/files.ts';
+import { PAGES_PROJECT_HOST, SECURITY_HEADERS } from './vite/constants/headers.ts';
+import { FONT_FACES_PLUGIN_NAME } from './vite/constants/plugins.ts';
+import {
+  APP_ECMASCRIPT_LIBS,
+  APP_ECMASCRIPT_TARGET,
+  BUILD_TARGET,
+} from './vite/constants/targets.ts';
 import { NOT_FOUND_PAGES_PLUGIN_NAME } from './vite/preview/constants.ts';
 import { getFontFaceTags } from './vite/utils/fonts.ts';
 import { renderHeaderRules } from './vite/utils/headers.ts';

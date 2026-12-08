@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { parseRedirectRules, type RedirectRule } from '../../scripts/ci/utils/redirects.mjs';
 import { PATH_SEPARATOR } from '../../src/i18n/constants.ts';
-import { REDIRECTS_FILE_NAME } from '../constants.ts';
+import { REDIRECTS_FILE_NAME } from '../constants/files.ts';
 import {
   CLOUDFLARE_CONFIG_FILES,
   FOLDER_INDEX_FILE_NAME,

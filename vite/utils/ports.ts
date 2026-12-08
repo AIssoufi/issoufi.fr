@@ -4,7 +4,7 @@ import {
   MAX_PORT,
   MIN_PORT,
   PORT_PATTERN,
-} from '../constants.ts';
+} from '../constants/ports.ts';
 
 /** Environment variables, as Vite's `loadEnv` returns them. */
 type Env = Record<string, string | undefined>;
