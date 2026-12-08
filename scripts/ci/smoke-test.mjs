@@ -17,17 +17,12 @@ import { SMOKE_TEST_ATTEMPTS, SMOKE_TEST_RETRY_DELAY_MS } from './constants/site
 import { writeAnnotation } from './utils/annotations.mjs';
 import { getErrorMessage } from './utils/errors.mjs';
 import { appendJobSummary } from './utils/job-summary.mjs';
-import {
-  compareFile,
-  comparePage,
-  getFileChecks,
-  getPageChecks,
-  renderSmokeTestReport,
-  resolveSiteUrl,
-} from './utils/pages.mjs';
+import { getFileChecks, getPageChecks } from './utils/page-checks.mjs';
+import { compareFile, comparePage } from './utils/page-comparison.mjs';
 import { checkRedirect, getRedirectChecks, parseRedirectRules } from './utils/redirects.mjs';
+import { renderSmokeTestReport, resolveSiteUrl } from './utils/smoke-test-report.mjs';
 
-/** @typedef {import('./utils/pages.mjs').PageCheck} PageCheck */
+/** @typedef {import('./utils/page-checks.mjs').PageCheck} PageCheck */
 
 const siteUrl = resolveSiteUrl(process.argv[2]);
 
