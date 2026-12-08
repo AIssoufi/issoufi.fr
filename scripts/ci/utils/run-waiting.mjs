@@ -4,7 +4,7 @@ import {
   PULL_REQUEST_RUN_LOOKUP_DELAY_MS,
   RUN_WAIT_ATTEMPTS,
   RUN_WAIT_DELAY_MS,
-} from '../constants.mjs';
+} from '../constants/workflow-runs.mjs';
 import { shortenSha } from './commit-sha.mjs';
 import { isFinishedRun, isRunningRun } from './run-reading.mjs';
 import { assertRunId, fetchLatestRun, fetchRun } from './run-requests.mjs';

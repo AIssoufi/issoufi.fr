@@ -1,10 +1,6 @@
 // @ts-check
-import {
-  CI_WORKFLOW_FILE,
-  DEFAULT_GITHUB_API_URL,
-  LATEST_RUN_PAGE_SIZE,
-  PUSH_EVENT,
-} from '../constants.mjs';
+import { DEFAULT_GITHUB_API_URL } from '../constants/github-api.mjs';
+import { CI_WORKFLOW_FILE, LATEST_RUN_PAGE_SIZE, PUSH_EVENT } from '../constants/workflow-runs.mjs';
 import { isCommitSha } from './commit-sha.mjs';
 import { getRepositoryApiUrl, requestGitHub, requestRepositoryApi } from './github-api.mjs';
 import { isPositiveInteger } from './numbers.mjs';

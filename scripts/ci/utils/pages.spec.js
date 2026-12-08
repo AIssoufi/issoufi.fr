@@ -7,7 +7,7 @@ import {
   WEB_MANIFEST_FILE_NAME,
   WEB_MANIFEST_MEDIA_TYPE,
 } from '../../../src/utils/webManifest.ts';
-import { SITE_URL } from '../constants.mjs';
+import { SITE_URL } from '../constants/site.mjs';
 import {
   compareFile,
   comparePage,
@@ -24,7 +24,7 @@ import {
 const ROBOTS_FILE = 'public/robots.txt';
 
 /** Names the files that write the address of the production site, when they no longer agree. */
-const PRODUCTION_ADDRESS_MESSAGE = `keep SITE_URL of src/utils/pages.ts and scripts/ci/constants.mjs, and the Sitemap line of ${ROBOTS_FILE}, on the same address`;
+const PRODUCTION_ADDRESS_MESSAGE = `keep SITE_URL of src/utils/pages.ts and scripts/ci/constants/site.mjs, and the Sitemap line of ${ROBOTS_FILE}, on the same address`;
 
 describe('isPageCheck', () => {
   it.each([

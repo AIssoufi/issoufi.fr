@@ -1,5 +1,5 @@
 // @ts-check
-import { RELEASE_MERGE_ATTEMPTS } from '../constants.mjs';
+import { RELEASE_MERGE_ATTEMPTS } from '../constants/release.mjs';
 import { shortenSha } from './commit-sha.mjs';
 import { mergeReleasePullRequest } from './release-merge.mjs';
 import { publishRelease } from './release-publish.mjs';

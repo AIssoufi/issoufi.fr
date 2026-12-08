@@ -9,9 +9,10 @@
 // Usage: node scripts/ci/check-playwright-image.mjs
 import { readFileSync } from 'node:fs';
 
-import { GITHUB_DIR } from './constants.mjs';
+import { PLAYWRIGHT_PACKAGE } from './constants/playwright-image.mjs';
+import { PNPM_LOCKFILE } from './constants/pnpm-lockfile.mjs';
+import { GITHUB_DIR } from './constants/workflows.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
-import { PLAYWRIGHT_PACKAGE, PNPM_LOCKFILE } from './utils/constants.mjs';
 import { findPlaywrightImages, findVersionProblems } from './utils/playwright-image.mjs';
 import { readLockedVersion } from './utils/pnpm-lockfile.mjs';
 import { listYamlFiles } from './utils/yaml.mjs';

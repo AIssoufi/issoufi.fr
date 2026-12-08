@@ -1,5 +1,6 @@
 // @ts-check
-import { DEVELOP_BRANCH, PULL_REQUEST_EVENT } from '../constants.mjs';
+import { DEVELOP_BRANCH } from '../constants/git.mjs';
+import { PULL_REQUEST_EVENT } from '../constants/workflow-runs.mjs';
 import { shortenSha } from './commit-sha.mjs';
 import { getErrorMessage } from './errors.mjs';
 import { approveHeldRuns, nameRun } from './held-runs.mjs';

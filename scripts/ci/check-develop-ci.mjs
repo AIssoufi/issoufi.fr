@@ -8,7 +8,7 @@
 // so that a later scheduled run tries again.
 // Usage: DEPLOY_SHA=<full SHA> GITHUB_REPOSITORY=<owner/name> GITHUB_TOKEN=<token> \
 //   node scripts/ci/check-develop-ci.mjs
-import { DEVELOP_BRANCH } from './constants.mjs';
+import { DEVELOP_BRANCH } from './constants/git.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
 import { isCommitSha } from './utils/commit-sha.mjs';
 import { getErrorMessage } from './utils/errors.mjs';

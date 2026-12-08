@@ -1,7 +1,7 @@
 // @ts-check
 import { appendFileSync } from 'node:fs';
 
-import { LINE_BREAK_PATTERN } from '../constants.mjs';
+import { LINE_BREAK_PATTERN } from '../constants/text.mjs';
 
 /**
  * Parameters of {@link setStepOutput}.

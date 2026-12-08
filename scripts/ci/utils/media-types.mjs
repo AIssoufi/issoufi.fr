@@ -1,5 +1,5 @@
 // @ts-check
-import { MEDIA_TYPE_PARAMETERS_PATTERN } from '../constants.mjs';
+import { MEDIA_TYPE_PARAMETERS_PATTERN } from '../constants/http.mjs';
 
 /**
  * Reads the media type of a `Content-Type` header: its value without its parameters, in lower case,

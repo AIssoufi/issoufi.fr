@@ -1,4 +1,7 @@
-import { PLAYWRIGHT_IMAGE_PATTERN, PLAYWRIGHT_IMAGE_PREFIX } from './constants.mjs';
+import {
+  PLAYWRIGHT_IMAGE_PATTERN,
+  PLAYWRIGHT_IMAGE_PREFIX,
+} from '../constants/playwright-image.mjs';
 import {
   describeImageProblem,
   findPlaywrightImages,

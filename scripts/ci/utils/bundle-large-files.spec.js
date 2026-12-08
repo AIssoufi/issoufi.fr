@@ -1,4 +1,4 @@
-import { LARGE_FILE_ADVICE, LARGE_IMAGE_ADVICE } from '../constants.mjs';
+import { LARGE_FILE_ADVICE, LARGE_IMAGE_ADVICE } from '../constants/bundle.mjs';
 import { findLargeFiles, getCompressionAdvice } from './bundle-large-files.mjs';
 
 describe('findLargeFiles', () => {

@@ -9,12 +9,11 @@
 import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 
+import { COMMIT_LOG_FORMAT, MAIN_BRANCH } from './constants/git.mjs';
 import {
-  COMMIT_LOG_FORMAT,
-  MAIN_BRANCH,
   MAIN_CI_RUN_LOOKUP_ATTEMPTS,
   MAIN_CI_RUN_LOOKUP_DELAY_MS,
-} from './constants.mjs';
+} from './constants/workflow-runs.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
 import { isCommitSha } from './utils/commit-sha.mjs';
 import {

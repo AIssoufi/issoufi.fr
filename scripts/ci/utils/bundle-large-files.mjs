@@ -1,5 +1,5 @@
 // @ts-check
-import { IMAGE_FILE_PATTERN, LARGE_FILE_ADVICE, LARGE_IMAGE_ADVICE } from '../constants.mjs';
+import { IMAGE_FILE_PATTERN, LARGE_FILE_ADVICE, LARGE_IMAGE_ADVICE } from '../constants/bundle.mjs';
 import { isBudgetedScript, isBuildFile } from './bundle-files.mjs';
 import { toList } from './lists.mjs';
 import { isPositiveNumber, toNonNegativeNumber } from './numbers.mjs';

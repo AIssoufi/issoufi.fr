@@ -6,16 +6,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
+import { ASSETS_SUBDIR, DIST_DIR, HOME_PAGE_FILE, PUBLIC_DIR } from './constants/build.mjs';
 import {
-  ASSETS_SUBDIR,
-  DIST_DIR,
-  HOME_PAGE_FILE,
   INITIAL_LOAD_BUDGET_GZIP_BYTES,
   LARGE_FILE_BYTES,
   MISSING_INITIAL_LOAD_REASON,
-  PUBLIC_DIR,
   SCRIPT_BUDGET_GZIP_BYTES,
-} from './constants.mjs';
+} from './constants/bundle.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
 import { checkBundleBudgets } from './utils/bundle-budgets.mjs';
 import { isBudgetedScript } from './utils/bundle-files.mjs';

@@ -1,5 +1,5 @@
 // @ts-check
-import { SCHEDULED_INPUT } from '../ci/constants.mjs';
+import { SCHEDULED_INPUT } from '../ci/constants/schedule.mjs';
 
 /** Repository whose deploy workflow the trigger starts, as `owner/name`. */
 export const DEPLOY_REPOSITORY = 'AIssoufi/issoufi.fr';

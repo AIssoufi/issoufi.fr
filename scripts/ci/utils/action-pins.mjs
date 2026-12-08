@@ -5,8 +5,8 @@ import {
   DOCKER_DIGEST_PATTERN,
   GITHUB_ACTION_PREFIX,
   LOCAL_ACTION_PREFIX,
-  USES_KEY,
-} from '../constants.mjs';
+} from '../constants/action-pins.mjs';
+import { USES_KEY } from '../constants/workflows.mjs';
 import { isCommitSha } from './commit-sha.mjs';
 import { findKeyLines } from './yaml.mjs';
 

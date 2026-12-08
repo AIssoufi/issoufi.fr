@@ -8,7 +8,7 @@
 // Usage: node scripts/ci/check-checkout-credentials.mjs
 import { readFileSync } from 'node:fs';
 
-import { GITHUB_DIR } from './constants.mjs';
+import { GITHUB_DIR } from './constants/workflows.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
 import { describeCredentialsProblem, findCheckoutSteps } from './utils/checkout-credentials.mjs';
 import { listYamlFiles } from './utils/yaml.mjs';

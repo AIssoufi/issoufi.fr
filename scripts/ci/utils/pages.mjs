@@ -1,20 +1,19 @@
 // @ts-check
 import {
-  CANONICAL_LINK_TAG_PATTERN,
   HOME_PAGE_FILE,
   HOME_PAGE_ROUTE,
-  HREF_ATTRIBUTE_PATTERN,
   HTML_FILE_PATTERN,
-  HTTP_NOT_FOUND,
-  HTTP_OK,
-  MISSING_PAGE_ROUTE,
   NOT_FOUND_PAGE_FILE,
   PATH_SEPARATOR,
-  SERVED_AS_BUILT_FILES,
-  SITE_URL,
-  TITLE_TAG_PATTERN,
   WINDOWS_PATH_SEPARATOR_PATTERN,
-} from '../constants.mjs';
+} from '../constants/build.mjs';
+import {
+  CANONICAL_LINK_TAG_PATTERN,
+  HREF_ATTRIBUTE_PATTERN,
+  TITLE_TAG_PATTERN,
+} from '../constants/html.mjs';
+import { HTTP_NOT_FOUND, HTTP_OK } from '../constants/http.mjs';
+import { MISSING_PAGE_ROUTE, SERVED_AS_BUILT_FILES, SITE_URL } from '../constants/site.mjs';
 import { toList } from './lists.mjs';
 import { getMediaType } from './media-types.mjs';
 

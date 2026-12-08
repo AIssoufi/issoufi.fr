@@ -1,5 +1,6 @@
 // @ts-check
-import { DEVELOP_BRANCH, RUN_COMPLETED_STATUS, RUN_SUCCESS_CONCLUSION } from '../constants.mjs';
+import { DEVELOP_BRANCH } from '../constants/git.mjs';
+import { RUN_COMPLETED_STATUS, RUN_SUCCESS_CONCLUSION } from '../constants/workflow-runs.mjs';
 import { isCommitSha, shortenSha } from './commit-sha.mjs';
 import { isHeldRun, isRunningRun } from './run-reading.mjs';
 

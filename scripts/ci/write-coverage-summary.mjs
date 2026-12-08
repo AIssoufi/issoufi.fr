@@ -3,7 +3,7 @@
 // the tests failed, so the summary says whether a report exists.
 import { existsSync, readFileSync } from 'node:fs';
 
-import { COVERAGE_SUMMARY_FILE } from './constants.mjs';
+import { COVERAGE_SUMMARY_FILE } from './constants/coverage.mjs';
 import { renderCoverageSummary } from './utils/coverage.mjs';
 import { appendJobSummary } from './utils/job-summary.mjs';
 

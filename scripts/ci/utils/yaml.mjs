@@ -2,21 +2,19 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { TEXT_LINE_BREAK_PATTERN } from '../constants/text.mjs';
+import { GITHUB_DIR } from '../constants/workflows.mjs';
 import {
-  GITHUB_DIR,
   NON_BLANK_CHARACTER_PATTERN,
-  TEXT_LINE_BREAK_PATTERN,
   YAML_BLOCK_SCALAR_PATTERN,
+  YAML_COMMENT_MARK_PATTERN,
   YAML_COMMENT_PATTERN,
+  YAML_EMPTY_ITEM_LINE_PATTERN,
   YAML_FILE_PATTERN,
   YAML_KEY_LINE_PATTERN,
   YAML_QUOTED_SCALAR_PATTERN,
-} from '../constants.mjs';
-import {
-  YAML_COMMENT_MARK_PATTERN,
-  YAML_EMPTY_ITEM_LINE_PATTERN,
   YAML_SEQUENCE_ITEM_INDICATOR,
-} from './constants.mjs';
+} from '../constants/yaml.mjs';
 
 /**
  * Key of a YAML block mapping, read from its line by {@link findKeyLines}.

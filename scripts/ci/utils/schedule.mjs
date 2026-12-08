@@ -4,16 +4,18 @@ import {
   DEPLOY_TIME_ZONE,
   DEPLOY_WORKFLOW_FILE,
   ISO_DATE_LENGTH,
-  MANUAL_EVENT,
   MINUTES_PER_DAY,
   MINUTES_PER_HOUR,
   MS_PER_MINUTE,
-  RUN_SUCCESS_CONCLUSION,
-  SCHEDULE_EVENT,
   SCHEDULE_GAP_WARNING_HOURS,
   SCHEDULED_RUN_TITLE,
   UTC_OFFSET_NAME_PATTERN,
-} from '../constants.mjs';
+} from '../constants/schedule.mjs';
+import {
+  MANUAL_EVENT,
+  RUN_SUCCESS_CONCLUSION,
+  SCHEDULE_EVENT,
+} from '../constants/workflow-runs.mjs';
 import { fetchWorkflowRuns } from './run-requests.mjs';
 
 /** @typedef {import('./run-reading.mjs').WorkflowRun} WorkflowRun */

@@ -4,7 +4,7 @@ import {
   CI_WORKFLOW_FILE,
   PULL_REQUEST_EVENT,
   PULL_REQUEST_WORKFLOW_FILES,
-} from '../constants.mjs';
+} from '../constants/workflow-runs.mjs';
 import { approveHeldRuns, nameRun } from './held-runs.mjs';
 import {
   BRANCH,

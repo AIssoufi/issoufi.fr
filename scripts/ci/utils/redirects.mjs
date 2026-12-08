@@ -1,15 +1,14 @@
 // @ts-check
+import { MAX_REDIRECT_HOPS, REDIRECT_STATUSES } from '../constants/http.mjs';
 import {
   DEFAULT_REDIRECT_STATUS,
-  LINE_BREAK_PATTERN,
   MAX_REDIRECT_FIELD_COUNT,
-  MAX_REDIRECT_HOPS,
   MIN_REDIRECT_FIELD_COUNT,
   REDIRECT_COMMENT_MARK,
   REDIRECT_FIELD_SEPARATOR_PATTERN,
   REDIRECT_PATTERN_MARK_PATTERN,
-  REDIRECT_STATUSES,
-} from '../constants.mjs';
+} from '../constants/redirects.mjs';
+import { LINE_BREAK_PATTERN } from '../constants/text.mjs';
 import { getErrorMessage } from './errors.mjs';
 import { toList } from './lists.mjs';
 
