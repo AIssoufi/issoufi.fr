@@ -1,15 +1,15 @@
 // @ts-check
 import { stripVTControlCharacters } from 'node:util';
 
+import { LINE_BREAK_PATTERN } from '../constants/text.mjs';
 import {
   EXPECTED_TEST_STATUS,
-  LINE_BREAK_PATTERN,
   SCREENSHOT_DIFF_ATTACHMENT_SUFFIXES,
   TABLE_CELL_PIPE_PATTERN,
   TEST_TITLE_SEPARATOR,
   UNSTABLE_SCREENSHOT_ATTACHMENT_SUFFIX,
   VISUAL_REPORT_DIR,
-} from '../constants.mjs';
+} from '../constants/visual.mjs';
 import { toList } from './lists.mjs';
 
 /**

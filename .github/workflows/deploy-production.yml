@@ -1,7 +1,7 @@
 name: Deploy to production
 # The REST API lists the runs without their inputs: the schedule step tells the scheduled runs
-# started by hand from the others by this title (SCHEDULED_RUN_TITLE, scripts/ci/constants.mjs).
-# A dry run is never a scheduled run, so that it never counts as the deploy of the day
+# started by hand from the others by this title (SCHEDULED_RUN_TITLE,
+# scripts/ci/constants/schedule.mjs). A dry run is never a scheduled run, so that it never counts as the deploy of the day
 run-name: ${{ inputs.scheduled && !inputs.dry_run && 'Scheduled deploy to production' || github.workflow }}
 
 on:
@@ -11,7 +11,8 @@ on:
     # Every 30 minutes from 4:07 to 6:37 UTC: 6:07 to 8:37 in Paris in summer (UTC+2), 5:07 to
     # 7:37 in winter (UTC+1). GitHub may drop a scheduled run under load, mostly at the start of
     # an hour, so the next one catches it. The schedule step stops the runs before 6:00 in Paris
-    # (DEPLOY_START_MINUTES, scripts/ci/constants.mjs) and those after a run of the day that passed.
+    # (DEPLOY_START_MINUTES, scripts/ci/constants/schedule.mjs) and those after a run of the day
+    # that passed.
     - cron: '7,37 4-6 * * *'
   # Deploys at once, from the Actions tab or with gh workflow run deploy-production.yml
   workflow_dispatch:
@@ -20,7 +21,7 @@ on:
         description: Show what would be released and deployed, without merging the release pull request or pushing to main
         type: boolean
         default: false
-      # Set by the Cloudflare trigger (SCHEDULED_INPUT, scripts/ci/constants.mjs)
+      # Set by the Cloudflare trigger (SCHEDULED_INPUT, scripts/ci/constants/schedule.mjs)
       scheduled:
         description: Run as a scheduled run, as the Cloudflare trigger does, which deploys from 6:00 in Paris unless a scheduled run of the day passed
         type: boolean

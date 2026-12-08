@@ -415,7 +415,7 @@ jobs:
         env:
           DEPLOYMENT_URL: ${{ needs.deploy.outputs.url }}
       # Without a URL, the smoke test and the redirect check read the production address from
-      # SITE_URL in scripts/ci/constants.mjs
+      # SITE_URL in scripts/ci/constants/site.mjs
       - name: Smoke-test the production site
         if: github.ref == 'refs/heads/main'
         run: node scripts/ci/smoke-test.mjs

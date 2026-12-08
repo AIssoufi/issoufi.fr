@@ -5,7 +5,7 @@ import {
   WORKFLOW_COMMAND_ESCAPES,
   WORKFLOW_DATA_ESCAPE_PATTERN,
   WORKFLOW_PROPERTY_ESCAPE_PATTERN,
-} from '../constants.mjs';
+} from '../constants/annotations.mjs';
 
 /**
  * Level of an annotation, one of {@link ANNOTATION_LEVELS}.

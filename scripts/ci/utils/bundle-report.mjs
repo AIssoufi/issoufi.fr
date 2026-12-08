@@ -1,5 +1,6 @@
 // @ts-check
-import { HOME_PAGE_FILE, MISSING_INITIAL_LOAD_REASON } from '../constants.mjs';
+import { HOME_PAGE_FILE } from '../constants/build.mjs';
+import { MISSING_INITIAL_LOAD_REASON } from '../constants/bundle.mjs';
 import { checkBundleBudgets } from './bundle-budgets.mjs';
 import { isBuildFile } from './bundle-files.mjs';
 import { toList } from './lists.mjs';

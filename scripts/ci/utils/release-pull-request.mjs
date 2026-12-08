@@ -1,11 +1,11 @@
 // @ts-check
+import { DEVELOP_BRANCH } from '../constants/git.mjs';
 import {
-  DEVELOP_BRANCH,
   OPEN_PULL_REQUESTS_PAGE_SIZE,
   RELEASE_BRANCH_PREFIX,
   RELEASE_MERGE_METHOD,
   RELEASE_PENDING_LABEL,
-} from '../constants.mjs';
+} from '../constants/release.mjs';
 import { isCommitSha } from './commit-sha.mjs';
 import { requestRepositoryApi } from './github-api.mjs';
 import { isPositiveInteger } from './numbers.mjs';

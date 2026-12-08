@@ -1,5 +1,6 @@
 // @ts-check
-import { ASSETS_SUBDIR, SCRIPT_FILE_PATTERN } from '../constants.mjs';
+import { ASSETS_SUBDIR } from '../constants/build.mjs';
+import { SCRIPT_FILE_PATTERN } from '../constants/bundle.mjs';
 
 /**
  * A file of the build and its sizes.

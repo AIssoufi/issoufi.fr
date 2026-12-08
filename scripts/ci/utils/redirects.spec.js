@@ -3,7 +3,9 @@ import { join } from 'node:path';
 
 import { HOME_SECTION_IDS } from '../../../src/constants/sections.ts';
 import { getPage, HOME_PAGE, NOT_FOUND_PATH } from '../../../src/utils/pages.ts';
-import { MAX_REDIRECT_HOPS, PUBLIC_DIR, REDIRECT_STATUSES, REDIRECTS_FILE } from '../constants.mjs';
+import { PUBLIC_DIR } from '../constants/build.mjs';
+import { MAX_REDIRECT_HOPS, REDIRECT_STATUSES } from '../constants/http.mjs';
+import { REDIRECTS_FILE } from '../constants/redirects.mjs';
 import { getErrorMessage } from './errors.mjs';
 import {
   checkRedirect,

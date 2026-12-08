@@ -6,9 +6,9 @@ import {
   MERGEABLE_WAIT_DELAY_MS,
   PASSING_CHECK_CONCLUSIONS,
   REQUIRED_STATUS_CHECKS_RULE,
-  RUN_COMPLETED_STATUS,
   UNMERGEABLE_STATE_REASONS,
-} from '../constants.mjs';
+} from '../constants/mergeability.mjs';
+import { RUN_COMPLETED_STATUS } from '../constants/workflow-runs.mjs';
 import { isCommitSha } from './commit-sha.mjs';
 import { requestRepositoryApi } from './github-api.mjs';
 import { isPositiveInteger } from './numbers.mjs';

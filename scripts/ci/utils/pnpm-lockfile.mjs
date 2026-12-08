@@ -1,11 +1,11 @@
 // @ts-check
-import { TEXT_LINE_BREAK_PATTERN, YAML_KEY_LINE_PATTERN } from '../constants.mjs';
 import {
   LOCKFILE_IMPORTERS_LINE,
   LOCKFILE_PEER_SUFFIX_PATTERN,
   LOCKFILE_VERSION_KEY,
-  YAML_DOCUMENT_START_PATTERN,
-} from './constants.mjs';
+} from '../constants/pnpm-lockfile.mjs';
+import { TEXT_LINE_BREAK_PATTERN } from '../constants/text.mjs';
+import { YAML_DOCUMENT_START_PATTERN, YAML_KEY_LINE_PATTERN } from '../constants/yaml.mjs';
 import { readIndentation, unquote } from './yaml.mjs';
 
 /**

@@ -9,7 +9,7 @@
 // Usage: GITHUB_EVENT_NAME=<schedule|workflow_dispatch> SCHEDULED=<true|false> \
 //   GITHUB_RUN_ID=<id> GITHUB_REPOSITORY=<owner/name> GITHUB_TOKEN=<token> \
 //   node scripts/ci/check-deploy-schedule.mjs
-import { DEPLOY_RUNS_PAGE_SIZE, DEPLOY_WORKFLOW_FILE } from './constants.mjs';
+import { DEPLOY_RUNS_PAGE_SIZE, DEPLOY_WORKFLOW_FILE } from './constants/schedule.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
 import { getErrorMessage } from './utils/errors.mjs';
 import {

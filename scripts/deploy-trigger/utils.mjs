@@ -1,11 +1,11 @@
 // @ts-check
+import { DEVELOP_BRANCH } from '../ci/constants/git.mjs';
+import { DEFAULT_GITHUB_API_URL } from '../ci/constants/github-api.mjs';
 import {
-  DEFAULT_GITHUB_API_URL,
   DEPLOY_START_MINUTES,
   DEPLOY_TIME_ZONE,
   DEPLOY_WORKFLOW_FILE,
-  DEVELOP_BRANCH,
-} from '../ci/constants.mjs';
+} from '../ci/constants/schedule.mjs';
 import { formatLocalTime, getLocalTime } from '../ci/utils/schedule.mjs';
 import { dispatchWorkflow } from '../ci/utils/workflow-dispatch.mjs';
 import {

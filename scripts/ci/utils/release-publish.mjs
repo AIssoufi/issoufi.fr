@@ -1,5 +1,7 @@
 // @ts-check
-import { CI_WORKFLOW_FILE, DEVELOP_BRANCH, RELEASE_WORKFLOW_FILE } from '../constants.mjs';
+import { DEVELOP_BRANCH } from '../constants/git.mjs';
+import { RELEASE_WORKFLOW_FILE } from '../constants/release.mjs';
+import { CI_WORKFLOW_FILE } from '../constants/workflow-runs.mjs';
 import { shortenSha } from './commit-sha.mjs';
 import { describeRunOutcome } from './run-outcome.mjs';
 import { waitForRun } from './run-waiting.mjs';

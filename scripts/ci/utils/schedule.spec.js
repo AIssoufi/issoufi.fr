@@ -8,7 +8,7 @@ import {
   SCHEDULE_GAP_WARNING_HOURS,
   SCHEDULED_INPUT,
   SCHEDULED_RUN_TITLE,
-} from '../constants.mjs';
+} from '../constants/schedule.mjs';
 import {
   fetchScheduledRuns,
   formatLocalTime,

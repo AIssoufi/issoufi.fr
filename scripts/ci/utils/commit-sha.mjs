@@ -1,5 +1,5 @@
 // @ts-check
-import { COMMIT_SHA_PATTERN, SHORT_SHA_LENGTH } from '../constants.mjs';
+import { COMMIT_SHA_PATTERN, SHORT_SHA_LENGTH } from '../constants/git.mjs';
 
 /**
  * Tells whether a value is the full SHA of a git commit, as `git rev-parse` writes it.

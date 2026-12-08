@@ -5,18 +5,15 @@
 // root, the web app manifest of each language unchanged, as application/manifest+json, and each
 // redirect of the _redirects file of the build, such as the short links of the earlier CVs, in one
 // hop. Retries for a while, since a new deployment can take a moment to spread. Without a site URL,
-// it checks the production site, SITE_URL of constants.mjs.
+// it checks the production site, SITE_URL of constants/site.mjs.
 // Usage: node scripts/ci/smoke-test.mjs [site URL]
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import {
-  DIST_DIR,
-  REDIRECTS_FILE,
-  SMOKE_TEST_ATTEMPTS,
-  SMOKE_TEST_RETRY_DELAY_MS,
-} from './constants.mjs';
+import { DIST_DIR } from './constants/build.mjs';
+import { REDIRECTS_FILE } from './constants/redirects.mjs';
+import { SMOKE_TEST_ATTEMPTS, SMOKE_TEST_RETRY_DELAY_MS } from './constants/site.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
 import { getErrorMessage } from './utils/errors.mjs';
 import { appendJobSummary } from './utils/job-summary.mjs';

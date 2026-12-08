@@ -1,5 +1,5 @@
 // @ts-check
-import { DOCKER_DIGEST_PATTERN } from '../constants.mjs';
+import { DOCKER_DIGEST_PATTERN } from '../constants/action-pins.mjs';
 import {
   CONTAINER_KEY,
   CONTAINER_KEY_DEPTH,
@@ -7,7 +7,7 @@ import {
   JOBS_KEY,
   SERVICE_KEY_DEPTH,
   SERVICES_KEY,
-} from './constants.mjs';
+} from '../constants/workflows.mjs';
 import { findKeyLines } from './yaml.mjs';
 
 /**

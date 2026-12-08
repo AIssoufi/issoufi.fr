@@ -9,7 +9,7 @@ import {
 
 /**
  * Production origin of the site, without a trailing slash. Used to build canonical URLs. The CI
- * scripts check the same address, their own `SITE_URL` (`scripts/ci/constants.mjs`), and
+ * scripts check the same address, their own `SITE_URL` (`scripts/ci/constants/site.mjs`), and
  * `public/robots.txt` declares the sitemap there: the `production address` tests of
  * `scripts/ci/utils/pages.spec.js` fail when one of the three changes alone.
  */

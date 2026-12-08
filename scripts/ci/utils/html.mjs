@@ -11,7 +11,7 @@ import {
   SCRIPT_TAG_PATTERN,
   SRC_ATTRIBUTE_PATTERN,
   URL_QUERY_AND_HASH_PATTERN,
-} from '../constants.mjs';
+} from '../constants/html.mjs';
 
 /**
  * Turns a URL that a page of the build references into the path of the file it serves, relative
