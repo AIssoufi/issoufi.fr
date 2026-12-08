@@ -24,7 +24,7 @@ interface ProjectFiltersProps {
 /**
  * Toggle buttons above the project cards: "Tout", "Design system" and "API", each followed by its
  * number of projects, one of them pressed. A screen reader hears the name of the group, then each
- * button with its count in words ("Tout 5 projets") and whether it is pressed. Without
+ * button with its count in words ("Tout, 5 projets") and whether it is pressed. Without
  * JavaScript, which they need, they hide, and every card shows.
  */
 const ProjectFilters = ({
@@ -50,10 +50,10 @@ const ProjectFilters = ({
             aria-controls={controls}
             onClick={() => onSelect?.(filter)}
           >
-            {/* The count follows the name in words for screen readers, the figure for the eyes. The
-                space keeps them apart in the name, and at the end of its line takes no room */}
+            {/* The count follows the name in words for screen readers, the figure for the eyes. Its
+                text starts with a comma, which marks a pause after the name ("Tout, 5 projets") */}
             <span>
-              {t(`projects.filters.${filter}`)}{' '}
+              {t(`projects.filters.${filter}`)}
               <VisuallyHidden>{t('projects.filters.count', { count })}</VisuallyHidden>
             </span>
             <Count aria-hidden="true">{count}</Count>

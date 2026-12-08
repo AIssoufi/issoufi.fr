@@ -96,13 +96,16 @@ export const frApp = {
   },
   experiences: {
     current: 'En poste',
+    // End of the title of the current job, for screen readers only, since the badge sits out of
+    // the heading: its comma marks a pause after the title
+    currentInTitle: ', en poste',
     // Years of a job, from its first one to its last one
     period: '{{start}} à {{end}}',
     periodToNow: '{{start}} à aujourd’hui',
     technologies: 'Technologies',
     // Button under the latest jobs, which shows the earlier ones, then hides them
     showEarlier_one: 'Voir l’expérience précédente',
-    showEarlier_other: 'Voir les {{count}} expériences précédentes',
+    showEarlier_other: 'Voir les {{count}} précédentes',
     hideEarlier: 'Masquer',
     // Short texts of each job, by the summary of its company in
     // src/pages/Home/Experiences/.data/experiences.json; the CV prints the long ones (exp.*)
@@ -146,14 +149,14 @@ export const frApp = {
     api: 'API',
     technologies: 'Technologies',
     // Toggle buttons above the cards, which show the projects with a design system or an API. A
-    // screen reader hears the name of a button, then its count ("Tout 5 projets")
+    // screen reader hears the name of a button, then its count ("Tout, 5 projets")
     filters: {
       label: 'Filtrer les projets',
       all: 'Tout',
       designSystem: 'Design system',
       api: 'API',
-      count_one: '{{count}} projet',
-      count_other: '{{count}} projets',
+      count_one: ', {{count}} projet',
+      count_other: ', {{count}} projets',
     },
     // Names, types and descriptions of the projects, by the nameKey, typeKey and descriptionKey
     // of src/pages/Home/Projects/.data/projects.json

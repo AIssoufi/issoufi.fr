@@ -20,7 +20,13 @@ import { scrollDownWithGesture, type ScrollGestureSource } from './gestures.ts';
 import { waitForReactTakeover } from './loading.ts';
 import { gotoRoute } from './navigation.ts';
 import { getPageScrollY } from './scroll.ts';
-import { getScreenBox, getScreenCenter, isBoxBelow, isBoxInside } from './utils.ts';
+import {
+  getScreenBox,
+  getScreenCenter,
+  isBoxBelow,
+  isBoxInside,
+  lacksDevToolsProtocol,
+} from './utils.ts';
 
 /** Translations of each language, to find the burger button and the links of the menu. */
 const TRANSLATIONS = { fr, en } satisfies Record<Language, Translations>;
@@ -36,13 +42,6 @@ const DEVTOOLS_PROTOCOL_SKIP_REASON = 'scrolls through the DevTools protocol of 
 
 /** Properties that mark the link of the section on screen: its text and its card. */
 const CURRENT_LINK_PROPERTIES = ['color', 'background-color'] as const;
-
-/**
- * Tells whether a browser lacks the DevTools protocol that {@link scrollDownWithGesture} needs.
- * @param browserName - Name of the browser of the test, as Playwright gives it.
- * @returns `true` in every browser but Chromium.
- */
-const lacksDevToolsProtocol = (browserName: string): boolean => browserName !== 'chromium';
 
 /** Parameters of {@link openMenu}. */
 interface OpenMenuParams {

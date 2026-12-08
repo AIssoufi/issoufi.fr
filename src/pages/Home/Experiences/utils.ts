@@ -84,7 +84,7 @@ interface CountEarlierJobsParams {
 
 /**
  * Counts the earlier jobs that the experiences section folds under its toggle: the jobs after the
- * `VISIBLE_JOB_COUNT` latest ones, which the toggle names ("Voir les 3 expériences précédentes").
+ * `VISIBLE_JOB_COUNT` latest ones, which the toggle names ("Voir les 3 précédentes").
  *
  * @returns 0 when every job is visible, and for a count that is not a whole number above 0, so
  * that a mistake shows every job without a toggle rather than hide one.
