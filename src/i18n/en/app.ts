@@ -130,6 +130,12 @@ export const enApp = {
     designSystem: 'Design system',
     api: 'API',
     technologies: 'Technologies',
+    video: {
+      pause: 'Pause the {{name}} video',
+      play: 'Play the {{name}} video',
+      pauseUnnamed: 'Pause the video',
+      playUnnamed: 'Play the video',
+    },
     filters: {
       label: 'Filter the projects',
       all: 'All',

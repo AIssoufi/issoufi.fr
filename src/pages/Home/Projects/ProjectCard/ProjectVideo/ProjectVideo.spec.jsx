@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 
 import { renderHydrated } from '../../../../../hydrationTestUtils.tsx';
@@ -150,6 +150,96 @@ describe('ProjectVideo', () => {
     expect(frame.querySelector('video')).toBe(video);
   });
 
+  it('shows a button once the video plays, out of the frame that screen readers skip', () => {
+    const { setOnScreen } = stubIntersectionObserver();
+    stubPlayback();
+    const { frame } = renderVideo({ files: FILES, name: 'Fanal' });
+    showCard({ setOnScreen, frame });
+    expect(screen.queryByRole('button')).toBeNull();
+
+    fireEvent.playing(frame.querySelector('video'));
+
+    const button = screen.getByRole('button', { name: 'Mettre en pause la vidéo de Fanal' });
+    expect(frame).not.toContainElement(button);
+    expect(button.closest('[aria-hidden="true"]')).toBeNull();
+  });
+
+  it('names its button without a project name', () => {
+    const { setOnScreen } = stubIntersectionObserver();
+    stubPlayback();
+    const { frame } = renderVideo({ files: FILES });
+    showCard({ setOnScreen, frame });
+
+    fireEvent.playing(frame.querySelector('video'));
+
+    expect(screen.getByRole('button', { name: 'Mettre en pause la vidéo' })).toBeInTheDocument();
+  });
+
+  it('pauses on a click of its button, stays paused off the screen and back, then plays again', () => {
+    const { setOnScreen } = stubIntersectionObserver();
+    const { play, pause } = stubPlayback();
+    const { frame } = renderVideo({ files: FILES, name: 'Fanal' });
+    showCard({ setOnScreen, frame });
+    const video = frame.querySelector('video');
+    fireEvent.playing(video);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mettre en pause la vidéo de Fanal' }));
+
+    expect(pause).toHaveBeenCalledTimes(1);
+    const playButton = screen.getByRole('button', { name: 'Lire la vidéo de Fanal' });
+
+    setOnScreen({ element: frame, isOnScreen: false });
+    showCard({ setOnScreen, frame });
+
+    expect(play).toHaveBeenCalledTimes(1);
+    // The paused video keeps its frame over the screenshot
+    expect(declaredStyle({ element: video, property: 'opacity' })).toBe('1');
+
+    fireEvent.click(playButton);
+
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByRole('button', { name: 'Mettre en pause la vidéo de Fanal' }),
+    ).toBeInTheDocument();
+  });
+
+  it('pauses off the screen and plays back on the screen when the visitor did not pause it', () => {
+    const { setOnScreen } = stubIntersectionObserver();
+    const { play, pause } = stubPlayback();
+    const { frame } = renderVideo({ files: FILES, name: 'Fanal' });
+    showCard({ setOnScreen, frame });
+    fireEvent.playing(frame.querySelector('video'));
+
+    setOnScreen({ element: frame, isOnScreen: false });
+    showCard({ setOnScreen, frame });
+
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByRole('button', { name: 'Mettre en pause la vidéo de Fanal' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the button of a paused video after reduced motion was turned on and off', () => {
+    const { setMatches } = stubMatchMedia({ matches: false });
+    const { setOnScreen } = stubIntersectionObserver();
+    const { play } = stubPlayback();
+    const { frame } = renderVideo({ files: FILES, name: 'Fanal' });
+    showCard({ setOnScreen, frame });
+    fireEvent.playing(frame.querySelector('video'));
+    fireEvent.click(screen.getByRole('button'));
+
+    setMatches(true);
+    expect(screen.queryByRole('button')).toBeNull();
+
+    setMatches(false);
+    showCard({ setOnScreen, frame });
+
+    expect(play).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Lire la vidéo de Fanal' }));
+    expect(play).toHaveBeenCalledTimes(2);
+  });
+
   it('stays clear until it plays, so that the screenshot shows while it loads', () => {
     const { setOnScreen } = stubIntersectionObserver();
     stubPlayback();
@@ -188,7 +278,7 @@ describe('ProjectVideo', () => {
     expect(declaredStyle({ element: frame.querySelector('video'), property: 'opacity' })).toBe('0');
   });
 
-  it('shows no video to visitors who ask to reduce motion', () => {
+  it('shows no video and no button to visitors who ask to reduce motion', () => {
     const { matchMedia } = stubMatchMedia({ matches: true });
     const { isObserved, setOnScreen } = stubIntersectionObserver();
     const { play } = stubPlayback();
@@ -200,6 +290,7 @@ describe('ProjectVideo', () => {
     expect(isObserved({ element: frame })).toBe(false);
     expect(frame).toBeEmptyDOMElement();
     expect(play).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('removes the video when the visitor asks to reduce motion while it plays', () => {

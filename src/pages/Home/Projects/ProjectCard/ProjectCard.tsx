@@ -125,7 +125,10 @@ const ProjectCard = ({
             width={thumbnail.width}
             height={thumbnail.height}
           />
-          <ProjectVideo files={videos} />
+          <ProjectVideo
+            files={videos}
+            name={name}
+          />
         </ThumbnailBox>
       )}
       <Body $featured={isFeatured}>
