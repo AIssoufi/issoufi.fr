@@ -150,11 +150,11 @@ export const frApp = {
     technologies: 'Technologies',
     // Button over the looping animation of a card, which pauses it, then plays it again, named
     // after the project; the "unnamed" texts serve a card without a name
-    video: {
-      pause: 'Mettre en pause la vidéo de {{name}}',
-      play: 'Lire la vidéo de {{name}}',
-      pauseUnnamed: 'Mettre en pause la vidéo',
-      playUnnamed: 'Lire la vidéo',
+    animation: {
+      pause: 'Mettre en pause l’animation de {{name}}',
+      play: 'Lire l’animation de {{name}}',
+      pauseUnnamed: 'Mettre en pause l’animation',
+      playUnnamed: 'Lire l’animation',
     },
     // Toggle buttons above the cards, which show the projects with a design system or an API. A
     // screen reader hears the name of a button, then its count ("Tout, 5 projets")

@@ -16,8 +16,8 @@ const FILE = { url: '/fanal-960.avif' };
 const WIDE_FILE = { url: '/fanal-1440.avif', media: WIDE };
 const FILES = [FILE];
 
-const PAUSE_NAME = 'Mettre en pause la vidéo de Fanal';
-const PLAY_NAME = 'Lire la vidéo de Fanal';
+const PAUSE_NAME = 'Mettre en pause l’animation de Fanal';
+const PLAY_NAME = 'Lire l’animation de Fanal';
 
 /** Renders the animation, and gives its frame, which the observer watches. */
 const renderAnimation = props => {
@@ -214,7 +214,7 @@ describe('ProjectAnimation', () => {
 
     fireEvent.load(frame.querySelector('img'));
 
-    expect(screen.getByRole('button', { name: 'Mettre en pause la vidéo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mettre en pause l’animation' })).toBeInTheDocument();
   });
 
   it('hides the image on a click of its button, off the screen and back, then shows it', () => {

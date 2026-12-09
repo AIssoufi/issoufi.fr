@@ -105,10 +105,10 @@ const waitForNextFrame = async (image: Locator) => {
 };
 
 /** Name of the button of an animation while it plays, with the name of any project. */
-const PAUSE_NAME = new RegExp(`^${fr.projects.video.pause.replace('{{name}}', '\\S')}`);
+const PAUSE_NAME = new RegExp(`^${fr.projects.animation.pause.replace('{{name}}', '\\S')}`);
 
 /** Name of the button of an animation once paused, with the name of any project. */
-const PLAY_NAME = new RegExp(`^${fr.projects.video.play.replace('{{name}}', '\\S')}`);
+const PLAY_NAME = new RegExp(`^${fr.projects.animation.play.replace('{{name}}', '\\S')}`);
 
 /**
  * Lets time pass in the page, longer than a card that comes back on the screen takes to react: the
