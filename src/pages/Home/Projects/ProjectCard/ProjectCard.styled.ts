@@ -38,7 +38,7 @@ export const Card = styled.li<FeaturedProps>`
 `;
 
 /* The sizes of the screenshots (THUMBNAIL_SIZES) read the width of the card: change both. Shows
-   the 16:10 screenshot whole, and the video over it, clipped to the rounded top corners of the
+   the 16:10 screenshot whole, and the animation over it, clipped to the rounded top corners of the
    card, inside its border. The ratio sizes the box inside its bottom border, which would otherwise
    take a row of the screenshot */
 export const ThumbnailBox = styled.div`

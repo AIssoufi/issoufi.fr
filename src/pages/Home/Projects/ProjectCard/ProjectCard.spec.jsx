@@ -14,7 +14,7 @@ import {
 import { theme } from '../../../../theme/index.ts';
 import { FEATURED_THUMBNAIL_SIZES, THUMBNAIL_ASPECT_RATIO, THUMBNAIL_SIZES } from './constants.ts';
 import ProjectCard from './ProjectCard.tsx';
-import { VIDEO_LOAD_DELAY_MS } from './ProjectVideo/constants.ts';
+import { ANIMATION_LOAD_DELAY_MS } from './ProjectAnimation/constants.ts';
 
 /** Renders a card in a list, as the projects section does. */
 const renderCard = props =>
@@ -49,10 +49,10 @@ const FANAL = {
   apiUrl: 'https://api.fanal.issoufi.fr/docs',
 };
 
-/** Files of a looping video, as `.data/projects.json` gives them. */
-const VIDEOS = [
-  { url: '/fanal.mp4', type: 'video/mp4' },
-  { url: '/fanal.webm', type: 'video/webm' },
+/** Files of a looping animation, as `.data/projects.json` gives them. */
+const ANIMATIONS = [
+  { url: '/fanal-1440.avif', media: '(min-width: 520px)' },
+  { url: '/fanal-960.avif' },
 ];
 
 /** The card, the item of the list that holds the heading of the project. */
@@ -236,7 +236,7 @@ describe('ProjectCard', () => {
     expect(screen.getByRole('heading', { level: 3 })).toBeInTheDocument();
   });
 
-  describe('with a video', () => {
+  describe('with an animation', () => {
     beforeEach(() => {
       vi.useFakeTimers();
     });
@@ -247,38 +247,37 @@ describe('ProjectCard', () => {
       vi.unstubAllGlobals();
     });
 
-    it('plays its video over its screenshot, which stays under it, once on the screen', () => {
+    it('shows its animation over its screenshot, which stays under it, once on the screen', () => {
       const { setOnScreen } = stubIntersectionObserver();
-      vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
-      const { container } = renderCard({ ...FANAL, videos: VIDEOS });
+      const { container } = renderCard({ ...FANAL, animations: ANIMATIONS });
       const thumbnailBox = container.querySelector('img').parentElement;
       const frame = thumbnailBox.lastElementChild;
 
       setOnScreen({ element: frame, isOnScreen: true });
       act(() => {
-        vi.advanceTimersByTime(VIDEO_LOAD_DELAY_MS);
+        vi.advanceTimersByTime(ANIMATION_LOAD_DELAY_MS);
       });
 
-      expect(thumbnailBox.querySelector('img')).toBeInTheDocument();
-      expect(frame.querySelector('video')).toBeInTheDocument();
+      expect(thumbnailBox.firstElementChild.tagName).toBe('IMG');
+      expect(frame.querySelector('picture > img')).toHaveAttribute('src', '/fanal-960.avif');
       expect(declaredStyle({ element: thumbnailBox, property: 'position' })).toBe('relative');
     });
 
-    it('keeps its screenshot alone without a video', () => {
+    it('keeps its screenshot alone without an animation', () => {
       stubIntersectionObserver();
       const { container } = renderCard(FANAL);
 
       const thumbnailBox = container.querySelector('img').parentElement;
       expect(thumbnailBox.children).toHaveLength(1);
-      expect(container.querySelector('video')).not.toBeInTheDocument();
+      expect(container.querySelector('picture')).not.toBeInTheDocument();
     });
 
-    it('draws no video without a screenshot, which would show nothing while it loads', () => {
+    it('draws no animation without a screenshot, which would show nothing while it loads', () => {
       stubIntersectionObserver();
-      const { container } = renderCard({ ...FANAL, thumbnails: [], videos: VIDEOS });
+      const { container } = renderCard({ ...FANAL, thumbnails: [], animations: ANIMATIONS });
 
       expect(container.querySelector('[aria-hidden="true"]:empty')).not.toBeInTheDocument();
-      expect(container.querySelector('video')).not.toBeInTheDocument();
+      expect(container.querySelector('img')).not.toBeInTheDocument();
     });
   });
 

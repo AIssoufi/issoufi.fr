@@ -42,6 +42,22 @@ const EXTENDED_HEIGHT_OFFSET = 27;
 const EXTENDED_SIZE_LENGTH = 3;
 /** Values of a byte, the base of the numbers that a file writes on several bytes. */
 const BYTE_VALUES = 256;
+/** Type of the first box of an AVIF file, which names its brands. */
+const FILE_TYPE_BOX = 'ftyp';
+/** Brand of an AVIF image sequence: an animated AVIF image. */
+const AVIF_SEQUENCE_BRAND = 'avis';
+/** Type of the box of an AVIF file that holds the width and height of its images. */
+const IMAGE_EXTENTS_BOX = 'ispe';
+/** Offset of the type of a box of an AVIF file, after its size. */
+const BOX_TYPE_OFFSET = 4;
+/** Offset of the major brand of the file type box. */
+const MAJOR_BRAND_OFFSET = 8;
+/** Offset of the compatible brands of the file type box, after the major brand and its version. */
+const COMPATIBLE_BRANDS_OFFSET = 16;
+/** Offset of the width of the images from the type of their box, after its version and flags. */
+const EXTENTS_WIDTH_OFFSET = 8;
+/** Bytes of the size of a box, and of the width or the height of the images of an AVIF file. */
+const AVIF_NUMBER_LENGTH = 4;
 
 /** Width and height of an image file, in its pixels. */
 export interface ImageFileSize {
@@ -59,8 +75,8 @@ interface ReadBytesParams {
   offset: number;
 }
 
-/** Parameters of {@link readLittleEndian}. */
-interface ReadLittleEndianParams extends ReadBytesParams {
+/** Parameters of {@link readLittleEndian} and {@link readBigEndian}. */
+interface ReadNumberParams extends ReadBytesParams {
   /** Number of bytes of the number. */
   length: number;
 }
@@ -70,10 +86,28 @@ const readFourCc = ({ bytes, offset }: ReadBytesParams) =>
   String.fromCharCode(...bytes.subarray(offset, offset + FOUR_CC_LENGTH));
 
 /** Reads a whole number written on `length` bytes, the lowest first, as WebP writes it. */
-const readLittleEndian = ({ bytes, offset, length }: ReadLittleEndianParams) =>
+const readLittleEndian = ({ bytes, offset, length }: ReadNumberParams) =>
   bytes
     .subarray(offset, offset + length)
     .reduceRight((value, byte) => value * BYTE_VALUES + byte, 0);
+
+/** Reads a whole number written on `length` bytes, the highest first, as AVIF writes it. */
+const readBigEndian = ({ bytes, offset, length }: ReadNumberParams) =>
+  bytes.subarray(offset, offset + length).reduce((value, byte) => value * BYTE_VALUES + byte, 0);
+
+/** Parameters of {@link findFourCc}. */
+interface FindFourCcParams extends ReadBytesParams {
+  /** Text of 4 characters to find, such as the type of a box. */
+  fourCc: string;
+}
+
+/** Index of the first 4 bytes from `offset` that read as a text, or -1 when none do. */
+const findFourCc = ({ bytes, offset, fourCc }: FindFourCcParams) => {
+  for (let index = offset; index + FOUR_CC_LENGTH <= bytes.length; index += 1) {
+    if (readFourCc({ bytes, offset: index }) === fourCc) return index;
+  }
+  return -1;
+};
 
 /**
  * Whether a value is an array of bytes, such as a `Uint8Array` or a `Buffer`. A `Buffer` of
@@ -151,6 +185,62 @@ export const readWebpSize = (bytes: unknown): ImageFileSize | null => {
     default:
       return null;
   }
+};
+
+/**
+ * Reads the width and height of an animated AVIF image, an image sequence (brand `avis`), in its
+ * header: the first `ispe` box after its file type box. Used by the tests to check that a project
+ * animation moves and has the ratio of its screenshot.
+ *
+ * @param bytes - Content of the file, an array of bytes such as a `Uint8Array` or a `Buffer`.
+ * @returns `null` for a value that is not an array of bytes, a file that does not start with a
+ * file type box, one whose brands name no image sequence, such as a still AVIF image, or one
+ * without a whole `ispe` box.
+ *
+ * @example
+ * readAvifSequenceSize(readFileSync('public/calculator.avif')); // { width: 960, height: 600 }
+ */
+export const readAvifSequenceSize = (bytes: unknown): ImageFileSize | null => {
+  const hasFileTypeBox =
+    isByteArray(bytes) &&
+    bytes.length >= COMPATIBLE_BRANDS_OFFSET &&
+    readFourCc({ bytes, offset: BOX_TYPE_OFFSET }) === FILE_TYPE_BOX;
+  if (!hasFileTypeBox) return null;
+
+  const fileTypeBoxSize = readBigEndian({ bytes, offset: 0, length: AVIF_NUMBER_LENGTH });
+  const fileTypeBoxEnd = Math.min(fileTypeBoxSize, bytes.length);
+  const brandOffsets = [MAJOR_BRAND_OFFSET];
+  for (let offset = COMPATIBLE_BRANDS_OFFSET; offset < fileTypeBoxEnd; offset += FOUR_CC_LENGTH) {
+    brandOffsets.push(offset);
+  }
+  const isImageSequence = brandOffsets.some(
+    offset => readFourCc({ bytes, offset }) === AVIF_SEQUENCE_BRAND,
+  );
+  if (!isImageSequence) return null;
+
+  const extentsIndex = findFourCc({ bytes, offset: fileTypeBoxEnd, fourCc: IMAGE_EXTENTS_BOX });
+  const widthOffset = extentsIndex + EXTENTS_WIDTH_OFFSET;
+  const heightOffset = widthOffset + AVIF_NUMBER_LENGTH;
+  const hasWholeExtents = extentsIndex >= 0 && heightOffset + AVIF_NUMBER_LENGTH <= bytes.length;
+  if (!hasWholeExtents) return null;
+
+  return {
+    width: readBigEndian({ bytes, offset: widthOffset, length: AVIF_NUMBER_LENGTH }),
+    height: readBigEndian({ bytes, offset: heightOffset, length: AVIF_NUMBER_LENGTH }),
+  };
+};
+
+/**
+ * Reads the width and height of an animated AVIF image of `public/`, named by its absolute URL,
+ * such as `/calculator.avif`, as {@link readAvifSequenceSize} does.
+ *
+ * @param url - URL of the image, as written in the code or the data.
+ * @returns `null` when the URL names no file of `public/` (see {@link isPublicFile}), or a file
+ * that is not an animated AVIF image.
+ */
+export const readPublicAvifSequenceSize = (url: unknown): ImageFileSize | null => {
+  const isPublicUrl = typeof url === 'string' && isPublicFile(url);
+  return isPublicUrl ? readAvifSequenceSize(readFileSync(join(PUBLIC_DIR, url))) : null;
 };
 
 /**

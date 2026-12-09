@@ -148,8 +148,8 @@ export const frApp = {
     designSystem: 'Design system',
     api: 'API',
     technologies: 'Technologies',
-    // Button over the looping video of a card, which pauses it, then plays it again, named after
-    // the project; the "unnamed" texts serve a card without a name
+    // Button over the looping animation of a card, which pauses it, then plays it again, named
+    // after the project; the "unnamed" texts serve a card without a name
     video: {
       pause: 'Mettre en pause la vidéo de {{name}}',
       play: 'Lire la vidéo de {{name}}',

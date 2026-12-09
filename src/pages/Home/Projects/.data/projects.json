@@ -48,24 +48,13 @@
           "height": 1800
         }
       ],
-      "videos": [
+      "animations": [
         {
-          "url": "/fanal-1440.mp4",
-          "type": "video/mp4",
+          "url": "/fanal-1440.avif",
           "media": "(min-width: 520px)"
         },
         {
-          "url": "/fanal-1440.webm",
-          "type": "video/webm",
-          "media": "(min-width: 520px)"
-        },
-        {
-          "url": "/fanal-960.mp4",
-          "type": "video/mp4"
-        },
-        {
-          "url": "/fanal-960.webm",
-          "type": "video/webm"
+          "url": "/fanal-960.avif"
         }
       ],
       "url": "https://fanal.issoufi.fr/",
@@ -147,14 +136,9 @@
           "height": 750
         }
       ],
-      "videos": [
+      "animations": [
         {
-          "url": "/connect-four.mp4",
-          "type": "video/mp4"
-        },
-        {
-          "url": "/connect-four.webm",
-          "type": "video/webm"
+          "url": "/connect-four.avif"
         }
       ],
       "url": "https://connect-four.issoufi.fr/",
@@ -189,14 +173,9 @@
           "height": 750
         }
       ],
-      "videos": [
+      "animations": [
         {
-          "url": "/pedalboards.mp4",
-          "type": "video/mp4"
-        },
-        {
-          "url": "/pedalboards.webm",
-          "type": "video/webm"
+          "url": "/pedalboards.avif"
         }
       ],
       "url": "https://pedalboards.issoufi.fr/",
@@ -230,14 +209,9 @@
           "height": 750
         }
       ],
-      "videos": [
+      "animations": [
         {
-          "url": "/calculator.mp4",
-          "type": "video/mp4"
-        },
-        {
-          "url": "/calculator.webm",
-          "type": "video/webm"
+          "url": "/calculator.avif"
         }
       ],
       "url": "https://calculator.issoufi.fr/",
