@@ -21,8 +21,9 @@ interface PlayPauseButtonProps {
 /**
  * Round button over the looping animation of a project, which pauses it, then plays it again: a
  * pause icon while it plays, a play icon once paused. Its name says what it does and to which
- * project, such as "Mettre en pause la vidéo de Fanal", since the icon says nothing to screen
- * readers: the visitor sees a screen recording, which the name calls a video.
+ * project, such as "Mettre en pause l’animation de Fanal", since the icon says nothing to screen
+ * readers. The name says animation, not video: a screen reader would expect a video player, its
+ * controls and its sound.
  *
  * @example
  * <PlayPauseButton name="Fanal" isPaused={isPaused} onToggle={() => setIsPaused(!isPaused)} />
@@ -31,8 +32,8 @@ const PlayPauseButton = ({ name, isPaused = false, onToggle }: PlayPauseButtonPr
   const { t } = useTranslation();
   const action = isPaused ? 'play' : 'pause';
   const label = isNonBlankString(name)
-    ? t(`projects.video.${action}`, { name })
-    : t(`projects.video.${action}Unnamed`);
+    ? t(`projects.animation.${action}`, { name })
+    : t(`projects.animation.${action}Unnamed`);
 
   return (
     <Button

@@ -27,17 +27,17 @@ describe('PlayPauseButton', () => {
     await act(() => i18n.changeLanguage('fr'));
   });
 
-  it('renders a button that pauses the video without props', () => {
+  it('renders a button that pauses the animation without props', () => {
     render(<PlayPauseButton />);
 
-    const button = screen.getByRole('button', { name: 'Mettre en pause la vidéo' });
+    const button = screen.getByRole('button', { name: 'Mettre en pause l’animation' });
     expect(button).toHaveAttribute('type', 'button');
   });
 
-  it('is named after the project, to pause its video, then to play it again', () => {
+  it('is named after the project, to pause its animation, then to play it again', () => {
     const { rerender } = render(<PlayPauseButton name="Fanal" />);
     expect(
-      screen.getByRole('button', { name: 'Mettre en pause la vidéo de Fanal' }),
+      screen.getByRole('button', { name: 'Mettre en pause l’animation de Fanal' }),
     ).toBeInTheDocument();
 
     rerender(
@@ -47,13 +47,31 @@ describe('PlayPauseButton', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Lire la vidéo de Fanal' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lire l’animation de Fanal' })).toBeInTheDocument();
   });
 
-  it('has an English name in English', async () => {
+  it.each([
+    ['without a name', undefined],
+    ['with an empty name', ''],
+    ['with a blank name', '  '],
+  ])('names the animation alone %s, to pause it, then to play it again', (_, name) => {
+    const { rerender } = render(<PlayPauseButton name={name} />);
+    expect(screen.getByRole('button', { name: 'Mettre en pause l’animation' })).toBeInTheDocument();
+
+    rerender(
+      <PlayPauseButton
+        name={name}
+        isPaused
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Lire l’animation' })).toBeInTheDocument();
+  });
+
+  it('has an English name in English, with or without a name', async () => {
     await act(() => i18n.changeLanguage('en'));
     const { rerender } = render(<PlayPauseButton name="Fanal" />);
-    expect(screen.getByRole('button', { name: 'Pause the Fanal video' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pause the Fanal animation' })).toBeInTheDocument();
 
     rerender(
       <PlayPauseButton
@@ -62,7 +80,13 @@ describe('PlayPauseButton', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Play the Fanal video' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Play the Fanal animation' })).toBeInTheDocument();
+
+    rerender(<PlayPauseButton />);
+    expect(screen.getByRole('button', { name: 'Pause the animation' })).toBeInTheDocument();
+
+    rerender(<PlayPauseButton isPaused />);
+    expect(screen.getByRole('button', { name: 'Play the animation' })).toBeInTheDocument();
   });
 
   it('calls onToggle on a click', () => {
@@ -79,7 +103,7 @@ describe('PlayPauseButton', () => {
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
-  it('draws a pause icon while the video plays, and a play icon once paused', () => {
+  it('draws a pause icon while the animation plays, and a play icon once paused', () => {
     const { rerender } = render(<PlayPauseButton />);
     const icon = screen.getByRole('button').querySelector('svg');
     expect(icon).toHaveAttribute('aria-hidden', 'true');
