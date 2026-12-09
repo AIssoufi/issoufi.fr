@@ -1,5 +1,48 @@
 # Changelog
 
+## [1.22.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.21.0...v1.22.0) (2026-12-08)
+
+
+### Features
+
+* **projects:** pause the video of a project card with a button ([90a5542](https://github.com/AIssoufi/issoufi.fr/commit/90a5542b3089ebfbfd3fb6ed0317ada88f505258))
+* **projects:** play a sharper Fanal video on its wide card ([3dcbea1](https://github.com/AIssoufi/issoufi.fr/commit/3dcbea16f52f8ee8f3212a20679d01275245f1da))
+
+
+### Bug Fixes
+
+* fit the earlier jobs toggle on small phones and add pauses for screen readers ([b4a1dc8](https://github.com/AIssoufi/issoufi.fr/commit/b4a1dc8ff3d9938e4f621575058f5dbecfc5596d))
+
+
+### Performance
+
+* drop the CSS value transform of xstyled from the initial load ([b60c0a8](https://github.com/AIssoufi/issoufi.fr/commit/b60c0a838432be6a03743f574a566afe46b2396f))
+* **projects:** play the 960 Fanal video on screens under 520 px ([2ea20f7](https://github.com/AIssoufi/issoufi.fr/commit/2ea20f7e2dce45c0e5b6ed182c92128e31bb46d2))
+
+
+### Code Refactoring
+
+* **ci:** split the mergeability helpers by topic ([c6aaf75](https://github.com/AIssoufi/issoufi.fr/commit/c6aaf7502fec54e26ab3365167584d519a5002d8))
+* **ci:** split the page helpers of the smoke test by topic ([340ed83](https://github.com/AIssoufi/issoufi.fr/commit/340ed8373610eb3ee8d4b71560b105c321d23844))
+* **ci:** split the redirect helpers by topic ([050937b](https://github.com/AIssoufi/issoufi.fr/commit/050937b5d2ef35bc8ddfa44a9ad97b7e8303ef77))
+* **ci:** split the schedule helpers of scripts/ci by topic ([3229c0a](https://github.com/AIssoufi/issoufi.fr/commit/3229c0a5e2bd8e4ec86b0bd6f43c47c696c3c494))
+* name the objects of two JSDoc casts with typeof, as TypeScript 7 requires ([014301b](https://github.com/AIssoufi/issoufi.fr/commit/014301b0721074f239d8a75f5a70c1138d098ea7))
+* split the constants of the CI scripts into one module per topic ([dbf7c92](https://github.com/AIssoufi/issoufi.fr/commit/dbf7c92fbdecb05cd48f0fbc7fb4f88a75266857))
+* split vite/constants.ts by topic ([3400208](https://github.com/AIssoufi/issoufi.fr/commit/3400208934c4ed5e3566fc6f44c52cd8c43b779f))
+
+
+### Documentation
+
+* archive the deviations folder now that écarts are issues ([4a463dc](https://github.com/AIssoufi/issoufi.fr/commit/4a463dcfd5ca5dadad807d9fb131a7646b6580a1))
+* describe the deviations as GitHub issues in the workflow docs ([89cef9e](https://github.com/AIssoufi/issoufi.fr/commit/89cef9e97ded5694ec6549dbf64cfd2cb9c1cfd9))
+* **deviations:** record the designer's answers to the v2 redesign ([5987bf8](https://github.com/AIssoufi/issoufi.fr/commit/5987bf8d1c874eb8903b9d26bb3017e535bb51e6))
+* give the designer the guide of the deviation issues ([364f761](https://github.com/AIssoufi/issoufi.fr/commit/364f7610dab0f431ceaa428d442c5890f72a7ac8))
+* record the decision to lint the JSX accessibility with the jsx-a11y fork ([599cbb8](https://github.com/AIssoufi/issoufi.fr/commit/599cbb837a96cbb32b7e1f024fa7068346be6904))
+* record the import of styled-components without the xstyled transform ([5277c6b](https://github.com/AIssoufi/issoufi.fr/commit/5277c6b129a957790f9b5bcf98a650b9dad721e3))
+* record the switch of pnpm to its pinned version ([a43c00f](https://github.com/AIssoufi/issoufi.fr/commit/a43c00f38569db1474329c9a471c144a99021e59))
+* record the update to jsdom 31 ([b3d5d0f](https://github.com/AIssoufi/issoufi.fr/commit/b3d5d0f7594abf42eeaa18afa93b142c166c87d1))
+* say why HSTS covers issoufi.fr alone and how to undo it ([ecf054d](https://github.com/AIssoufi/issoufi.fr/commit/ecf054d69d08c55b703bfa729f0d048b66808d23))
+
 ## [1.21.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.20.0...v1.21.0) (2026-12-08)
 
 
