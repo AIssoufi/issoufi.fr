@@ -1,12 +1,11 @@
 // @ts-check
-import { USES_KEY } from '../constants.mjs';
 import {
   CHECKOUT_ACTION_PATTERN,
   CREDENTIALS_DROPPED_VALUE,
   CREDENTIALS_KEPT_VALUE,
   PERSIST_CREDENTIALS_INPUT,
-  STEP_INPUTS_KEY,
-} from './constants.mjs';
+} from '../constants/checkout.mjs';
+import { STEP_INPUTS_KEY, USES_KEY } from '../constants/workflows.mjs';
 import { findKeyLines } from './yaml.mjs';
 
 /** @typedef {import('./yaml.mjs').YamlKeyLine} YamlKeyLine */

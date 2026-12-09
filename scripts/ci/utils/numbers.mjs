@@ -1,5 +1,5 @@
 // @ts-check
-import { BYTES_PER_KILOBYTE } from '../constants.mjs';
+import { BYTES_PER_KILOBYTE } from '../constants/bundle.mjs';
 
 /**
  * Turns a size or a count read from a file or a report into a number that can be added up and

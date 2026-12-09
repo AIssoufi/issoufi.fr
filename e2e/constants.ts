@@ -169,6 +169,9 @@ export const CARD_VIDEO_SELECTOR = 'video';
 /** Looping video of each project card that has one. */
 export const PROJECT_VIDEO_SELECTOR = `${PROJECT_CARD_SELECTOR} ${CARD_VIDEO_SELECTOR}`;
 
+/** Button that pauses and plays the video of a project card, inside its card, its only button. */
+export const CARD_VIDEO_BUTTON_SELECTOR = 'button';
+
 /**
  * Cards of the home page that light up and tilt under the pointer (`pointerSpotlight`,
  * `pointerTilt`): a job of the experiences section, whose first item is its first card, a project,
@@ -617,11 +620,13 @@ export const NAVIGATION_COMMIT_TIMEOUT_MS = 10_000;
 /**
  * Screens on which the browser test of the project videos opens the home page, those of the
  * mockups: a phone (390 × 844), whose first screen shows no card, and a laptop (1440 × 900), whose
- * first screen shows the Fanal card, which must wait for the end of the first load to play.
+ * first screen shows the Fanal card, which must wait for the end of the first load to play. Each
+ * one gives the width, in pixels, of the video that the Fanal card plays there: the 960 one under
+ * 520 px, where the card is narrower than 480 px, and the 1440 one beyond (`docs/assets.md`).
  */
 export const PROJECT_VIDEO_SCREENS = [
-  { width: 390, height: 844 },
-  { width: 1440, height: 900 },
+  { width: 390, height: 844, featuredVideoWidth: 960 },
+  { width: 1440, height: 900, featuredVideoWidth: 1440 },
 ] as const;
 
 /**
@@ -644,5 +649,5 @@ export const SLOW_ASSET_PATTERN = /\.(?:webp|woff2)$/;
  */
 export const SLOW_ASSET_DELAY_MS = 1_500;
 
-/** Address of a video file of the site, the files of the project videos: `/fanal.webm`. */
+/** Address of a video file of the site, the files of the project videos: `/fanal-960.webm`. */
 export const VIDEO_FILE_PATTERN = /\.(?:mp4|webm)$/;

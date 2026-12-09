@@ -13,7 +13,7 @@ const idOf = (index: number, modulePath = MODULE_PATH) =>
 const withId = (index: number, modulePath = MODULE_PATH) =>
   `.withConfig({ componentId: "${idOf(index, modulePath)}" })`;
 
-const IMPORT = "import styled, { css } from '@xstyled/styled-components';";
+const IMPORT = "import styled, { css } from 'styled-components';";
 
 describe('addComponentIds', () => {
   it('gives each styled component an id from its module and its place in it', () => {
@@ -40,10 +40,10 @@ export const B = styled(A)${withId(1)}\`color: blue;\`;`);
   });
 
   it.each([
-    ['its default export', "import xstyled from '@xstyled/styled-components';", 'xstyled'],
-    ['its named export', "import { styled } from '@xstyled/styled-components';", 'styled'],
-    ['an alias', "import { styled as s } from '@xstyled/styled-components';", 's'],
-    ['a string name', "import { 'styled' as s } from '@xstyled/styled-components';", 's'],
+    ['its default export', "import sc from 'styled-components';", 'sc'],
+    ['its named export', "import { styled } from 'styled-components';", 'styled'],
+    ['an alias', "import { styled as s } from 'styled-components';", 's'],
+    ['a string name', "import { 'styled' as s } from 'styled-components';", 's'],
   ])('finds styled imported as %s', (_, importLine, name) => {
     const code = `${importLine}\nconst A = ${name}.div\`\`;`;
 
@@ -121,13 +121,16 @@ const A = styled.a${withId(0)}\`\${shared}\`;`);
   });
 
   it.each([
-    ['styled of another module', "import styled from 'styled-components';\nconst A = styled.a``;"],
+    [
+      'styled of another module',
+      "import styled from '@xstyled/styled-components';\nconst A = styled.a``;",
+    ],
     [
       'no styled imported from the module',
-      "import { css } from '@xstyled/styled-components';\nconst a = css``;",
+      "import { css } from 'styled-components';\nconst a = css``;",
     ],
     ['styled imported but unused', `${IMPORT}\nexport { css };`],
-    ['the name of the module in a comment only', "// '@xstyled/styled-components'\nconst a = 1;"],
+    ['the name of the module in a comment only', "// 'styled-components'\nconst a = 1;"],
     ['no mention of the module', 'const a = 1;'],
     ['code that does not parse', `${IMPORT}\nconst A = styled.a\`\`; const = ;`],
     ['empty code', ''],

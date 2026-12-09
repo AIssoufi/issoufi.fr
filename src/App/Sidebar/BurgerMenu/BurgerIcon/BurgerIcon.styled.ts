@@ -1,4 +1,5 @@
-import styled, { css, th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { css, styled } from 'styled-components';
 
 import { MIDDLE_BAR_OPEN_ROTATION_DEG, TOP_BAR_OPEN_ROTATION_DEG } from './constants.ts';
 

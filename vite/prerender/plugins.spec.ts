@@ -2,14 +2,14 @@
 import { resolve } from 'node:path';
 import type { ResolvedConfig, TransformResult } from 'vite';
 
-import { NODE_MODULES_PATTERN } from '../constants.ts';
+import { NODE_MODULES_PATTERN } from '../constants/chunks.ts';
 import { APP_MODULE_PATTERN, STYLED_MODULE } from './constants.ts';
 import { minifyStyledCss, styledComponentIds } from './plugins.ts';
 import { addComponentIds } from './utils/componentIds.ts';
 
 const ROOT = resolve('/project');
 
-const CODE = "import styled from '@xstyled/styled-components';\nconst A = styled.a``;";
+const CODE = "import styled from 'styled-components';\nconst A = styled.a``;";
 
 /** Hooks of the plugin as Vite calls them, outside of a build. */
 const getHooks = () => {

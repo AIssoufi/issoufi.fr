@@ -19,7 +19,7 @@ The session merges only when each point holds, checked at that moment rather tha
 - every acceptance criterion passed in the browser, or is the subject of a deviation that does not block;
 - the tests exist and pass;
 - every check of the pull request is green on its current head, and the branch holds the latest `develop`;
-- no blocking deviation of the ticket is left without an answer.
+- no deviation of the ticket labelled `blocks-merge` still waits for an answer: `deviations.pl check ISF-35` prints `blocking_unanswered=0`.
 
 It never merges with `--admin`, and never bypasses a required check.
 

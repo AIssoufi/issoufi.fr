@@ -2,7 +2,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { render } from '@testing-library/react';
-import styled, { th, ThemeProvider } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled, ThemeProvider } from 'styled-components';
 
 import { declaredStyle, getContrastRatio, MIN_TEXT_CONTRAST_RATIO } from '../styleTestUtils.js';
 import { MIN_FONT_SIZE_PX } from './constants.ts';
@@ -126,15 +127,14 @@ describe('theme', () => {
     expect(unknownHelpers.map(({ call }) => call)).toEqual([]);
   });
 
-  it('imports styled-components only through @xstyled/styled-components', () => {
-    const sourceFiles = listFiles({ directory: 'src', pattern: /\.(ts|tsx|js|jsx)$/ }).filter(
-      // Type-only augmentation of the styled-components module is allowed
-      file => !file.endsWith('styled.d.ts'),
-    );
+  it('imports styled-components directly, without the value transform of xstyled', () => {
+    const sourceFiles = listFiles({ directory: 'src', pattern: /\.(ts|tsx|js|jsx)$/ });
     // Built from parts so that this test file does not match its own pattern
-    const directImport = new RegExp("from '" + 'styled-components' + "'");
-    const directImports = sourceFiles.filter(file => directImport.test(readFileSync(file, 'utf8')));
-    expect(directImports).toEqual([]);
+    const xstyledImport = new RegExp("from '" + '@xstyled/styled-components' + "'");
+    const xstyledImports = sourceFiles.filter(file =>
+      xstyledImport.test(readFileSync(file, 'utf8')),
+    );
+    expect(xstyledImports).toEqual([]);
   });
 
   it(`keeps every font size at ${MIN_FONT_SIZE_PX} px or more, so that every text stays readable`, () => {
@@ -216,10 +216,11 @@ describe('theme', () => {
     expect(style.marginTop).toBe('-8px');
     // Without the theme, xstyled would turn a size of 1 into 100%
     expect(style.width).toBe('1px');
-    // jsdom 30 turns the computed ch into pixels with its own font metrics: read the declared value
+    // jsdom turns the computed ch and line height into pixels, with its own font metrics for the
+    // ch, as a browser does: read the declared values
     expect(declaredStyle({ element: container.firstChild, property: 'max-width' })).toBe('40ch');
     expect(style.fontSize).toBe('14px');
-    expect(style.lineHeight).toBe('1.5');
+    expect(declaredStyle({ element: container.firstChild, property: 'line-height' })).toBe('1.5');
     expect(style.borderRadius).toBe('12px');
     expect(style.zIndex).toBe('1');
     expect(style.transitionDuration).toBe('0.2s');

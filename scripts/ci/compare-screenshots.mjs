@@ -16,7 +16,7 @@ import {
   VISUAL_CONFIG_FILE,
   VISUAL_REPORT_DIR,
   VISUAL_SITE_DIR_VARIABLE,
-} from './constants.mjs';
+} from './constants/visual.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
 import { getErrorMessage } from './utils/errors.mjs';
 import { appendJobSummary } from './utils/job-summary.mjs';

@@ -4,7 +4,7 @@ import {
   PAGE_ENTRY_FILE,
   PAGES_DIR,
   PATH_SEPARATOR_PATTERN,
-} from '../constants.ts';
+} from '../constants/chunks.ts';
 import type { BuildBundle, BundleFile } from '../types.ts';
 
 /**

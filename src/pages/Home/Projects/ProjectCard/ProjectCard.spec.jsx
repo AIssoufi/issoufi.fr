@@ -158,18 +158,20 @@ describe('ProjectCard', () => {
     expect(declaredStyle({ element: thumbnailBox, property: 'overflow' })).toBe('hidden');
     const innerRadius = `calc(${theme.radii.card} - ${theme.borderWidths.thin})`;
     expect(declaredStyle({ element: thumbnailBox, property: 'border-radius' })).toBe(
-      `${innerRadius} ${innerRadius} 0 0`,
+      serializeCssValue({ property: 'border-radius', value: `${innerRadius} ${innerRadius} 0 0` }),
     );
   });
 
   it('opens the project and its code in a new tab, buttons named after the project', () => {
     renderCard(CHESS);
 
+    // Like Chromium and Safari, jsdom puts a space before a text hidden out of the flow, such as
+    // the name of the project after the label of the button (ISF-590-E1)
     expect(
-      screen.getByRole('link', { name: 'Essayer, Jeu d’échecs (nouvel onglet)' }),
+      screen.getByRole('link', { name: 'Essayer , Jeu d’échecs (nouvel onglet)' }),
     ).toHaveAttribute('href', CHESS.url);
     expect(
-      screen.getByRole('link', { name: 'GitHub, Jeu d’échecs (nouvel onglet)' }),
+      screen.getByRole('link', { name: 'GitHub , Jeu d’échecs (nouvel onglet)' }),
     ).toHaveAttribute('href', CHESS.githubUrl);
     expect(screen.getAllByRole('link')).toHaveLength(2);
   });
@@ -184,8 +186,8 @@ describe('ProjectCard', () => {
       FANAL.designSystemUrl,
       FANAL.apiUrl,
     ]);
-    expect(links[2]).toHaveAccessibleName('Design system, Fanal (nouvel onglet)');
-    expect(links[3]).toHaveAccessibleName('API, Fanal (nouvel onglet)');
+    expect(links[2]).toHaveAccessibleName('Design system , Fanal (nouvel onglet)');
+    expect(links[3]).toHaveAccessibleName('API , Fanal (nouvel onglet)');
   });
 
   it('draws the button of the site in the accent, the one of the code outlined', () => {
@@ -290,9 +292,8 @@ describe('ProjectCard', () => {
     const { container } = renderCard(CHESS);
 
     const thumbnailBox = container.querySelector('img').parentElement;
-    // styled-components drop the spaces around the slash, as a browser reads it the same
     expect(declaredStyle({ element: thumbnailBox, property: 'aspect-ratio' })).toBe(
-      THUMBNAIL_ASPECT_RATIO.replaceAll(' ', ''),
+      serializeCssValue({ property: 'aspect-ratio', value: THUMBNAIL_ASPECT_RATIO }),
     );
     expect(declaredStyle({ element: thumbnailBox, property: 'height' })).toBe('');
     // The ratio sizes the box inside its bottom border, which would otherwise crop the screenshot
@@ -303,7 +304,9 @@ describe('ProjectCard', () => {
     const { container } = renderCard(FANAL);
 
     const heading = screen.getByRole('heading', { level: 3 });
-    expect(declaredStyle({ element: getCard(), property: 'grid-column' })).toBe('1/-1');
+    expect(declaredStyle({ element: getCard(), property: 'grid-column' })).toBe(
+      serializeCssValue({ property: 'grid-column', value: '1 / -1' }),
+    );
     expect(declaredStyle({ element: heading, property: 'font-size' })).toBe(theme.fontSizes[20]);
     expect(
       declaredStyle({ element: heading.parentElement.parentElement, property: 'padding' }),

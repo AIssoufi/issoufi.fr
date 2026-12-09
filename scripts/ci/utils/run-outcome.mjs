@@ -1,5 +1,6 @@
 // @ts-check
-import { DEVELOP_BRANCH, RUN_COMPLETED_STATUS, RUN_SUCCESS_CONCLUSION } from '../constants.mjs';
+import { DEVELOP_BRANCH } from '../constants/git.mjs';
+import { RUN_COMPLETED_STATUS, RUN_SUCCESS_CONCLUSION } from '../constants/workflow-runs.mjs';
 import { isCommitSha, shortenSha } from './commit-sha.mjs';
 import { isHeldRun, isRunningRun } from './run-reading.mjs';
 
@@ -96,7 +97,7 @@ export const getCiVerdict = ({ run, sha, branch = DEVELOP_BRANCH }) => {
     return {
       isTested: false,
       level: 'notice',
-      message: `Nothing deployed: a later scheduled run tries again, since the CI has not run on ${branch} for ${shortenSha(sha) || 'this commit'}.`,
+      message: `Nothing deployed: a later scheduled run tries again, since GitHub lists no run of the CI on ${branch} for ${shortenSha(sha) || 'this commit'}.`,
     };
   }
 

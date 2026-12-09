@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { REDIRECTS_FILE_NAME } from '../constants.ts';
+import { REDIRECTS_FILE_NAME } from '../constants/files.ts';
 import {
   findRedirectRule,
   getCanonicalPath,

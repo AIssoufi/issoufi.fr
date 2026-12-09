@@ -1,4 +1,5 @@
-import { createGlobalStyle, th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { createGlobalStyle } from 'styled-components';
 
 import {
   FORCED_COLORS_QUERY,

@@ -14,7 +14,7 @@ The build also writes one HTML file per page and language, so that search engine
   Those of the app sit in `app.ts`; the full texts of the experiences, which only the CV prints, in `experiences.ts`.
   `src/i18n/fr.ts` and `en.ts` gather every text, for the tests and the scripts.
 - A text that sets some of its words apart marks them with tags, such as `Développeur fullstack <accent>senior</accent>`: `RichText` (`src/components/RichText/`) renders each tag with the element it is given, and `removeTranslationTags` (`src/utils/strings.ts`) reads the text without them.
-  The `Trans` component of react-i18next did it before, for 3.7 kB gzip more in the first load of the home page, which has a budget (`scripts/ci/constants.mjs`).
+  The `Trans` component of react-i18next did it before, for 3.7 kB gzip more in the first load of the home page, which has a budget (`scripts/ci/constants/bundle.mjs`).
 - The data of a section (projects, experiences) lives in a JSON file next to it, with translation keys instead of texts.
 
 ## Static pages
@@ -56,7 +56,7 @@ A new route needs its entry in `src/utils/pages.ts`: without its HTML file, a re
 - The build drops the comments and the indentation of the CSS templates of the app, which styled-components reads in the scripts (`minifyStyledCss`). The render at build time runs it too, since the classes derive from the text of each template. A template with a `//` comment or an escape stays as it is.
 - The first paint of a page that the build rendered needs only its HTML and its fonts: its scripts download at a low priority, since they only hydrate what already shows.
 - The thumbnails of the projects download at a low priority, each once it nears the screen.
-- A project video downloads only after the first load of the page, once its card has stayed on the screen for 750 ms, so that a jump through the navigation downloads none of the videos it passes over: it plays while the card stays there, pauses when it leaves, and never downloads for a visitor who asks to reduce motion or in a browser without `IntersectionObserver` ([assets](assets.md#project-videos)).
+- A project video downloads only after the first load of the page, once its card has stayed on the screen for 750 ms, so that a jump through the navigation downloads none of the videos it passes over: it plays while the card stays there, pauses when it leaves, has a button that pauses it until the visitor plays it again, and never downloads for a visitor who asks to reduce motion or in a browser without `IntersectionObserver` ([assets](assets.md#project-videos)).
 - A page opened before a deployment reloads once when its chunk is gone.
 
 ## Behavior

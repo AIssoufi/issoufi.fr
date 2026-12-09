@@ -1,5 +1,5 @@
 // @ts-check
-import { COVERAGE_METRICS } from '../constants.mjs';
+import { COVERAGE_METRICS } from '../constants/coverage.mjs';
 import { formatPercent, toNonNegativeNumber } from './numbers.mjs';
 
 /**

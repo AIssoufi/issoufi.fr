@@ -306,3 +306,16 @@ export const getScreenCenter = (viewport?: ViewportSize | null): ScreenPoint | n
   const screen = getScreenBox(viewport);
   return screen && { x: screen.width / 2, y: screen.height / 2 };
 };
+
+/**
+ * Tells whether a browser lacks the DevTools protocol, which a test needs to scroll with a gesture
+ * or to read the accessibility tree that screen readers get.
+ *
+ * @param browserName - Name of the browser of the test, as Playwright gives it.
+ * @returns `true` in every browser but Chromium, and for a value that is not a string.
+ *
+ * @example
+ * lacksDevToolsProtocol('chromium'); // false
+ * lacksDevToolsProtocol('webkit'); // true
+ */
+export const lacksDevToolsProtocol = (browserName?: unknown): boolean => browserName !== 'chromium';

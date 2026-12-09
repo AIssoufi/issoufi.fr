@@ -25,6 +25,39 @@ const lockfileWith = entryLines =>
     '    resolution: {integrity: sha512-x}',
   ].join('\n');
 
+/**
+ * Lockfile of pnpm 12: a first YAML document that pins pnpm itself, with an `importers:` of its
+ * own, then the document of `lockfileWith`, each after a document marker.
+ */
+const twoDocumentLockfileWith = ({ entryLines, secondMarker = '---' }) =>
+  [
+    '---',
+    "lockfileVersion: '9.0'",
+    '',
+    'importers:',
+    '',
+    '  .:',
+    '    configDependencies: {}',
+    '    packageManagerDependencies:',
+    '      pnpm:',
+    '        specifier: 12.15.0',
+    '        version: 12.15.0',
+    '',
+    'packages:',
+    '',
+    '  pnpm@12.15.0:',
+    '    resolution: {integrity: sha512-x}',
+    '',
+    secondMarker,
+    lockfileWith(entryLines),
+  ].join('\n');
+
+const playwrightEntry = [
+  "      '@playwright/test':",
+  '        specifier: ^1.64.0',
+  '        version: 1.64.0',
+];
+
 describe('readLockedVersion', () => {
   it('reads the version of the package that the root project installs', () => {
     const source = lockfileWith([
@@ -61,6 +94,48 @@ describe('readLockedVersion', () => {
     ]).replaceAll('\n', '\r\n');
 
     expect(readLockedVersion({ source, packageName })).toBe('1.65.0');
+  });
+
+  it('reads the last document of a lockfile of pnpm 12, not the one that pins pnpm', () => {
+    const source = twoDocumentLockfileWith({ entryLines: playwrightEntry });
+
+    expect(readLockedVersion({ source, packageName })).toBe('1.64.0');
+    expect(readLockedVersion({ source, packageName: 'pnpm' })).toBeUndefined();
+  });
+
+  it('reads the last document after a marker followed by a comment, or with Windows lines', () => {
+    const withComment = twoDocumentLockfileWith({
+      entryLines: playwrightEntry,
+      secondMarker: '--- # dependencies',
+    });
+    const windows = twoDocumentLockfileWith({ entryLines: playwrightEntry }).replaceAll(
+      '\n',
+      '\r\n',
+    );
+
+    expect(readLockedVersion({ source: withComment, packageName })).toBe('1.64.0');
+    expect(readLockedVersion({ source: windows, packageName })).toBe('1.64.0');
+  });
+
+  it('finds no version when the package is only in a document before the last one', () => {
+    const source = `${lockfileWith(playwrightEntry)}\n---\n${lockfileWith([])}`;
+    const endingWithMarker = `${lockfileWith(playwrightEntry)}\n---\n`;
+
+    expect(readLockedVersion({ source, packageName })).toBeUndefined();
+    expect(readLockedVersion({ source: endingWithMarker, packageName })).toBeUndefined();
+  });
+
+  it('reads past a key that starts with three dashes, which starts no document', () => {
+    const source = [
+      'importers:',
+      '  .:',
+      '    devDependencies:',
+      "      '@playwright/test':",
+      '        version: 1.64.0',
+      '---key: value',
+    ].join('\n');
+
+    expect(readLockedVersion({ source, packageName })).toBe('1.64.0');
   });
 
   it('reads a lockfile that ends on the entry, with no section and no line break after it', () => {

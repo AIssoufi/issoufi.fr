@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
-import styled, { ThemeProvider } from '@xstyled/styled-components';
+import { styled, ThemeProvider } from 'styled-components';
 
-import { listStyleRules, serializeCssValue } from '../styleTestUtils.js';
+import { listStyleRules, serializeCssValue, serializeSelector } from '../styleTestUtils.js';
 import {
   FORCED_COLORS_QUERY,
   FULL_MOTION_QUERY,
@@ -43,32 +43,20 @@ const renderWithGlobalStyle = children =>
   );
 
 /**
- * Style rules of the document whose selector lists all the given `selectors`, outside any media
- * query by default, or in the media query whose condition is `media`.
+ * Style rules of the document whose selector lists all the given `selectors`, written as the
+ * global style writes them, outside any media query by default, or in the media query whose
+ * condition is `media`.
  */
-const findRulesSelecting = ({ selectors, media = '' }) =>
-  listStyleRules()
+const findRulesSelecting = ({ selectors, media = '' }) => {
+  const wantedSelectors = selectors.map(serializeSelector);
+  return listStyleRules()
     .filter(rule => rule.media === media)
     .map(({ rule }) => rule)
     .filter(rule => {
       const ruleSelectors = rule.selectorText?.split(',').map(selector => selector.trim()) ?? [];
-      return selectors.every(selector => ruleSelectors.includes(selector));
+      return wantedSelectors.every(selector => ruleSelectors.includes(selector));
     });
-
-/**
- * Style rules of the document, outside any media query, that select the element and declare its
- * box sizing. jsdom 30 leaves a rule out of the computed styles when its selector list holds a
- * pseudo-element, as `*, *::before, *::after` does, so the tests read the rules themselves until
- * it is fixed (ISF-137).
- */
-const findBoxSizingRulesOf = element =>
-  listStyleRules()
-    .filter(({ media, rule }) => media === '' && rule instanceof CSSStyleRule)
-    .map(({ rule }) => rule)
-    .filter(rule => {
-      const declaresBoxSizing = rule.style.getPropertyValue('box-sizing') !== '';
-      return declaresBoxSizing && element.matches(rule.selectorText);
-    });
+};
 
 describe('GlobalStyle', () => {
   it('renders without crashing', () => {
@@ -93,19 +81,25 @@ describe('GlobalStyle', () => {
     );
 
     for (const testId of ['box', 'image', 'button', 'input']) {
-      const boxSizings = findBoxSizingRulesOf(screen.getByTestId(testId)).map(rule =>
-        rule.style.getPropertyValue('box-sizing'),
-      );
-      expect(boxSizings).toEqual(['border-box']);
+      expect(getComputedStyle(screen.getByTestId(testId)).boxSizing, testId).toBe('border-box');
     }
   });
 
-  it('sizes the ::before and ::after pseudo-elements with border-box', () => {
-    renderWithGlobalStyle();
+  it.each(['::before', '::after'])('sizes the %s pseudo-element with border-box', pseudoElement => {
+    renderWithGlobalStyle(
+      <>
+        <div data-testid="box" />
+        <button
+          data-testid="button"
+          type="button"
+        />
+      </>,
+    );
 
-    const rules = findRulesSelecting({ selectors: ['*', '*::before', '*::after'] });
-    expect(rules).toHaveLength(1);
-    expect(rules[0].style.getPropertyValue('box-sizing')).toBe('border-box');
+    for (const testId of ['box', 'button']) {
+      const style = getComputedStyle(screen.getByTestId(testId), pseudoElement);
+      expect(style.boxSizing, testId).toBe('border-box');
+    }
   });
 
   it('lets a component that sets its own box sizing keep it', () => {
@@ -152,7 +146,8 @@ describe('GlobalStyle', () => {
       renderWithGlobalStyle();
 
       const [rule] = findRulesSelecting({ selectors: [`${element}[tabindex='-1']:focus`] });
-      expect(rule.style.getPropertyValue('outline')).toBe('none');
+      // jsdom 31 writes `outline: none` back as `medium`, the first of its initial values
+      expect(rule.style.getPropertyValue('outline-style')).toBe('none');
     },
   );
 

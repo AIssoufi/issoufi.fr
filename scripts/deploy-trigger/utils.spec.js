@@ -5,7 +5,7 @@ import {
   MINUTES_PER_HOUR,
   MS_PER_MINUTE,
   SCHEDULE_GAP_WARNING_HOURS,
-} from '../ci/constants.mjs';
+} from '../ci/constants/schedule.mjs';
 import { getTriggerVerdict, triggerDailyDeploy } from './utils.mjs';
 
 const DISPATCH_URL =

@@ -1,3 +1,5 @@
+import { SCHEDULED_RUN_TITLE } from '../constants/schedule.mjs';
+
 /** Repository that the specs of the GitHub helpers run in, as `GITHUB_REPOSITORY` names it. */
 export const REPOSITORY = 'AIssoufi/issoufi.fr';
 
@@ -56,6 +58,13 @@ export const workflowRun = ({ id = 501, ...fields } = {}) => ({
   url: `${RUNS_URL}/${id}`,
   ...fields,
 });
+
+/** A scheduled run of deploy-production.yml, as fetchWorkflowRuns returns it. */
+export const scheduledRun = ({ id = 1, createdAt, ...fields }) =>
+  workflowRun({ id, createdAt: new Date(createdAt), ...fields });
+
+/** A run that the Cloudflare trigger started, under the title of the scheduled runs. */
+export const triggerRun = fields => scheduledRun({ title: SCHEDULED_RUN_TITLE, ...fields });
 
 /** The release pull request, as the REST API lists it. */
 export const apiReleasePullRequest = {

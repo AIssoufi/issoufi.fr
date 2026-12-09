@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 import List from '../../../../components/List/index.ts';
+import i18n from '../../../../i18n/index.ts';
 import { declaredStyle, serializeCssValue } from '../../../../styleTestUtils.js';
 import {
   FULL_MOTION_QUERY,
@@ -37,6 +38,10 @@ const SEWAN = {
 };
 
 describe('ExperienceCard', () => {
+  afterEach(async () => {
+    await act(() => i18n.changeLanguage('fr'));
+  });
+
   it('renders an empty item without any props', () => {
     renderCard();
 
@@ -72,10 +77,14 @@ describe('ExperienceCard', () => {
     expect(declaredStyle({ element: company, property: 'color' })).not.toBe(
       declaredStyle({ element: heading, property: 'color' }),
     );
-    const separator = company.nextSibling;
+    // The no-break space keeps the dot at the end of the company, never at the start of a line. It
+    // sits out of the hidden dot, or Chromium glues the company to the job in the heading's name
+    const space = company.nextSibling;
+    expect(space.nodeType).toBe(Node.TEXT_NODE);
+    expect(space.textContent).toBe('\u00a0');
+    const separator = space.nextSibling;
     expect(separator).toHaveAttribute('aria-hidden', 'true');
-    // The no-break space keeps the dot at the end of the company, never at the start of a line
-    expect(separator.textContent).toBe('\u00a0·');
+    expect(separator.textContent).toBe('·');
   });
 
   it('marks the current job with a badge, an accent border and its years in the main color', () => {
@@ -90,6 +99,38 @@ describe('ExperienceCard', () => {
     );
     expect(declaredStyle({ element: screen.getByText(SEWAN.period), property: 'color' })).toBe(
       colorOf({ name: 'foreground' }),
+    );
+  });
+
+  it('ends the title of the current job with its badge, for screen readers only', () => {
+    renderCard({ ...SEWAN, isCurrent: true });
+
+    const heading = screen.getByRole('heading', { level: 3 });
+    // Like Chromium and Safari, jsdom puts a space before a text hidden out of the flow
+    // (ISF-590-E1)
+    expect(heading).toHaveAccessibleName('Sewan Groupe Développeur fullstack senior , en poste');
+    const suffix = within(heading).getByText(', en poste');
+    expect(heading.lastElementChild).toBe(suffix);
+    expect(declaredStyle({ element: suffix, property: 'clip-path' })).toBe('inset(50%)');
+    expect(declaredStyle({ element: suffix, property: 'position' })).toBe('absolute');
+  });
+
+  it('says a past job is current in no title', () => {
+    renderCard(SEWAN);
+
+    expect(screen.getByRole('heading', { level: 3 })).toHaveAccessibleName(
+      'Sewan Groupe Développeur fullstack senior',
+    );
+    expect(screen.queryByText(', en poste')).not.toBeInTheDocument();
+  });
+
+  it('writes the badge and the end of the title of the current job in English', async () => {
+    renderCard({ ...SEWAN, title: 'Senior full stack developer', isCurrent: true });
+    await act(() => i18n.changeLanguage('en'));
+
+    expect(screen.getByText('Current')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3 })).toHaveAccessibleName(
+      'Sewan Groupe Senior full stack developer , current',
     );
   });
 

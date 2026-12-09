@@ -250,4 +250,48 @@ Measured on 2026-12-04, with Node.js 26.14.0.
 | Unit tests            | 3,442, in 238 files | 2,651, in 203 files |
 | Browser tests         | 1,395, in 33 files  | 634, in 21 files    |
 
-Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md).
+On 2026-12-08, ESLint runs the recommended rules of `eslint-plugin-jsx-a11y-x`, the fork of `eslint-plugin-jsx-a11y` under `eslint-community`, on the app ([#36](https://github.com/AIssoufi/issoufi.fr/issues/36)): the original still accepts ESLint up to 9 only. They found one problem, the role that `List` sets on purpose for Safari, which an option allows. They see the 14 elements written in lowercase in the JSX of the app, not the 160 components, most of them styled, which the axe-core tests of the browser check. Medians of three runs; the time of a whole `pnpm lint` is not compared, since other sessions loaded the machine. The duration of the CI is in the pull request.
+
+Measured on 2026-12-08, with Node.js 26.14.0.
+
+| Figure                            | Before (`222dbfd`) | After                   |
+| --------------------------------- | ------------------ | ----------------------- |
+| jsx-a11y rules on                 | 0                  | 31                      |
+| Time of the jsx-a11y rules, local |                    | 31 ms, of 2.0 s for all |
+| Clean install                     | 0.64 s             | 0.64 s                  |
+| `pnpm audit` advisories           | 0                  | 0                       |
+
+On 2026-12-08, the styles import `styled-components` directly and `th` from `@xstyled/system`, without the CSS value transform of `@xstyled/styled-components`, which no template needed ([#342](https://github.com/AIssoufi/issoufi.fr/issues/342)): the initial load had 2.6 kB of margin left under its budget of 150.0 kB. A throwaway test checked before the change that the transform gave back the text of each of the 124 templates, and the four prerendered pages keep every CSS rule and class name. The other saving that #342 keeps in reserve, replacing i18next, waits for the next time the margin falls.
+
+Measured on 2026-12-08, with Node.js 26.14.0.
+
+| Figure                   | Before (`74ff3b2`) | After              |
+| ------------------------ | ------------------ | ------------------ |
+| Initial load, gzip       | 147.4 kB           | 141.5 kB           |
+| All scripts, gzip        | 148.0 kB           | 142.1 kB           |
+| Packages in the lockfile | 544                | 542                |
+| Build                    | 3.5 s (3.4 to 4.3) | 3.8 s (3.3 to 3.9) |
+
+On 2026-12-08, the tests run in jsdom 31, whose one CSS engine applies a rule whose selector list holds a pseudo-element ([#137](https://github.com/AIssoufi/issoufi.fr/issues/137)): the spec of the global style reads the computed box sizing of every box and of its `::before` and `::after` again. 39 tests in 14 files expected the values and selectors as jsdom 30 wrote them, or the accessible names it computed; they now expect what a browser gives, as Chromium does for the names. Processor time, median of three runs; the wall time is not compared, since other sessions loaded the machine. The duration of the CI is in the pull request.
+
+Measured on 2026-12-08, with Node.js 26.14.0.
+
+| Figure                             | Before (`74ff3b2`)  | After               |
+| ---------------------------------- | ------------------- | ------------------- |
+| Unit and component tests           | 6,125, in 230 files | 6,144, in 230 files |
+| Processor time of the tests, local | 265 s               | 272 s               |
+| Packages in the lockfile           | 544                 | 538                 |
+| `pnpm audit` advisories            | 0                   | 0                   |
+
+On 2026-12-08, a pnpm of another version switches again to the one of `packageManager`, now that the dependency graph of GitHub reads a lockfile of two YAML documents ([#353](https://github.com/AIssoufi/issoufi.fr/issues/353)): `pmOnFail: ignore` goes, and `pnpm-lock.yaml` gets a first document that pins pnpm 12.15.0. The dependency graph of the branch lists the same packages as the one of `develop`. The CI runs the same pnpm as before. The time of a clean install is not compared, since other sessions loaded the machine.
+
+Measured on 2026-12-08, with Node.js 26.14.0 and pnpm 12.26.0 on the machine.
+
+| Figure                           | Before (`2dccae6`) | After   |
+| -------------------------------- | ------------------ | ------- |
+| Documents in `pnpm-lock.yaml`    | 1                  | 2       |
+| Packages in the dependency graph | 536                | 536     |
+| pnpm that runs the install       | 12.26.0            | 12.15.0 |
+| `pnpm audit` advisories          | 0                  | 0       |
+
+Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md), [0028](decisions/0028-jsx-a11y-fork.md), [0029](decisions/0029-styled-components-without-xstyled-transform.md), [0030](decisions/0030-jsdom-31.md), [0031](decisions/0031-pnpm-switches-to-pinned-version.md).

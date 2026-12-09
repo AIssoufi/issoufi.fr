@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { LANGUAGES } from '../src/i18n/constants.ts';
 import { PAGES } from '../src/utils/pages.ts';
-import { SECURITY_HEADERS } from '../vite/constants.ts';
+import { SECURITY_HEADERS } from '../vite/constants/headers.ts';
 import { PAGE_SELECTOR } from './constants.ts';
 import { waitForPageContent } from './loading.ts';
 import { watchPolicyViolations } from './securityPolicy.ts';

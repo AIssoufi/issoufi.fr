@@ -9,7 +9,7 @@ const ARROW = '↓';
 /** Props of {@link EarlierJobsToggle}. */
 interface EarlierJobsToggleProps {
   /**
-   * Number of the earlier jobs, which the text gives ("Voir les 3 expériences précédentes").
+   * Number of the earlier jobs, which the text gives ("Voir les 3 précédentes").
    * Nothing is rendered without a whole number above 0.
    */
   count?: number;
@@ -26,7 +26,7 @@ interface EarlierJobsToggleProps {
 
 /**
  * Button under the jobs of the experiences section that shows the earlier ones in their list, then
- * hides them again: "Voir les 3 expériences précédentes" with a down arrow, then "Masquer" with an
+ * hides them again: "Voir les 3 précédentes" with a down arrow, then "Masquer" with an
  * up arrow. Screen readers hear whether the jobs show (`aria-expanded`). It never shows without
  * JavaScript, which shows every job.
  *

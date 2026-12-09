@@ -13,12 +13,6 @@ export const listStyleRules = () =>
   );
 
 /**
- * A selector without the spaces around its `>`, `+` and `~` combinators, which the CSSOM keeps as
- * styled-components writes them (`.a >svg`), so that two ways of writing it compare equal.
- */
-const normalizeSelector = selector => selector.trim().replace(/\s*([>+~])\s*/g, '$1');
-
-/**
  * The selectors of a selector list, split at its commas, but not at those of a function inside a
  * selector, such as `:is(.a, .b)`.
  */
@@ -38,8 +32,9 @@ const splitSelectorList = selectorList => {
 /**
  * Value that the generated CSS declares for a property on one of the element's classes, or on one
  * of its pseudo-elements, states or children, outside any media query or inside the given one;
- * the last declaration wins. Used by the tests, since jsdom's computed styles ignore media
- * queries, pseudo-elements and states such as `:focus-visible`.
+ * the last declaration wins. Used by the tests, since jsdom computes the styles of one screen
+ * only, 1024 by 768 pixels with a pointer that hovers and no preference, and of no element under
+ * the pointer (`:hover`).
  *
  * @param {object} params
  * @param {Element} [params.element] - Element whose classes hold the declaration.
@@ -48,8 +43,9 @@ const splitSelectorList = selectorList => {
  * `''` for the rules outside any media query.
  * @param {string} [params.pseudo] - What follows the class in the selector of the rules to read:
  * pseudo-classes, a pseudo-element or a child, such as `::after`, `:focus-visible::after` or
- * `:hover > svg`, written with or without spaces around the combinator; `''` for the rules of the
- * element itself. A rule whose selector list holds it among others counts too.
+ * `:hover > svg`, written with or without spaces around the combinator, and with single or double
+ * quotes around the value of an attribute, such as `[aria-pressed='true']`; `''` for the rules of
+ * the element itself. A rule whose selector list holds it among others counts too.
  * @returns {string} The value as the CSSOM serializes it, like a browser: a length of `0` becomes
  * `0px`, and `calc(24px - 5px)` becomes `calc(19px)` (see {@link serializeCssValue}). `''` when no
  * rule declares it, when the element is missing, or when `property` or `pseudo` is not a string.
@@ -64,14 +60,16 @@ export const declaredStyle = ({ element, property, media = '', pseudo = '' } = {
   const areSelectorPartsStrings = typeof property === 'string' && typeof pseudo === 'string';
   if (!hasClasses || !areSelectorPartsStrings) return '';
 
-  const classSelectors = [...element.classList].map(className =>
-    normalizeSelector(`.${className}${pseudo}`),
-  );
+  // Written as the CSSOM writes the rules, a space around each combinator and an attribute value
+  // in double quotes: a selector that the CSSOM refuses selects no rule
+  const classSelectors = [...element.classList]
+    .map(className => serializeSelector(`.${className}${pseudo}`))
+    .filter(Boolean);
   const isRuleOfElement = entry => {
     const isInMedia = entry.media === media;
     // The @keyframes rules have no selector
     const selectorList = entry.rule.selectorText ?? '';
-    const ruleSelectors = splitSelectorList(selectorList).map(normalizeSelector);
+    const ruleSelectors = splitSelectorList(selectorList).map(selector => selector.trim());
     return isInMedia && ruleSelectors.some(selector => classSelectors.includes(selector));
   };
   const values = listStyleRules()
@@ -126,6 +124,35 @@ export const serializeCssValue = ({ property, value } = {}) => {
   const { style } = document.createElement('div');
   style.setProperty(property, value);
   return style.getPropertyValue(property);
+};
+
+/** Finds a brace, which would end the rule that {@link serializeSelector} builds. */
+const BRACE_PATTERN = /[{}]/;
+
+/**
+ * A selector list as the CSSOM serializes it, so that a test can find a rule by the selectors that
+ * the styles write: like a browser, the CSSOM leaves out the `*` before a pseudo-element
+ * (`*::before` becomes `::before`), writes the value of an attribute in double quotes, and puts a
+ * space around each combinator and after each comma.
+ *
+ * @param {unknown} selector - Selector or selector list as the styles write it, such as
+ * `section[tabindex='-1']:focus`.
+ * @returns {string} `''` for an invalid selector, and for a value that is not a string or that
+ * holds a brace.
+ *
+ * @example
+ * serializeSelector('*, *::before, *::after'); // '*, ::before, ::after'
+ * serializeSelector("h1[tabindex='-1']:focus"); // 'h1[tabindex="-1"]:focus'
+ */
+export const serializeSelector = selector => {
+  const isSelectorText = typeof selector === 'string' && !BRACE_PATTERN.test(selector);
+  if (!isSelectorText) return '';
+
+  const sheet = new CSSStyleSheet();
+  // Unlike insertRule, which src/setupTests.ts guards, replaceSync drops an invalid rule silently
+  sheet.replaceSync(`${selector} {}`);
+  const [rule] = sheet.cssRules;
+  return rule instanceof CSSStyleRule ? rule.selectorText : '';
 };
 
 /** An `rgb()` or `rgba()` color, its channels separated by commas or spaces, alpha in % or not. */

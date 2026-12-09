@@ -1,13 +1,11 @@
 // @ts-check
+import { COMMIT_LOG_SEPARATOR, DEVELOP_BRANCH, MAIN_BRANCH } from '../constants/git.mjs';
 import {
-  CI_WORKFLOW_FILE,
-  COMMIT_LOG_SEPARATOR,
   DEFAULT_GITHUB_SERVER_URL,
-  DEVELOP_BRANCH,
-  MAIN_BRANCH,
   REPOSITORY_PATTERN,
   TRAILING_SLASH_PATTERN,
-} from '../constants.mjs';
+} from '../constants/github-api.mjs';
+import { CI_WORKFLOW_FILE } from '../constants/workflow-runs.mjs';
 import { isCommitSha, shortenSha } from './commit-sha.mjs';
 import { toList } from './lists.mjs';
 

@@ -1,17 +1,15 @@
 // @ts-check
-import { GITHUB_DIR } from '../constants.mjs';
 import {
   DEFAULT_PLAYWRIGHT_DISTRIBUTION,
-  IMAGE_KEY,
-  LOCKFILE_IMPORTERS_LINE,
   OCI_IMAGE_INDEX_MEDIA_TYPE,
   PLAYWRIGHT_IMAGE_DOCS,
   PLAYWRIGHT_IMAGE_PATTERN,
   PLAYWRIGHT_IMAGE_PREFIX,
   PLAYWRIGHT_MANIFESTS_URL,
   PLAYWRIGHT_PACKAGE,
-  PNPM_LOCKFILE,
-} from './constants.mjs';
+} from '../constants/playwright-image.mjs';
+import { LOCKFILE_IMPORTERS_LINE, PNPM_LOCKFILE } from '../constants/pnpm-lockfile.mjs';
+import { GITHUB_DIR, IMAGE_KEY } from '../constants/workflows.mjs';
 import { findKeyLines } from './yaml.mjs';
 
 /**

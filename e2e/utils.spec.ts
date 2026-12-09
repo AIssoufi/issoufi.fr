@@ -12,6 +12,7 @@ import {
   isGoogleHost,
   isGoogleUrl,
   isSecurityPolicyMessage,
+  lacksDevToolsProtocol,
 } from './utils.ts';
 
 describe('getCheckedRoutes', () => {
@@ -514,5 +515,24 @@ describe('getScreenCenter', () => {
     ])('returns null for the size %j', viewport => {
       expect(getScreenCenter(viewport as never)).toBeNull();
     });
+  });
+});
+
+describe('lacksDevToolsProtocol', () => {
+  it('finds the DevTools protocol in Chromium', () => {
+    expect(lacksDevToolsProtocol('chromium')).toBe(false);
+  });
+
+  it.each(['webkit', 'firefox'])('finds none in %s', browserName => {
+    expect(lacksDevToolsProtocol(browserName)).toBe(true);
+  });
+
+  describe('edge cases', () => {
+    it.each([undefined, null, '', 'Chromium', ' chromium', 42])(
+      'finds none for the browser name %j',
+      browserName => {
+        expect(lacksDevToolsProtocol(browserName)).toBe(true);
+      },
+    );
   });
 });

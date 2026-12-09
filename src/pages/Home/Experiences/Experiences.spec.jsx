@@ -10,7 +10,7 @@ import Experiences from './Experiences.tsx';
 const EARLIER_JOB_COUNT = experiencesData.experiences.length - VISIBLE_JOB_COUNT;
 
 /** Name of the toggle while the earlier jobs are hidden. */
-const SHOW_NAME = `Voir les ${EARLIER_JOB_COUNT} expériences précédentes`;
+const SHOW_NAME = `Voir les ${EARLIER_JOB_COUNT} précédentes`;
 
 /** Cards of the section, in order, the folded ones too. */
 const getCards = () =>
@@ -56,7 +56,17 @@ describe('Experiences', () => {
     const [sewan, ...pastJobs] = getCards();
     expect(within(sewan).getByText('En poste')).toBeInTheDocument();
     expect(within(sewan).getByText('2021 à aujourd’hui')).toBeInTheDocument();
-    pastJobs.forEach(card => expect(within(card).queryByText('En poste')).not.toBeInTheDocument());
+    // Like Chromium and Safari, jsdom puts a space before a text hidden out of the flow
+    // (ISF-590-E1)
+    expect(within(sewan).getByRole('heading', { level: 3 })).toHaveAccessibleName(
+      'Sewan Groupe Développeur fullstack senior , en poste',
+    );
+    pastJobs.forEach(card => {
+      expect(within(card).queryByText('En poste')).not.toBeInTheDocument();
+      expect(
+        within(card).getByRole('heading', { level: 3, hidden: true }),
+      ).not.toHaveAccessibleName(/en poste/);
+    });
   });
 
   it('writes a period of several years, and the year alone of a job of one', () => {

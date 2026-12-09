@@ -9,15 +9,12 @@
 // Usage: GITHUB_EVENT_NAME=<schedule|workflow_dispatch> SCHEDULED=<true|false> \
 //   GITHUB_RUN_ID=<id> GITHUB_REPOSITORY=<owner/name> GITHUB_TOKEN=<token> \
 //   node scripts/ci/check-deploy-schedule.mjs
-import { DEPLOY_RUNS_PAGE_SIZE, DEPLOY_WORKFLOW_FILE } from './constants.mjs';
+import { DEPLOY_RUNS_PAGE_SIZE, DEPLOY_WORKFLOW_FILE } from './constants/schedule.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
 import { getErrorMessage } from './utils/errors.mjs';
-import {
-  fetchScheduledRuns,
-  getScheduleGapWarning,
-  getScheduleVerdict,
-  getTriggerGapWarning,
-} from './utils/schedule.mjs';
+import { getScheduleGapWarning, getTriggerGapWarning } from './utils/schedule-gap-warnings.mjs';
+import { getScheduleVerdict } from './utils/schedule-verdict.mjs';
+import { fetchScheduledRuns } from './utils/scheduled-runs.mjs';
 import { setStepOutput } from './utils/step-output.mjs';
 
 const eventName = process.env.GITHUB_EVENT_NAME;

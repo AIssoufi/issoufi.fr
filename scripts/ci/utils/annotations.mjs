@@ -5,7 +5,7 @@ import {
   WORKFLOW_COMMAND_ESCAPES,
   WORKFLOW_DATA_ESCAPE_PATTERN,
   WORKFLOW_PROPERTY_ESCAPE_PATTERN,
-} from '../constants.mjs';
+} from '../constants/annotations.mjs';
 
 /**
  * Level of an annotation, one of {@link ANNOTATION_LEVELS}.
@@ -29,7 +29,7 @@ import {
  * @returns {string} The encoded character, e.g. `%0A` for a line feed.
  */
 const escapeCharacter = character =>
-  WORKFLOW_COMMAND_ESCAPES[/** @type {keyof WORKFLOW_COMMAND_ESCAPES} */ (character)];
+  WORKFLOW_COMMAND_ESCAPES[/** @type {keyof typeof WORKFLOW_COMMAND_ESCAPES} */ (character)];
 
 /**
  * Tells whether a name can be written as is before the `=` of a property of an annotation.

@@ -3,7 +3,7 @@ import {
   CI_WORKFLOW_FILE,
   PULL_REQUEST_EVENT,
   PULL_REQUEST_WORKFLOW_FILES,
-} from '../constants.mjs';
+} from '../constants/workflow-runs.mjs';
 import { getErrorMessage } from './errors.mjs';
 import { isHeldRun } from './run-reading.mjs';
 import { approveRun, fetchLatestRun } from './run-requests.mjs';

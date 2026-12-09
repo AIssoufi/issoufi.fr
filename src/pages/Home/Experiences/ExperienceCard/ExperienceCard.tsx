@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import VisuallyHidden from '../../../../components/VisuallyHidden/index.ts';
 import { followPointer } from '../../../../utils/spotlight.ts';
 import { isNonBlankString } from '../../../../utils/strings.ts';
 import {
@@ -13,11 +14,15 @@ import {
   Title,
 } from './ExperienceCard.styled.ts';
 
+/** Dot between the company and the job in the title, which screen readers skip. */
+const TITLE_SEPARATOR = '·';
+
 /**
- * Dot between the company and the job in the title, which screen readers skip. The no-break space
- * before it keeps it at the end of the company, never at the start of a line.
+ * Space before the dot, which keeps it at the end of the company, never at the start of a line. It
+ * stays out of the hidden dot: Chromium leaves the plain space after a hidden element out of the
+ * name of the heading, which then glued the company to the job ("Sewan GroupeDéveloppeur").
  */
-const TITLE_SEPARATOR = '\u00a0·';
+const SPACE_BEFORE_SEPARATOR = '\u00a0';
 
 /** Props of {@link ExperienceCard}. */
 interface ExperienceCardProps {
@@ -31,7 +36,8 @@ interface ExperienceCardProps {
   period?: string;
   /**
    * Whether this is the current job: an accent border, its period in the main text color and an
-   * "En poste" badge on the right of its period.
+   * "En poste" badge on the right of its period. The badge sits out of the title, which ends with
+   * ", en poste" for screen readers only.
    * @default false
    */
   isCurrent?: boolean;
@@ -83,10 +89,12 @@ const ExperienceCard = ({
         {hasCompany && <Company>{company}</Company>}
         {hasSeparator && (
           <>
+            {SPACE_BEFORE_SEPARATOR}
             <span aria-hidden="true">{TITLE_SEPARATOR}</span>{' '}
           </>
         )}
         {title}
+        {isCurrent && <VisuallyHidden>{t('experiences.currentInTitle')}</VisuallyHidden>}
       </Title>
       {isNonBlankString(text) && <Text>{text}</Text>}
       <Technologies

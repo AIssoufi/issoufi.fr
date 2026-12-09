@@ -44,7 +44,7 @@ flowchart LR
 
 - A **master session** starts one session per ticket, by priority, and removes the finished worktrees.
 - A **ticket session** delivers its ticket in its own Git worktree: it checks the change in a browser, writes the tests, and merges its own pull request once the CI is green.
-- **Deviations**: what a session decides alone goes to `docs/deviations/`, where the designer answers it, so that no session waits.
+- **Deviations**: what a session decides alone becomes a GitHub issue labelled `deviation`, which the designer answers, so that no session waits.
 
 More in [AI workflow](docs/ai-workflow/README.md).
 

@@ -50,11 +50,21 @@
       ],
       "videos": [
         {
-          "url": "/fanal.mp4",
+          "url": "/fanal-1440.mp4",
+          "type": "video/mp4",
+          "media": "(min-width: 520px)"
+        },
+        {
+          "url": "/fanal-1440.webm",
+          "type": "video/webm",
+          "media": "(min-width: 520px)"
+        },
+        {
+          "url": "/fanal-960.mp4",
           "type": "video/mp4"
         },
         {
-          "url": "/fanal.webm",
+          "url": "/fanal-960.webm",
           "type": "video/webm"
         }
       ],

@@ -1,4 +1,4 @@
-import { ServerStyleSheet } from '@xstyled/styled-components';
+import { ServerStyleSheet } from 'styled-components';
 import { StrictMode } from 'react';
 import { prerender } from 'react-dom/static';
 

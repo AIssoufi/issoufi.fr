@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import { defineConfig, globalIgnores } from 'eslint/config';
@@ -47,9 +48,16 @@ export default defineConfig([
       tseslint.configs.recommended,
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
+      // The maintained fork of eslint-plugin-jsx-a11y, whose 6.10.2 accepts ESLint up to 9
+      jsxA11y.configs.recommended,
     ],
     languageOptions: {
       globals: globals.browser,
+    },
+    rules: {
+      // List gives its ul the role="list" that Safari drops from a list without bullets. The
+      // default exception of the rule, a nav with role="navigation", stays
+      'jsx-a11y-x/no-redundant-roles': ['error', { ul: ['list'] }],
     },
   },
   {
@@ -68,9 +76,15 @@ export default defineConfig([
         {
           paths: [
             {
-              name: 'styled-components',
+              name: '@xstyled/styled-components',
               message:
-                'Import styled, css, keyframes, th and the other styled-components APIs from @xstyled/styled-components.',
+                'Import styled, css, keyframes and the other styled-components APIs from styled-components, and th from @xstyled/system: the CSS value transform of @xstyled/styled-components adds 5.9 kB gzip to the initial load, and no style needs it (docs/decisions/0029-styled-components-without-xstyled-transform.md).',
+            },
+            {
+              name: 'styled-components',
+              importNames: ['default'],
+              message:
+                "Import { styled } from 'styled-components': the render at build time loads its CommonJS build in Node.js, whose default export is the whole module, so styled.a is undefined there.",
             },
           ],
           patterns: [
@@ -142,10 +156,5 @@ export default defineConfig([
         },
       ],
     },
-  },
-  {
-    // Augments the theme types of styled-components, which needs the module itself
-    files: ['src/theme/styled.d.ts'],
-    rules: { 'no-restricted-imports': 'off' },
   },
 ]);

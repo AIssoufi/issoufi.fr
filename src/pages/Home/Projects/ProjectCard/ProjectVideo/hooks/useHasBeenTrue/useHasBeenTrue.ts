@@ -16,7 +16,7 @@ interface UseHasBeenTrueParams {
  *
  * @example
  * const hasBeenOnScreen = useHasBeenTrue({ value: isOnScreen });
- * return hasBeenOnScreen && <video src="/fanal.mp4" />;
+ * return hasBeenOnScreen && <video src="/fanal-960.mp4" />;
  */
 export function useHasBeenTrue({ value }: UseHasBeenTrueParams = {}): boolean {
   const [hasBeenTrue, setHasBeenTrue] = useState(false);

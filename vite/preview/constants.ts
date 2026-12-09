@@ -1,6 +1,6 @@
 import type { CorsOptions } from 'vite';
 
-import { HEADERS_FILE_NAME, REDIRECTS_FILE_NAME } from '../constants.ts';
+import { HEADERS_FILE_NAME, REDIRECTS_FILE_NAME } from '../constants/files.ts';
 
 /**
  * CORS headers of `vite preview`, as Cloudflare Pages sends them: `Access-Control-Allow-Origin: *`

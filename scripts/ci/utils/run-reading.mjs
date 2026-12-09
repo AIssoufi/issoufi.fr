@@ -1,5 +1,8 @@
 // @ts-check
-import { RUN_ACTION_REQUIRED_CONCLUSION, RUN_COMPLETED_STATUS } from '../constants.mjs';
+import {
+  RUN_ACTION_REQUIRED_CONCLUSION,
+  RUN_COMPLETED_STATUS,
+} from '../constants/workflow-runs.mjs';
 import { isCommitSha } from './commit-sha.mjs';
 import { isPositiveInteger } from './numbers.mjs';
 

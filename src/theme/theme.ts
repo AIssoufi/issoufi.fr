@@ -74,8 +74,11 @@ const colors = {
    * the glow of the page, which a canvas blends without darkening it as `transparent` would.
    */
   ...alphaVariants({ name: 'accent', rgb: rgb.lime, opacities: [0, 6, 10, 70] as const }),
-  /** Background of the full-screen mobile menu, over the page. */
-  ...alphaVariants({ name: 'background', rgb: rgb.ink950, opacities: [96] as const }),
+  /**
+   * Background over a picture: of the pause button of a project video (72), and of the full-screen
+   * mobile menu over the page (96).
+   */
+  ...alphaVariants({ name: 'background', rgb: rgb.ink950, opacities: [72, 96] as const }),
   /**
    * Active or selected state in forced colors mode, which removes the backgrounds and the borders
    * that show it otherwise, such as the current section link.
@@ -106,7 +109,7 @@ const colors = {
 /**
  * Semantic design tokens of the site, following the xstyled theme conventions (`colors`,
  * `space`, `fontSizes`, `radii`…). Styled-components read them with the `th` helpers of
- * `@xstyled/styled-components`, e.g. `th.color('accent')` or `th.space(16)`. Every value comes
+ * `@xstyled/system`, e.g. `th.color('accent')` or `th.space(16)`. Every value comes
  * from the primitive scales of `tokens.ts`, which `theme.spec.jsx` checks; names describe roles.
  */
 export const theme = {
@@ -145,6 +148,10 @@ export const theme = {
     'location-dot': sizes[7],
     /** Side of the icon of the button that copies the email address of the contact section. */
     'copy-icon': sizes[14],
+    /** Side of the round button that pauses the video of a project, then plays it again. */
+    'video-button': sizes[32],
+    /** Side of the pause or play icon of that button. */
+    'video-button-icon': sizes[14],
     /**
      * Width of the slash between the two links of the language toggle, which the targets of the
      * links share: about three letters of its mono font, as ` / `.

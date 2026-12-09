@@ -8,7 +8,7 @@
 // Usage: node scripts/ci/check-action-pins.mjs
 import { readFileSync } from 'node:fs';
 
-import { GITHUB_DIR } from './constants.mjs';
+import { GITHUB_DIR } from './constants/workflows.mjs';
 import { describePinProblem, findUsesReferences } from './utils/action-pins.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
 import { describeImagePinProblem, findJobImages } from './utils/image-pins.mjs';

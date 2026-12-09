@@ -3,6 +3,9 @@ import { holdsFunctionSource, logDroppedCssRules } from './cssRuleGuard.ts';
 /** A rule as styled-components writes it for a `th` helper interpolated outside a `css` block. */
 const FUNCTION_SOURCE_RULE = '.a:hover background-color:(props) => getValue(props){}';
 
+/** A valid rule whose declaration holds the source of a function, which jsdom drops alone. */
+const FUNCTION_SOURCE_DECLARATION_RULE = '.a { background-color: (props) => getValue(props); }';
+
 /** A rule that browsers keep. */
 const VALID_RULE = '.a { transition-timing-function: ease; }';
 
@@ -99,13 +102,33 @@ describe('logDroppedCssRules', () => {
     ]);
   });
 
-  it('guards the style sheets of every test, through src/setupTests.ts', () => {
-    const style = document.createElement('style');
-    document.head.append(style);
+  describe('through src/setupTests.ts, in every test', () => {
+    let style: HTMLStyleElement;
 
-    style.sheet?.insertRule(FUNCTION_SOURCE_RULE);
-    style.remove();
+    beforeEach(() => {
+      style = document.createElement('style');
+      document.head.append(style);
+    });
 
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('source of a function'));
+    afterEach(() => {
+      style.remove();
+    });
+
+    it('logs a rule whose declaration holds the source of a function, which jsdom keeps', () => {
+      style.sheet?.insertRule(FUNCTION_SOURCE_DECLARATION_RULE);
+
+      expect(style.sheet?.cssRules).toHaveLength(1);
+      expect(console.error).toHaveBeenCalledWith(expect.stringContaining('source of a function'));
+    });
+
+    it('logs a rule whose selector holds the source of a function, which jsdom refuses', () => {
+      expect(() => style.sheet?.insertRule(FUNCTION_SOURCE_RULE)).toThrow(DOMException);
+
+      expect(style.sheet?.cssRules).toHaveLength(0);
+      expect(console.error).toHaveBeenCalledWith(
+        expect.stringContaining('refused by the CSSOM'),
+        expect.any(DOMException),
+      );
+    });
   });
 });

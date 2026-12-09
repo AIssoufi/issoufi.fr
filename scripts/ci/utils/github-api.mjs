@@ -6,7 +6,7 @@ import {
   GITHUB_API_VERSION,
   REPOSITORY_PATTERN,
   TRAILING_SLASH_PATTERN,
-} from '../constants.mjs';
+} from '../constants/github-api.mjs';
 
 /**
  * Parameters of {@link getRepositoryApiUrl}.

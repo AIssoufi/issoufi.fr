@@ -1,4 +1,4 @@
-import styled from '@xstyled/styled-components';
+import { styled } from 'styled-components';
 import { render } from '@testing-library/react';
 
 import { declaredStyle, mediaDeclaringStyle, serializeCssValue } from '../styleTestUtils.js';
@@ -28,6 +28,13 @@ const transition = ({ card, isHovered = false }) =>
     property: 'transition',
     ...(isHovered && { pseudo: ':hover', media: TILT_MEDIA }),
   });
+
+/**
+ * Transitions of a `transition` list, split at its commas but not at those of a `cubic-bezier()`,
+ * so that a test compares each one whole: `border-color 0.2s`, as the CSSOM writes
+ * `border-color 0.2s ease`, is also the start of `border-color 0.2s linear`.
+ */
+const splitTransitions = list => list.split(/,(?![^(]*\))/).map(item => item.trim());
 
 describe('pointerTilt', () => {
   it('leaves the element flat until a pointer hovers it', () => {
@@ -76,9 +83,12 @@ describe('pointerTilt', () => {
 
   it('keeps the transition of the border color, which a card changes under a pointer', () => {
     const card = renderCard();
-    const borderTransition = `border-color ${theme.durations.base} ${theme.timingFunctions.standard}`;
+    const borderTransition = serializeCssValue({
+      property: 'transition',
+      value: `border-color ${theme.durations.base} ${theme.timingFunctions.standard}`,
+    });
 
-    expect(transition({ card })).toContain(borderTransition);
-    expect(transition({ card, isHovered: true })).toContain(borderTransition);
+    expect(splitTransitions(transition({ card }))).toContain(borderTransition);
+    expect(splitTransitions(transition({ card, isHovered: true }))).toContain(borderTransition);
   });
 });

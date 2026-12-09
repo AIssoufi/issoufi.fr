@@ -1,4 +1,5 @@
-import styled, { css, th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { css, styled } from 'styled-components';
 import { Link } from 'react-router';
 
 import { HOVER_POINTER_QUERY } from '../../../theme/constants.ts';

@@ -84,6 +84,7 @@ export const enApp = {
   },
   experiences: {
     current: 'Current',
+    currentInTitle: ', current',
     period: '{{start}} to {{end}}',
     periodToNow: '{{start}} to present',
     technologies: 'Technologies',
@@ -129,13 +130,19 @@ export const enApp = {
     designSystem: 'Design system',
     api: 'API',
     technologies: 'Technologies',
+    video: {
+      pause: 'Pause the {{name}} video',
+      play: 'Play the {{name}} video',
+      pauseUnnamed: 'Pause the video',
+      playUnnamed: 'Play the video',
+    },
     filters: {
       label: 'Filter the projects',
       all: 'All',
       designSystem: 'Design system',
       api: 'API',
-      count_one: '{{count}} project',
-      count_other: '{{count}} projects',
+      count_one: ', {{count}} project',
+      count_other: ', {{count}} projects',
     },
     names: {
       fanal: 'Fanal',

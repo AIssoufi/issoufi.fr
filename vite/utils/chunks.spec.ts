@@ -1,4 +1,4 @@
-import { FALLBACK_CHUNK_NAME } from '../constants.ts';
+import { FALLBACK_CHUNK_NAME } from '../constants/chunks.ts';
 import { getChunkName, getPageChunkFile, getPageChunkFiles } from './chunks.ts';
 
 describe('getChunkName', () => {

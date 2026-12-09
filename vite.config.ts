@@ -28,16 +28,12 @@ import {
   renderWebManifest,
   WEB_MANIFEST_MEDIA_TYPE,
 } from './src/utils/webManifest.ts';
-import {
-  ALL_ENV_VARIABLES_PREFIX,
-  ASSETS_DIR,
-  BUILD_TARGET,
-  CODE_SPLITTING_GROUPS,
-  FONT_FACES_PLUGIN_NAME,
-  HEADERS_FILE_NAME,
-  PAGE_META_PLUGIN_NAME,
-  SECURITY_HEADERS,
-} from './vite/constants.ts';
+import { CODE_SPLITTING_GROUPS } from './vite/constants/chunks.ts';
+import { ASSETS_DIR, HEADERS_FILE_NAME } from './vite/constants/files.ts';
+import { SECURITY_HEADERS } from './vite/constants/headers.ts';
+import { FONT_FACES_PLUGIN_NAME, PAGE_META_PLUGIN_NAME } from './vite/constants/plugins.ts';
+import { ALL_ENV_VARIABLES_PREFIX } from './vite/constants/ports.ts';
+import { BUILD_TARGET } from './vite/constants/targets.ts';
 import { PREVIEW_CORS } from './vite/preview/constants.ts';
 import { cacheHeaders, cloudflareRoutes, notFoundPages } from './vite/preview/plugins.ts';
 import { minifyStyledCss, styledComponentIds } from './vite/prerender/plugins.ts';
@@ -393,15 +389,14 @@ export default defineConfig(({ mode }) => {
       // that made the tests several times slower since jsdom 29
       env: { SC_DISABLE_SPEEDY: 'false' },
       // Vite resolves styled-components to its browser build, as in the app, instead of Node.js
-      // loading its server build, whose createGlobalStyle injects nothing in jsdom in 6.5. xstyled
-      // goes through Vite too, so that the app and xstyled share one copy of styled-components
+      // loading its server build, whose createGlobalStyle injects nothing in jsdom in 6.5
       alias: [
         {
           find: /^styled-components$/,
           replacement: 'styled-components/dist/styled-components.browser.esm.js',
         },
       ],
-      server: { deps: { inline: ['styled-components', '@xstyled/styled-components'] } },
+      server: { deps: { inline: ['styled-components'] } },
       coverage: {
         provider: 'v8',
         // The helpers of the scripts and of the browser tests are measured, not the scripts and the

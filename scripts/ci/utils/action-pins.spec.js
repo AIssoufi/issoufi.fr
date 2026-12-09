@@ -1,6 +1,6 @@
 import { describePinProblem, findUsesReferences } from './action-pins.mjs';
+import { SHA } from './testUtils.js';
 
-const SHA = '58ff9ea0c3f4e1b2a9d8c7b6a5f4e3d2c1b0a9f8';
 const DIGEST = 'f2a5f9e1c3d4b5a6978877665544332211009988aabbccddeeff001122334455';
 
 describe('findUsesReferences', () => {

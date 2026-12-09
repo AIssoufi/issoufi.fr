@@ -7,6 +7,7 @@ import { isPublicFile } from '../../../publicFileTestUtils.ts';
 import { declaredStyle } from '../../../styleTestUtils.js';
 import projectsData from './.data/projects.json';
 import { PROJECT_LIST_ID } from './constants.ts';
+import { VIDEO_TYPES } from './ProjectCard/ProjectVideo/constants.ts';
 import { getVideoSources } from './ProjectCard/ProjectVideo/utils.ts';
 import Projects from './Projects.tsx';
 
@@ -20,8 +21,11 @@ const PROJECT_VIDEO_MAX_BYTES = 520_000;
 const getProjectNames = () =>
   screen.getAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
 
-/** The filter button whose name starts with a label, such as `API`. */
-const getFilter = label => screen.getByRole('button', { name: new RegExp(`^${label} \\d`) });
+/**
+ * The filter button whose name starts with a label, such as `API`. Like Chromium and Safari, jsdom
+ * puts a space before the count, a text hidden out of the flow (ISF-590-E1): `API , 2 projets`.
+ */
+const getFilter = label => screen.getByRole('button', { name: new RegExp(`^${label} , \\d`) });
 
 /** Card of a project, the item of the list that holds the heading of its name. */
 const getCardOf = name => screen.getByRole('heading', { level: 3, name }).closest('li');
@@ -68,7 +72,8 @@ describe('Projects', () => {
       getVideoSources(videos).map(({ url }) => url),
     );
 
-    expect(videoUrls.map(urls => urls.length)).toEqual([2, 0, 2, 2, 2]);
+    // The Fanal card gives a sharper video to the screens of 520 px and wider
+    expect(videoUrls.map(urls => urls.length)).toEqual([4, 0, 2, 2, 2]);
     videoUrls.flat().forEach(url => {
       expect(url).toMatch(/^\/[^/]+\.(?:mp4|webm)$/);
       expect(isPublicFile(url), url).toBe(true);
@@ -77,6 +82,20 @@ describe('Projects', () => {
     projectsData.projects.forEach(({ videos = [] }) => {
       expect(getVideoSources(videos)).toHaveLength(videos.length);
     });
+  });
+
+  it('gives every screen a file of each format of a video, after those for some screens', () => {
+    projectsData.projects
+      .map(({ videos }) => getVideoSources(videos))
+      .filter(sources => sources.length > 0)
+      .forEach(sources => {
+        const firstForEveryScreen = sources.findIndex(({ media }) => media === undefined);
+        const forEveryScreen = sources.slice(firstForEveryScreen);
+
+        expect(firstForEveryScreen).toBeGreaterThanOrEqual(0);
+        expect(forEveryScreen.every(({ media }) => media === undefined)).toBe(true);
+        expect(forEveryScreen.map(({ type }) => type)).toEqual([...VIDEO_TYPES]);
+      });
   });
 
   it('keeps each video file light', () => {
@@ -148,7 +167,7 @@ describe('Projects', () => {
       within(group)
         .getAllByRole('button')
         .map(({ textContent }) => textContent),
-    ).toEqual(['Tout 5 projets5', 'Design system 1 projet1', 'API 2 projets2']);
+    ).toEqual(['Tout, 5 projets5', 'Design system, 1 projet1', 'API, 2 projets2']);
     expect(getFilter('Tout')).toHaveAttribute('aria-pressed', 'true');
     expect(getFilter('API')).toHaveAttribute('aria-controls', PROJECT_LIST_ID);
     expect(document.getElementById(PROJECT_LIST_ID)).toContainElement(getCardOf('Fanal'));
@@ -183,8 +202,8 @@ describe('Projects', () => {
 
     fireEvent.click(getFilter('Design system'));
 
-    expect(getFilter('Tout')).toHaveAccessibleName('Tout 5 projets');
-    expect(getFilter('API')).toHaveAccessibleName('API 2 projets');
+    expect(getFilter('Tout')).toHaveAccessibleName('Tout , 5 projets');
+    expect(getFilter('API')).toHaveAccessibleName('API , 2 projets');
   });
 
   it('writes its texts in English', async () => {

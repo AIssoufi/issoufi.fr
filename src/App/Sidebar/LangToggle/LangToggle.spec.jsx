@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ThemeProvider } from '@xstyled/styled-components';
+import { ThemeProvider } from 'styled-components';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter, useLocation } from 'react-router';
 
@@ -265,7 +265,7 @@ describe('LangToggle', () => {
   it('underlines the language of the URL in the accent, which forced colors mode keeps', () => {
     renderAt('/en/');
 
-    expect(declaredStyle({ element: getEnglishLink(), property: 'text-decoration' })).toBe(
+    expect(declaredStyle({ element: getEnglishLink(), property: 'text-decoration-line' })).toBe(
       'underline',
     );
     expect(declaredStyle({ element: getEnglishLink(), property: 'text-decoration-color' })).toBe(

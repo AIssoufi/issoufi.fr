@@ -1,4 +1,5 @@
-import styled, { th } from '@xstyled/styled-components';
+import { th } from '@xstyled/system';
+import { styled } from 'styled-components';
 
 import Actions from './Actions/index.ts';
 import Identity from './Identity/index.ts';

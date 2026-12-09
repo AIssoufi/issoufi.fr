@@ -1,5 +1,5 @@
 import { SITEMAP_FILE_NAME } from '../../src/utils/sitemap.ts';
-import { HEADERS_FILE_NAME, REDIRECTS_FILE_NAME, ROBOTS_FILE_NAME } from '../constants.ts';
+import { HEADERS_FILE_NAME, REDIRECTS_FILE_NAME, ROBOTS_FILE_NAME } from '../constants/files.ts';
 
 /**
  * Folder of the standalone build, next to `dist`: the site in one HTML file that a visitor opens

@@ -55,7 +55,8 @@ export const hasUnresolvedValue = markup =>
  */
 export const toDataUrl = ({ content, fileName }) => {
   const extension = extname(fileName).toLowerCase();
-  const mediaType = DATA_URL_MEDIA_TYPES[/** @type {keyof DATA_URL_MEDIA_TYPES} */ (extension)];
+  const mediaType =
+    DATA_URL_MEDIA_TYPES[/** @type {keyof typeof DATA_URL_MEDIA_TYPES} */ (extension)];
   if (!mediaType) throw new RangeError(`Unknown file type: ${fileName}`);
 
   return `data:${mediaType};base64,${content.toString('base64')}`;
