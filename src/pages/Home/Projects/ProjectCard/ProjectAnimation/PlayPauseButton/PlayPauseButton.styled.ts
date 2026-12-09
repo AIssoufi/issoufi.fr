@@ -4,7 +4,7 @@ import { styled } from 'styled-components';
 import { HOVER_POINTER_QUERY } from '../../../../../../theme/constants.ts';
 import { fingerTarget } from '../../../../../../theme/targets.styled.ts';
 
-/* A round button in the bottom right corner of the screenshot, over the video, on a translucent
+/* A round button in the bottom right corner of the screenshot, over the animation, on a translucent
    dark fill. Smaller than a finger target: an invisible box catches the taps around it. Always
    visible on a touch screen; under a pointer that hovers, it shows while the card around it, the
    list item, is hovered, and while it has the keyboard focus, which reaches it invisible too */
@@ -15,8 +15,8 @@ export const Button = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: ${th.size('video-button')};
-  height: ${th.size('video-button')};
+  width: ${th.size('animation-button')};
+  height: ${th.size('animation-button')};
   padding: 0;
   border: ${th.borderWidth('thin')} solid ${th.color('border-control')};
   border-radius: 50%;
@@ -43,8 +43,8 @@ export const Button = styled.button`
 
   /* The icon is filled with the color of the text, in forced colors mode too */
   svg {
-    width: ${th.size('video-button-icon')};
-    height: ${th.size('video-button-icon')};
+    width: ${th.size('animation-button-icon')};
+    height: ${th.size('animation-button-icon')};
     fill: currentColor;
     stroke: none;
   }

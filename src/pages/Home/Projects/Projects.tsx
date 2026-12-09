@@ -41,7 +41,7 @@ const Projects = () => {
             description={descriptionKey && t(`projects.descriptions.${descriptionKey}`)}
             featured={project.featured}
             thumbnails={project.thumbnails}
-            videos={project.videos}
+            animations={project.animations}
             url={project.url}
             githubUrl={project.githubUrl}
             designSystemUrl={project.designSystemUrl}

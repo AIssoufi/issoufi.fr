@@ -1,4 +1,10 @@
-import { isPublicFile, readPublicWebpSize, readWebpSize } from './publicFileTestUtils.ts';
+import {
+  isPublicFile,
+  readAvifSequenceSize,
+  readPublicAvifSequenceSize,
+  readPublicWebpSize,
+  readWebpSize,
+} from './publicFileTestUtils.ts';
 
 /** Bytes of a text of single-byte characters, such as a RIFF signature. */
 const textBytes = (text: string) => [...text].map(character => character.charCodeAt(0));
@@ -129,6 +135,130 @@ describe('readPublicWebpSize', () => {
     'reads no size from %j, which names no file of public/',
     url => {
       expect(readPublicWebpSize(url)).toBeNull();
+    },
+  );
+});
+
+/** Parameters of {@link avifHeader}. */
+interface AvifHeaderParams {
+  /** Brands of the file type box, the major one first. @default ['avis', 'avif'] */
+  brands?: string[];
+  /** Width and height of the images, which an `ispe` box gives. @default [1440, 900] */
+  extents?: [number, number] | null;
+  /** Type of the first box. @default 'ftyp' */
+  boxType?: string;
+}
+
+/** Number written on 4 bytes, the highest first, as AVIF writes the sizes. */
+const bigEndianBytes = (value: number) => [
+  Math.floor(value / 2 ** 24) % 256,
+  Math.floor(value / 2 ** 16) % 256,
+  Math.floor(value / 2 ** 8) % 256,
+  value % 256,
+];
+
+/**
+ * Header of an AVIF file: a file type box with its brands, then a meta box with an `ispe` box of
+ * the size of its images, unless `extents` is `null`.
+ */
+const avifHeader = ({
+  brands = ['avis', 'avif'],
+  extents = [1440, 900],
+  boxType = 'ftyp',
+}: AvifHeaderParams = {}) => {
+  const [majorBrand = 'avis', ...compatibleBrands] = brands;
+  const fileTypeBox = [
+    ...textBytes(boxType),
+    ...textBytes(majorBrand),
+    0,
+    0,
+    0,
+    0,
+    ...compatibleBrands.flatMap(textBytes),
+  ];
+  // Each box starts with its size, then its type, and these two with their version and flags
+  const extentsBox = extents
+    ? [...textBytes('ispe'), 0, 0, 0, 0, ...extents.flatMap(bigEndianBytes)]
+    : [];
+  const sizedExtentsBox = extents ? [...bigEndianBytes(extentsBox.length + 4), ...extentsBox] : [];
+  const metaBox = [...textBytes('meta'), 0, 0, 0, 0, ...sizedExtentsBox];
+  return Uint8Array.from([
+    ...bigEndianBytes(fileTypeBox.length + 4),
+    ...fileTypeBox,
+    ...bigEndianBytes(metaBox.length + 4),
+    ...metaBox,
+  ]);
+};
+
+describe('readAvifSequenceSize', () => {
+  it('reads the size of the images of an AVIF image sequence', () => {
+    expect(readAvifSequenceSize(avifHeader())).toEqual({ width: 1440, height: 900 });
+  });
+
+  it('reads sizes over 16 bits, on 4 bytes', () => {
+    expect(readAvifSequenceSize(avifHeader({ extents: [70_000, 65_536] }))).toEqual({
+      width: 70_000,
+      height: 65_536,
+    });
+  });
+
+  it('reads a sequence named by a compatible brand only', () => {
+    expect(readAvifSequenceSize(avifHeader({ brands: ['avif', 'mif1', 'avis'] }))).toEqual({
+      width: 1440,
+      height: 900,
+    });
+  });
+
+  it('reads a Buffer, as readFileSync returns it', () => {
+    expect(readAvifSequenceSize(Buffer.from(avifHeader()))).toEqual({ width: 1440, height: 900 });
+  });
+
+  it('reads no size from a still AVIF image, whose brands name no sequence', () => {
+    expect(readAvifSequenceSize(avifHeader({ brands: ['avif', 'mif1'] }))).toBeNull();
+  });
+
+  it('reads no size from a file that does not start with a file type box', () => {
+    expect(readAvifSequenceSize(avifHeader({ boxType: 'free' }))).toBeNull();
+  });
+
+  it('reads no size from a sequence without an ispe box', () => {
+    expect(readAvifSequenceSize(avifHeader({ extents: null }))).toBeNull();
+  });
+
+  it('reads no size from a file cut inside its ispe box', () => {
+    const header = avifHeader();
+
+    expect(readAvifSequenceSize(header.subarray(0, header.length - 1))).toBeNull();
+  });
+
+  it('reads no size from a file shorter than a file type box', () => {
+    expect(readAvifSequenceSize(avifHeader().subarray(0, 15))).toBeNull();
+  });
+
+  it.each([
+    ['nothing', undefined],
+    ['null', null],
+    ['a string', 'ftypavis'],
+    ['an array of numbers', [...avifHeader()]],
+    ['an array of 16-bit numbers', new Uint16Array(64)],
+  ])('reads no size from %s', (_, value) => {
+    expect(readAvifSequenceSize(value)).toBeNull();
+  });
+});
+
+describe('readPublicAvifSequenceSize', () => {
+  it('reads the size of an animated AVIF image of public/', () => {
+    expect(readPublicAvifSequenceSize('/calculator.avif')).toEqual({ width: 960, height: 600 });
+  });
+
+  it('reads no size from a file of public/ that is not an animated AVIF image', () => {
+    expect(readPublicAvifSequenceSize('/chess-480.webp')).toBeNull();
+  });
+
+  it.each(['/missing.avif', 'calculator.avif', '/../package.json', '', undefined, 42])(
+    'reads no size from %j, which names no file of public/',
+    url => {
+      expect(readPublicAvifSequenceSize(url)).toBeNull();
     },
   );
 });

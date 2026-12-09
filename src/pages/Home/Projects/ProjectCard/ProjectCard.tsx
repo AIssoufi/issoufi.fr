@@ -6,7 +6,7 @@ import VisuallyHidden from '../../../../components/VisuallyHidden/index.ts';
 import { followPointer } from '../../../../utils/spotlight.ts';
 import { isNonBlankString } from '../../../../utils/strings.ts';
 import { FEATURED_THUMBNAIL_SIZES, THUMBNAIL_SIZES } from './constants.ts';
-import ProjectVideo from './ProjectVideo/index.ts';
+import ProjectAnimation from './ProjectAnimation/index.ts';
 import {
   Actions,
   Body,
@@ -46,11 +46,11 @@ interface ProjectCardProps {
    */
   thumbnails?: unknown;
   /**
-   * Files of the looping video of the project, as `.data/projects.json` gives them (see
-   * `getVideoSources`), which plays over the screenshot while the card is on the screen. No video
-   * without a screenshot, which stays under it as its poster.
+   * Files of the looping animation of the project, as `.data/projects.json` gives them (see
+   * `getAnimationSources`), which shows over the screenshot once the card is on the screen. No
+   * animation without a screenshot, which stays under it.
    */
-  videos?: unknown;
+  animations?: unknown;
   /** Address of the project online, which the primary button opens. No button without one. */
   url?: string;
   /** Address of the code of the project, which the GitHub button opens. No button without one. */
@@ -79,8 +79,9 @@ interface CardLink {
  * buttons that open the project, its code, its design system and its API in a new tab, each only
  * when it has an address. Screen readers read the name of the project in each button, which the
  * screen shows once, above them. The screenshot is a decoration, which they skip, and loads only
- * when the card nears the screen; a silent looping video may play over it while the card is on
- * the screen (see `ProjectVideo`). The border of the card lightens under a pointer that hovers it.
+ * when the card nears the screen; a silent looping animation may show over it once the card is
+ * on the screen (see `ProjectAnimation`). The border of the card lightens under a pointer that
+ * hovers it.
  */
 const ProjectCard = ({
   name,
@@ -88,7 +89,7 @@ const ProjectCard = ({
   description,
   featured = false,
   thumbnails,
-  videos,
+  animations,
   url,
   githubUrl,
   designSystemUrl,
@@ -125,8 +126,8 @@ const ProjectCard = ({
             width={thumbnail.width}
             height={thumbnail.height}
           />
-          <ProjectVideo
-            files={videos}
+          <ProjectAnimation
+            files={animations}
             name={name}
           />
         </ThumbnailBox>

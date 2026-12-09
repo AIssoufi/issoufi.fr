@@ -8,7 +8,7 @@
  *
  * @example
  * setReadyState('interactive');
- * render(<ProjectVideo files={FILES} />);
+ * render(<ProjectAnimation files={FILES} />);
  * setReadyState('complete');
  * act(() => window.dispatchEvent(new Event('load')));
  */
