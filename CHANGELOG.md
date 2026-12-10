@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.23.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.22.0...v1.23.0) (2026-12-09)
+
+
+### Features
+
+* **projects:** show the project animations as animated AVIF images ([2cc6eb3](https://github.com/AIssoufi/issoufi.fr/commit/2cc6eb330383fe2e452e59f1d4fe7497dda73f53))
+
+
+### Bug Fixes
+
+* **projects:** name the pause button of a project after its animation ([b159f80](https://github.com/AIssoufi/issoufi.fr/commit/b159f808ce43edf9d74ffe8bf957c4b9df43d9bd))
+
+
+### Performance
+
+* **projects:** compress the audio plugins WebM under 500 kB ([06af66b](https://github.com/AIssoufi/issoufi.fr/commit/06af66b452b015a8611d4f0a2e62f8ad6a62af8e))
+
 ## [1.22.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.21.0...v1.22.0) (2026-12-08)
 
 
