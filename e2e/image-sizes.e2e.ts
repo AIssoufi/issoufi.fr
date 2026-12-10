@@ -78,8 +78,8 @@ const measureThumbnails = async (page: Page): Promise<ShownThumbnail[]> => {
   return shownThumbnails;
 };
 
-// Reduced motion leaves out the videos that play over the screenshots on the screen, the tilt of
-// the cards and the smooth scroll, none of which changes the file that a thumbnail picks nor its
+// Reduced motion leaves out the animations that show over the screenshots on the screen, the tilt
+// of the cards and the smooth scroll, none of which changes the file that a thumbnail picks nor its
 // size. With them, Playwright at times waited past the timeout of the test for a thumbnail to be
 // stable before scrolling to it, 3 tests out of 320 in 20 runs, and the file ran twice as long
 test.use({ reducedMotion: 'reduce' });

@@ -3,19 +3,28 @@ import { statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import i18n from '../../../i18n/index.ts';
-import { isPublicFile } from '../../../publicFileTestUtils.ts';
+import { isPublicFile, readPublicAvifSequenceSize } from '../../../publicFileTestUtils.ts';
 import { declaredStyle } from '../../../styleTestUtils.js';
 import projectsData from './.data/projects.json';
 import { PROJECT_LIST_ID } from './constants.ts';
-import { VIDEO_TYPES } from './ProjectCard/ProjectVideo/constants.ts';
-import { getVideoSources } from './ProjectCard/ProjectVideo/utils.ts';
+import { getAnimationSources } from './ProjectCard/ProjectAnimation/utils.ts';
 import Projects from './Projects.tsx';
 
 /**
- * Most bytes of a file of a project video (`docs/assets.md`): the heaviest, the WebM of the audio
- * plugins, weighs 512 kB.
+ * Most bytes of a file of a project animation (`docs/assets.md`): the `LARGE_FILE_BYTES` above
+ * which `pnpm size` warns (`scripts/ci/constants/bundle.mjs`). The heaviest, the animation of the
+ * audio plugins, weighs 299 kB.
  */
-const PROJECT_VIDEO_MAX_BYTES = 520_000;
+const PROJECT_ANIMATION_MAX_BYTES = 500_000;
+
+/** Ratio of the width to the height of a project animation, the 16:10 of the screenshots. */
+const ANIMATION_RATIO = 16 / 10;
+
+/** URLs of the files of the animation of a project, those that its card keeps, in their order. */
+const getAnimationUrls = animations => {
+  const files = getAnimationSources(animations);
+  return files ? [...files.sources.map(({ url }) => url), files.src] : [];
+};
 
 /** Names of the projects, in the order of their cards. */
 const getProjectNames = () =>
@@ -67,45 +76,67 @@ describe('Projects', () => {
     expect(screen.getAllByRole('link', { name: /^API/ })).toHaveLength(2);
   });
 
-  it('gives a video to each project but the chess game, from files at the root of public/', () => {
-    const videoUrls = projectsData.projects.map(({ videos }) =>
-      getVideoSources(videos).map(({ url }) => url),
+  it('gives an animation to each project but the chess game, from files of public/', () => {
+    const animationUrls = projectsData.projects.map(({ animations }) =>
+      getAnimationUrls(animations),
     );
 
-    // The Fanal card gives a sharper video to the screens of 520 px and wider
-    expect(videoUrls.map(urls => urls.length)).toEqual([4, 0, 2, 2, 2]);
-    videoUrls.flat().forEach(url => {
-      expect(url).toMatch(/^\/[^/]+\.(?:mp4|webm)$/);
+    // The Fanal card gives a sharper animation to the screens of 520 px and wider
+    expect(animationUrls).toEqual([
+      ['/fanal-1440.avif', '/fanal-960.avif'],
+      [],
+      ['/connect-four.avif'],
+      ['/pedalboards.avif'],
+      ['/calculator.avif'],
+    ]);
+    animationUrls.flat().forEach(url => {
       expect(isPublicFile(url), url).toBe(true);
     });
     // Every file of the data is a valid one, which the card keeps
-    projectsData.projects.forEach(({ videos = [] }) => {
-      expect(getVideoSources(videos)).toHaveLength(videos.length);
+    projectsData.projects.forEach(({ animations = [] }) => {
+      expect(getAnimationUrls(animations)).toHaveLength(animations.length);
     });
   });
 
-  it('gives every screen a file of each format of a video, after those for some screens', () => {
+  it('gives every screen the file without a media query, after those for some screens', () => {
     projectsData.projects
-      .map(({ videos }) => getVideoSources(videos))
-      .filter(sources => sources.length > 0)
-      .forEach(sources => {
-        const firstForEveryScreen = sources.findIndex(({ media }) => media === undefined);
-        const forEveryScreen = sources.slice(firstForEveryScreen);
+      .map(({ animations = [] }) => animations)
+      .filter(animations => animations.length > 0)
+      .forEach(animations => {
+        const forSomeScreens = animations.slice(0, -1);
 
-        expect(firstForEveryScreen).toBeGreaterThanOrEqual(0);
-        expect(forEveryScreen.every(({ media }) => media === undefined)).toBe(true);
-        expect(forEveryScreen.map(({ type }) => type)).toEqual([...VIDEO_TYPES]);
+        expect(forSomeScreens.every(({ media }) => typeof media === 'string')).toBe(true);
+        expect(animations.at(-1).media).toBeUndefined();
       });
   });
 
-  it('keeps each video file light', () => {
-    const videoUrls = projectsData.projects.flatMap(({ videos = [] }) =>
-      videos.map(({ url }) => url),
+  it('makes each animation an animated AVIF image of the 16:10 ratio of the screenshots', () => {
+    const animationUrls = projectsData.projects.flatMap(({ animations }) =>
+      getAnimationUrls(animations),
     );
 
-    expect(videoUrls.length).toBeGreaterThan(0);
-    videoUrls.forEach(url => {
-      expect(statSync(join('public', url)).size, url).toBeLessThanOrEqual(PROJECT_VIDEO_MAX_BYTES);
+    expect(animationUrls.length).toBeGreaterThan(0);
+    animationUrls.forEach(url => {
+      const size = readPublicAvifSequenceSize(url);
+
+      expect(size, url).not.toBeNull();
+      expect(size.width / size.height, url).toBe(ANIMATION_RATIO);
+    });
+    // The Fanal card keeps the 1440 px of its recording from 520 px wide
+    expect(readPublicAvifSequenceSize('/fanal-1440.avif')?.width).toBe(1440);
+    expect(readPublicAvifSequenceSize('/fanal-960.avif')?.width).toBe(960);
+  });
+
+  it('keeps each animation file light', () => {
+    const animationUrls = projectsData.projects.flatMap(({ animations }) =>
+      getAnimationUrls(animations),
+    );
+
+    expect(animationUrls.length).toBeGreaterThan(0);
+    animationUrls.forEach(url => {
+      expect(statSync(join('public', url)).size, url).toBeLessThanOrEqual(
+        PROJECT_ANIMATION_MAX_BYTES,
+      );
     });
   });
 

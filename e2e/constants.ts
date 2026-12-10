@@ -157,20 +157,20 @@ export const NOT_SHORT_LINK_ROUTES: readonly string[] = ['/Code', '/c%6Fde', '/e
 /** Card of each project of the projects section of the home page, an item of its list of cards. */
 export const PROJECT_CARD_SELECTOR = '#projects > ul > li';
 
-/** Screenshot of a project card, inside its card. */
-export const CARD_THUMBNAIL_SELECTOR = 'img';
+/** Screenshot of a project card, inside its card: its image out of the picture of its animation. */
+export const CARD_THUMBNAIL_SELECTOR = 'img:not(picture > img)';
 
 /** Screenshot of each project card that has one, at the top of the card. */
 export const PROJECT_THUMBNAIL_SELECTOR = `${PROJECT_CARD_SELECTOR} ${CARD_THUMBNAIL_SELECTOR}`;
 
-/** Looping video of a project card, inside its card, over its screenshot. */
-export const CARD_VIDEO_SELECTOR = 'video';
+/** Looping animation of a project card, inside its card, over its screenshot. */
+export const CARD_ANIMATION_SELECTOR = 'picture > img';
 
-/** Looping video of each project card that has one. */
-export const PROJECT_VIDEO_SELECTOR = `${PROJECT_CARD_SELECTOR} ${CARD_VIDEO_SELECTOR}`;
+/** Looping animation of each project card that has one. */
+export const PROJECT_ANIMATION_SELECTOR = `${PROJECT_CARD_SELECTOR} ${CARD_ANIMATION_SELECTOR}`;
 
-/** Button that pauses and plays the video of a project card, inside its card, its only button. */
-export const CARD_VIDEO_BUTTON_SELECTOR = 'button';
+/** Button that pauses and plays the animation of a project card, inside its card, its only one. */
+export const CARD_ANIMATION_BUTTON_SELECTOR = 'button';
 
 /**
  * Cards of the home page that light up and tilt under the pointer (`pointerSpotlight`,
@@ -618,36 +618,37 @@ export const BLANK_PAGE_URL = 'about:blank';
 export const NAVIGATION_COMMIT_TIMEOUT_MS = 10_000;
 
 /**
- * Screens on which the browser test of the project videos opens the home page, those of the
+ * Screens on which the browser test of the project animations opens the home page, those of the
  * mockups: a phone (390 × 844), whose first screen shows no card, and a laptop (1440 × 900), whose
- * first screen shows the Fanal card, which must wait for the end of the first load to play. Each
- * one gives the width, in pixels, of the video that the Fanal card plays there: the 960 one under
- * 520 px, where the card is narrower than 480 px, and the 1440 one beyond (`docs/assets.md`).
+ * first screen shows the Fanal card, which must wait for the end of the first load to show its
+ * animation. Each one gives the width, in pixels, of the animation that the Fanal card shows there:
+ * the 960 one under 520 px, where the card is narrower than 480 px, and the 1440 one beyond
+ * (`docs/assets.md`).
  */
-export const PROJECT_VIDEO_SCREENS = [
-  { width: 390, height: 844, featuredVideoWidth: 960 },
-  { width: 1440, height: 900, featuredVideoWidth: 1440 },
+export const PROJECT_ANIMATION_SCREENS = [
+  { width: 390, height: 844, featuredAnimationWidth: 960 },
+  { width: 1440, height: 900, featuredAnimationWidth: 1440 },
 ] as const;
 
 /**
- * Section that the browser test of the project videos jumps to, as the navigation does: the one
- * right after the projects, so that the smooth scroll slows down over the last cards and keeps
+ * Section that the browser test of the project animations jumps to, as the navigation does: the
+ * one right after the projects, so that the smooth scroll slows down over the last cards and keeps
  * them on the screen the longest.
  */
-export const VIDEO_JUMP_TARGET_SELECTOR = '#experiences';
+export const ANIMATION_JUMP_TARGET_SELECTOR = '#experiences';
 
 /**
  * Address of a file that the first load of a page waits for and React does not: an image or a
- * font, which the test of the project videos slows down.
+ * font, which the test of the project animations slows down.
  */
 export const SLOW_ASSET_PATTERN = /\.(?:webp|woff2)$/;
 
 /**
- * Time, in milliseconds, by which the test of the project videos slows down each image and font,
- * so the page still loads once React has taken it over, as on a slow network: the local server
- * answers so fast that the load ends before.
+ * Time, in milliseconds, by which the test of the project animations slows down each image and
+ * font, so the page still loads once React has taken it over, as on a slow network: the local
+ * server answers so fast that the load ends before.
  */
 export const SLOW_ASSET_DELAY_MS = 1_500;
 
-/** Address of a video file of the site, the files of the project videos: `/fanal-960.webm`. */
-export const VIDEO_FILE_PATTERN = /\.(?:mp4|webm)$/;
+/** Address of a file of the project animations, an animated AVIF image: `/fanal-960.avif`. */
+export const ANIMATION_FILE_PATTERN = /\.avif$/;

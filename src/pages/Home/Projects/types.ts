@@ -28,11 +28,12 @@ export interface ProjectData {
    */
   thumbnails?: unknown;
   /**
-   * Files of its looping video, which plays over the screenshot, in the order the browser tries
-   * them: each an absolute URL of a file at the root of `public/` and its format. The screenshot
-   * shows alone without them.
+   * Files of its looping animation, which shows over the screenshot, in the order the browser
+   * tries them: each an absolute URL of an animated AVIF image at the root of `public/`, with the
+   * media query of the screens it is for, but the last one, for every screen. The screenshot shows
+   * alone without them.
    */
-  videos?: unknown;
+  animations?: unknown;
   /** Address of the project online. */
   url?: string;
   /** Address of its code on GitHub. */

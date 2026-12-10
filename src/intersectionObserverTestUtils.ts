@@ -25,7 +25,7 @@ interface IsObservedParams {
  *
  * @example
  * const { setOnScreen } = stubIntersectionObserver();
- * const { container } = render(<ProjectVideo files={FILES} />);
+ * const { container } = render(<ProjectAnimation files={FILES} />);
  * setOnScreen({ element: container.firstElementChild, isOnScreen: true });
  */
 export const stubIntersectionObserver = () => {

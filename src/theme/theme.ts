@@ -75,8 +75,8 @@ const colors = {
    */
   ...alphaVariants({ name: 'accent', rgb: rgb.lime, opacities: [0, 6, 10, 70] as const }),
   /**
-   * Background over a picture: of the pause button of a project video (72), and of the full-screen
-   * mobile menu over the page (96).
+   * Background over a picture: of the pause button of a project animation (72), and of the
+   * full-screen mobile menu over the page (96).
    */
   ...alphaVariants({ name: 'background', rgb: rgb.ink950, opacities: [72, 96] as const }),
   /**
@@ -148,10 +148,10 @@ export const theme = {
     'location-dot': sizes[7],
     /** Side of the icon of the button that copies the email address of the contact section. */
     'copy-icon': sizes[14],
-    /** Side of the round button that pauses the video of a project, then plays it again. */
-    'video-button': sizes[32],
+    /** Side of the round button that pauses the animation of a project, then plays it again. */
+    'animation-button': sizes[32],
     /** Side of the pause or play icon of that button. */
-    'video-button-icon': sizes[14],
+    'animation-button-icon': sizes[14],
     /**
      * Width of the slash between the two links of the language toggle, which the targets of the
      * links share: about three letters of its mono font, as ` / `.
