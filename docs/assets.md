@@ -17,7 +17,7 @@ done
 
 - When the original is narrower than 1200 px and of none of these widths, also write it at its own width:
   `cwebp -q 80 -m 6 -sharp_yuv original.png -o public/chess-W.webp`.
-- List the files in the `thumbnails` of the project.
+- List the files in the `thumbnails` of the project, each with the width and height of its file, which `Projects.spec.jsx` checks.
 
 ## Project animations
 

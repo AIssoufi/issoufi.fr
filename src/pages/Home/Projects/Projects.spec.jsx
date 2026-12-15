@@ -3,7 +3,11 @@ import { statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import i18n from '../../../i18n/index.ts';
-import { isPublicFile, readPublicAvifSequenceSize } from '../../../publicFileTestUtils.ts';
+import {
+  isPublicFile,
+  readPublicAvifSequenceSize,
+  readPublicWebpSize,
+} from '../../../publicFileTestUtils.ts';
 import { declaredStyle } from '../../../styleTestUtils.js';
 import projectsData from './.data/projects.json';
 import { PROJECT_LIST_ID } from './constants.ts';
@@ -74,6 +78,15 @@ describe('Projects', () => {
     });
     expect(screen.getAllByRole('link', { name: /^Design system/ })).toHaveLength(1);
     expect(screen.getAllByRole('link', { name: /^API/ })).toHaveLength(2);
+  });
+
+  it('serves each screenshot from public/ as a WebP image of the size that the data gives it', () => {
+    const thumbnails = projectsData.projects.flatMap(({ thumbnails = [] }) => thumbnails);
+
+    expect(thumbnails.length).toBeGreaterThan(0);
+    thumbnails.forEach(({ url, width, height }) => {
+      expect(readPublicWebpSize(url), url).toEqual({ width, height });
+    });
   });
 
   it('gives an animation to each project but the chess game, from files of public/', () => {
