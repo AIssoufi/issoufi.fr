@@ -1,6 +1,8 @@
 import {
   isPublicFile,
+  readAvifSequenceSeconds,
   readAvifSequenceSize,
+  readPublicAvifSequenceSeconds,
   readPublicAvifSequenceSize,
   readPublicWebpSize,
   readWebpSize,
@@ -147,6 +149,18 @@ interface AvifHeaderParams {
   extents?: [number, number] | null;
   /** Type of the first box. @default 'ftyp' */
   boxType?: string;
+  /** Media header box of the track, in a movie box after the meta box. @default null */
+  mediaHeader?: MediaHeader | null;
+}
+
+/** Fields of the media header box (`mdhd`) of the track of an AVIF image sequence. */
+interface MediaHeader {
+  /** Version of the box: 1 writes its times on 8 bytes, any other on 4. */
+  version: number;
+  /** Units of time in a second. */
+  timescale: number;
+  /** Duration of one loop, in units of the timescale. */
+  duration: number;
 }
 
 /** Number written on 4 bytes, the highest first, as AVIF writes the sizes. */
@@ -157,14 +171,46 @@ const bigEndianBytes = (value: number) => [
   value % 256,
 ];
 
+/** Number written on 8 bytes, the highest first, as a media header box of version 1 writes it. */
+const bigEndianLongBytes = (value: number) => [
+  ...bigEndianBytes(Math.floor(value / 2 ** 32)),
+  ...bigEndianBytes(value % 2 ** 32),
+];
+
+/**
+ * Media header box with its size: its version and flags, its creation and modification times,
+ * its timescale, its duration, then its language and a reserved field.
+ */
+const mediaHeaderBox = ({ version, timescale, duration }: MediaHeader) => {
+  const timeBytes = version === 1 ? bigEndianLongBytes : bigEndianBytes;
+  const box = [
+    ...textBytes('mdhd'),
+    version,
+    0,
+    0,
+    0,
+    ...timeBytes(0),
+    ...timeBytes(0),
+    ...bigEndianBytes(timescale),
+    ...timeBytes(duration),
+    0,
+    0,
+    0,
+    0,
+  ];
+  return [...bigEndianBytes(box.length + 4), ...box];
+};
+
 /**
  * Header of an AVIF file: a file type box with its brands, then a meta box with an `ispe` box of
- * the size of its images, unless `extents` is `null`.
+ * the size of its images, unless `extents` is `null`, then a movie box with the media header box
+ * of its track when `mediaHeader` gives one.
  */
 const avifHeader = ({
   brands = ['avis', 'avif'],
   extents = [1440, 900],
   boxType = 'ftyp',
+  mediaHeader = null,
 }: AvifHeaderParams = {}) => {
   const [majorBrand = 'avis', ...compatibleBrands] = brands;
   const fileTypeBox = [
@@ -182,13 +228,19 @@ const avifHeader = ({
     : [];
   const sizedExtentsBox = extents ? [...bigEndianBytes(extentsBox.length + 4), ...extentsBox] : [];
   const metaBox = [...textBytes('meta'), 0, 0, 0, 0, ...sizedExtentsBox];
+  const movieBox = mediaHeader ? [...textBytes('moov'), ...mediaHeaderBox(mediaHeader)] : [];
+  const sizedMovieBox = mediaHeader ? [...bigEndianBytes(movieBox.length + 4), ...movieBox] : [];
   return Uint8Array.from([
     ...bigEndianBytes(fileTypeBox.length + 4),
     ...fileTypeBox,
     ...bigEndianBytes(metaBox.length + 4),
     ...metaBox,
+    ...sizedMovieBox,
   ]);
 };
+
+/** Media header box of a loop of 12.8 seconds, 384 frames at 30 a second, as libavif writes it. */
+const LOOP_MEDIA_HEADER: MediaHeader = { version: 1, timescale: 30, duration: 384 };
 
 describe('readAvifSequenceSize', () => {
   it('reads the size of the images of an AVIF image sequence', () => {
@@ -259,6 +311,109 @@ describe('readPublicAvifSequenceSize', () => {
     'reads no size from %j, which names no file of public/',
     url => {
       expect(readPublicAvifSequenceSize(url)).toBeNull();
+    },
+  );
+});
+
+describe('readAvifSequenceSeconds', () => {
+  it('reads how long one loop lasts, the duration of its track over its timescale', () => {
+    expect(readAvifSequenceSeconds(avifHeader({ mediaHeader: LOOP_MEDIA_HEADER }))).toBeCloseTo(
+      12.8,
+    );
+  });
+
+  it('reads a media header box of version 0, whose times take 4 bytes', () => {
+    const mediaHeader = { version: 0, timescale: 1000, duration: 6500 };
+
+    expect(readAvifSequenceSeconds(avifHeader({ mediaHeader }))).toBe(6.5);
+  });
+
+  it('reads a duration over 32 bits, on the 8 bytes of version 1', () => {
+    const mediaHeader = { version: 1, timescale: 1_000_000, duration: 2 ** 33 };
+
+    expect(readAvifSequenceSeconds(avifHeader({ mediaHeader }))).toBe(8589.934592);
+  });
+
+  it('reads a loop of no duration as 0 seconds', () => {
+    const mediaHeader = { ...LOOP_MEDIA_HEADER, duration: 0 };
+
+    expect(readAvifSequenceSeconds(avifHeader({ mediaHeader }))).toBe(0);
+  });
+
+  it('reads a sequence named by a compatible brand only', () => {
+    const header = avifHeader({ brands: ['avif', 'mif1', 'avis'], mediaHeader: LOOP_MEDIA_HEADER });
+
+    expect(readAvifSequenceSeconds(header)).toBeCloseTo(12.8);
+  });
+
+  it('reads a Buffer, as readFileSync returns it', () => {
+    const header = Buffer.from(avifHeader({ mediaHeader: LOOP_MEDIA_HEADER }));
+
+    expect(readAvifSequenceSeconds(header)).toBeCloseTo(12.8);
+  });
+
+  it('reads no duration from a still AVIF image, whose brands name no sequence', () => {
+    const header = avifHeader({ brands: ['avif', 'mif1'], mediaHeader: LOOP_MEDIA_HEADER });
+
+    expect(readAvifSequenceSeconds(header)).toBeNull();
+  });
+
+  it('reads no duration from a file that does not start with a file type box', () => {
+    const header = avifHeader({ boxType: 'free', mediaHeader: LOOP_MEDIA_HEADER });
+
+    expect(readAvifSequenceSeconds(header)).toBeNull();
+  });
+
+  it('reads no duration from a sequence without a media header box', () => {
+    expect(readAvifSequenceSeconds(avifHeader())).toBeNull();
+  });
+
+  it('reads no duration from a file cut inside the duration of its media header box', () => {
+    const header = avifHeader({ mediaHeader: LOOP_MEDIA_HEADER });
+    // The language and a reserved field, 4 bytes, follow the duration
+    const cutHeader = header.subarray(0, header.length - 5);
+
+    expect(readAvifSequenceSeconds(header.subarray(0, header.length - 4))).toBeCloseTo(12.8);
+    expect(readAvifSequenceSeconds(cutHeader)).toBeNull();
+  });
+
+  it('reads no duration from a media header box of an unknown version', () => {
+    const mediaHeader = { ...LOOP_MEDIA_HEADER, version: 2 };
+
+    expect(readAvifSequenceSeconds(avifHeader({ mediaHeader }))).toBeNull();
+  });
+
+  it('reads no duration from a timescale of 0', () => {
+    const mediaHeader = { ...LOOP_MEDIA_HEADER, timescale: 0 };
+
+    expect(readAvifSequenceSeconds(avifHeader({ mediaHeader }))).toBeNull();
+  });
+
+  it.each([
+    ['nothing', undefined],
+    ['null', null],
+    ['a string', 'ftypavis'],
+    ['an array of numbers', [...avifHeader({ mediaHeader: LOOP_MEDIA_HEADER })]],
+    ['an array of 16-bit numbers', new Uint16Array(64)],
+  ])('reads no duration from %s', (_, value) => {
+    expect(readAvifSequenceSeconds(value)).toBeNull();
+  });
+});
+
+describe('readPublicAvifSequenceSeconds', () => {
+  it('reads how long one loop of an animated AVIF image of public/ lasts', () => {
+    // 449 frames at 30 a second
+    expect(readPublicAvifSequenceSeconds('/calculator.avif')).toBeCloseTo(449 / 30);
+  });
+
+  it('reads no duration from a file of public/ that is not an animated AVIF image', () => {
+    expect(readPublicAvifSequenceSeconds('/chess-480.webp')).toBeNull();
+  });
+
+  it.each(['/missing.avif', 'calculator.avif', '/../package.json', '', undefined, 42])(
+    'reads no duration from %j, which names no file of public/',
+    url => {
+      expect(readPublicAvifSequenceSeconds(url)).toBeNull();
     },
   );
 });
