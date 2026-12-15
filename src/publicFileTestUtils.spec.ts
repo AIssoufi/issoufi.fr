@@ -402,8 +402,8 @@ describe('readAvifSequenceSeconds', () => {
 
 describe('readPublicAvifSequenceSeconds', () => {
   it('reads how long one loop of an animated AVIF image of public/ lasts', () => {
-    // 449 frames at 30 a second
-    expect(readPublicAvifSequenceSeconds('/calculator.avif')).toBeCloseTo(449 / 30);
+    // 313 frames at 30 a second
+    expect(readPublicAvifSequenceSeconds('/calculator.avif')).toBeCloseTo(313 / 30);
   });
 
   it('reads no duration from a file of public/ that is not an animated AVIF image', () => {
