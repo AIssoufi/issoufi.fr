@@ -3,14 +3,21 @@ import { styled } from 'styled-components';
 
 import TagList from '../../../components/TagList/index.ts';
 
-/* The badge at the start of the row, and what a parent puts beside it at its end, on its own row
-   when the column is too narrow for both */
+/* The logo and the badge at the start of the row, and what a parent puts beside them at its end,
+   on its own row when the column is too narrow for both */
 export const LocationRow = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: ${th.space(16)};
+`;
+
+/* Keeps the badge beside the logo, even when the end of the row moves to its own row */
+export const LogoAndLocation = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${th.space(12)};
 `;
 
 export const Location = styled.p`
