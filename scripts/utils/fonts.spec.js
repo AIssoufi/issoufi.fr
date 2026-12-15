@@ -1,17 +1,17 @@
 import { theme } from '../../src/theme/theme.ts';
 import { findMissingFonts, getFirstFontFamily, listFontsInUse } from './fonts.mjs';
 
-/** Fonts of a page: the body font in three weights, and the display font of the logo. */
+/** Fonts of a page: the body font in three weights, and the mono font of the labels. */
 const FONTS_IN_USE = [
   { font: 'body', weights: ['regular', 'medium', 'bold'] },
-  { font: 'display', weights: ['regular'] },
+  { font: 'mono', weights: ['regular'] },
 ];
 
 describe('getFirstFontFamily', () => {
   it.each([
     ["'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif", 'Montserrat'],
-    ["'Saira Stencil One', cursive", 'Saira Stencil One'],
-    ['"Saira Stencil One", cursive', 'Saira Stencil One'],
+    ["'Space Grotesk', 'Inter', sans-serif", 'Space Grotesk'],
+    ['"Space Grotesk", "Inter", sans-serif', 'Space Grotesk'],
     ['  Montserrat , sans-serif', 'Montserrat'],
     ['source-code-pro, Menlo, monospace', 'source-code-pro'],
     ['Montserrat', 'Montserrat'],
@@ -29,17 +29,17 @@ describe('getFirstFontFamily', () => {
 });
 
 describe('listFontsInUse', () => {
-  it('lists the body font in each weight of the texts, and the display font of the logo', () => {
+  it('lists the body font in each weight of the texts, and the mono font in its weight', () => {
     expect(listFontsInUse({ theme, fontsInUse: FONTS_IN_USE })).toEqual([
       '400 16px "Inter"',
       '500 16px "Inter"',
       '700 16px "Inter"',
-      '400 16px "Saira Stencil One"',
+      '400 16px "JetBrains Mono"',
     ]);
   });
 
   it('leaves out a font whose stack is missing from the theme', () => {
-    const fonts = { ...theme.fonts, display: undefined };
+    const fonts = { ...theme.fonts, mono: undefined };
 
     expect(listFontsInUse({ theme: { ...theme, fonts }, fontsInUse: FONTS_IN_USE })).toEqual([
       '400 16px "Inter"',
@@ -87,10 +87,10 @@ describe('findMissingFonts', () => {
     const checks = [
       { font: '400 16px "Inter"', loadedFaceCount: 1 },
       { font: '700 16px "Inter"', loadedFaceCount: 0 },
-      { font: '400 16px "Saira Stencil One"', loadedFaceCount: 0 },
+      { font: '400 16px "JetBrains Mono"', loadedFaceCount: 0 },
     ];
 
-    expect(findMissingFonts(checks)).toEqual(['700 16px "Inter"', '400 16px "Saira Stencil One"']);
+    expect(findMissingFonts(checks)).toEqual(['700 16px "Inter"', '400 16px "JetBrains Mono"']);
   });
 
   it.each([-1, NaN, '1', undefined, null])(

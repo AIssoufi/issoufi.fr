@@ -182,7 +182,6 @@ export const radii = {
 export const fontFamilies = {
   montserrat:
     "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
-  sairaStencilOne: "'Saira Stencil One', cursive",
   inter: "'Inter', system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif",
   spaceGrotesk: "'Space Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
   jetbrainsMono: "'JetBrains Mono', ui-monospace, Menlo, Monaco, Consolas, monospace",

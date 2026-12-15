@@ -175,10 +175,10 @@ describe('findPdfProblems', () => {
   });
 
   it('accepts the font of the site with a family name of several words, and without subset', () => {
-    const fonts = [{ name: 'SairaStencilOne-Regular', type: 'TrueType' }];
+    const fonts = [{ name: 'SpaceGrotesk-Regular', type: 'TrueType' }];
 
     expect(
-      findPdfProblems({ ...PARAMS, pdf: { ...PDF, fonts }, fontFamily: 'Saira Stencil One' }),
+      findPdfProblems({ ...PARAMS, pdf: { ...PDF, fonts }, fontFamily: 'Space Grotesk' }),
     ).toEqual([]);
   });
 

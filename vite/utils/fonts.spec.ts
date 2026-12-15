@@ -13,9 +13,9 @@ describe('getFontFaceTags', () => {
   };
 
   it('preloads each font file, then declares the fonts in a style of the head', () => {
-    const saira = { ...montserrat, family: 'Saira Stencil One', url: '/fonts/saira.woff2' };
+    const inter = { ...montserrat, family: 'Inter', url: '/fonts/inter.woff2' };
 
-    expect(getFontFaceTags({ fontFaces: [montserrat, saira] })).toEqual([
+    expect(getFontFaceTags({ fontFaces: [montserrat, inter] })).toEqual([
       {
         tag: 'link',
         attrs: {
@@ -31,7 +31,7 @@ describe('getFontFaceTags', () => {
         tag: 'link',
         attrs: {
           rel: 'preload',
-          href: '/fonts/saira.woff2',
+          href: '/fonts/inter.woff2',
           as: 'font',
           type: 'font/woff2',
           crossorigin: true,
@@ -40,7 +40,7 @@ describe('getFontFaceTags', () => {
       },
       {
         tag: 'style',
-        children: renderFontFaces({ fontFaces: [montserrat, saira] }),
+        children: renderFontFaces({ fontFaces: [montserrat, inter] }),
         injectTo: 'head',
       },
     ]);
@@ -96,10 +96,10 @@ describe('getFontFaceTags', () => {
     it.each([[''], [' '], [undefined], [42]])(
       'neither preloads nor declares a font whose URL becomes %j',
       pageUrl => {
-        const saira = { ...montserrat, family: 'Saira Stencil One', url: '/fonts/saira.woff2' };
-        const getUrl = (url: string) => (url === saira.url ? pageUrl : url) as string;
+        const inter = { ...montserrat, family: 'Inter', url: '/fonts/inter.woff2' };
+        const getUrl = (url: string) => (url === inter.url ? pageUrl : url) as string;
 
-        expect(getFontFaceTags({ fontFaces: [montserrat, saira], getUrl })).toEqual(
+        expect(getFontFaceTags({ fontFaces: [montserrat, inter], getUrl })).toEqual(
           getFontFaceTags({ fontFaces: [montserrat] }),
         );
       },

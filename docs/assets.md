@@ -49,11 +49,10 @@ cwebp -q 80 -m 6 -sharp_yuv home.png -o docs/images/home.webp
 
 ## Fonts
 
-- Inter for the texts and the buttons, Space Grotesk for the name, the job title, the lead line of the about section and the email address, JetBrains Mono for the labels, the menu, the section titles, the dates and the technologies. Saira Stencil One draws the logo of the icons.
+- Inter for the texts and the buttons, Space Grotesk for the name, the job title, the lead line of the about section and the email address, JetBrains Mono for the labels, the menu, the section titles, the dates and the technologies.
 - A button takes the font of its parent (`GlobalStyle`), where a browser gives it the system font of its controls.
 - The site serves them itself, with their licenses, and requests nothing from Google.
 - The build copies each font file of the pages into `assets/` under a hash of its content, which the pages preload and declare, so that browsers keep it a year ([decision 0025](decisions/0025-hashed-web-fonts.md)). The files stay in `public/fonts/`, where the scripts read them.
-- No page loads Saira Stencil One, nor shows the logo: only the scripts read its file, from which `pnpm icons` draws the favicons and the app icons.
 - The CV prints in Montserrat, the font of the first design of the site, from static files of its own (`scripts/cv/fonts/`): a variable font would make its text impossible to select in some PDF readers. Its colors are its own too (`cv-*` in `src/theme/theme.ts`), so that the site can change its look without changing the PDF.
 - A new font needs its `woff2` file and its license in `public/fonts/`, and an entry in the font list of the pages in `src/theme/constants.ts`: a spec checks both.
 
@@ -62,14 +61,15 @@ cwebp -q 80 -m 6 -sharp_yuv home.png -o docs/images/home.webp
 These files are committed, and never built by the CI.
 Regenerate them after a change of their sources, look at them, and commit them with the change:
 
-| Command         | Writes                                                  | Run it after a change of                      |
-| --------------- | ------------------------------------------------------- | --------------------------------------------- |
-| `pnpm og-image` | The link preview image of each language                 | the home texts, colors or fonts               |
-| `pnpm icons`    | The favicons, the app icons and the outline of the logo | the logo, its font, its spacing or the colors |
-| `pnpm cv`       | The CV of each language, as a PDF                       | a text or a data file that it reads           |
+| Command         | Writes                                        | Run it after a change of            |
+| --------------- | --------------------------------------------- | ----------------------------------- |
+| `pnpm og-image` | The link preview image of each language       | the home texts, colors or fonts     |
+| `pnpm icons`    | The favicons and the app icons, from the logo | the logo or the colors              |
+| `pnpm cv`       | The CV of each language, as a PDF             | a text or a data file that it reads |
 
 - All three run offline in Chromium. With the same Chromium, a run that changes nothing leaves `git status` clean.
-- A spec fails when a CV no longer says what the site says, or when the outline of the logo no longer matches its font.
+- A spec fails when a CV no longer says what the site says, or when an icon no longer draws the logo, pixel by pixel.
+- The logo is a lowercase i drawn as two blocks, without a font (`LOGO_BLOCKS` of `src/constants/logo.ts`, on a grid of 64 × 64): its dot, in the lime of `accent-foreground`, over its stem, in `foreground`. Every icon draws it on the `background` of the theme, at the share of its width that it takes of its grid, the dot lit: the SVG favicon on a tile of the whole grid, as the design draws it. The maskable icon keeps it in its safe zone: its farthest corner lies at 35 % of the width from the center, under the 40 % that Android keeps.
 - The CV says less than the Experiences section and fits on one A4 page (`CV_MAX_PAGES`), which a recruiter reads in a few seconds. It leaves out a company that `experiences.json` marks `cvHidden`, which the site shows alone, and writes each project of a role as one bullet point of that role: its name in bold, then its description, without its status, its bullet points or its technologies.
 - The profile that opens a CV is the `summary` of its language in `scripts/cv/.data/cv.json`, one paragraph per entry. It writes the years of experience of the author where a paragraph says `{years}`: in words, from the `numberWords` of that language, or in digits past the last word. `getYearsOfExperience` (`src/utils/career.ts`) counts them from the start of the career, so they change every 1 June, and `scripts/cv/cvs.spec.js` then fails until `pnpm cv` prints the CVs again.
 - A CV tags a job title with the `titleLanguage` of its role in `experiences.json`, so that a screen reader reads an English title of the French PDF in English.

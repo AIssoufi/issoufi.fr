@@ -1,7 +1,7 @@
 /**
  * An icon of the site: a file of `public/` that `pnpm icons` (`scripts/icons/`) draws from the
- * "AI" logo of the header, written as one whole absolute URL, which the standalone build makes
- * relative to its page.
+ * logo, the i of `LOGO_BLOCKS` (`src/constants/logo.ts`), written as one whole absolute URL, which
+ * the standalone build makes relative to its page.
  */
 export interface AppIcon {
   /** Absolute URL of the file, e.g. `/icon-192.png`. */

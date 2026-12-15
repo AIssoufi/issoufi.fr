@@ -27,7 +27,7 @@ describe('getAssetFileName', () => {
 
   describe('edge cases', () => {
     it('finds nothing when no asset was emitted from the file', () => {
-      expect(getAssetFileName({ bundle, originalFileName: '/app/public/fonts/saira.woff2' })).toBe(
+      expect(getAssetFileName({ bundle, originalFileName: '/app/public/fonts/unused.woff2' })).toBe(
         undefined,
       );
     });

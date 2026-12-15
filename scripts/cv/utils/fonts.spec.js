@@ -45,8 +45,8 @@ describe('renderFontFaces', () => {
 
   it('quotes a family name of several words', () => {
     expect(
-      renderFontFaces({ family: 'Saira Stencil One', faces: [{ weight: 400, url: 'a.ttf' }] }),
-    ).toContain('font-family: "Saira Stencil One";');
+      renderFontFaces({ family: 'JetBrains Mono', faces: [{ weight: 400, url: 'a.ttf' }] }),
+    ).toContain('font-family: "JetBrains Mono";');
   });
 
   it.each([undefined, null, NaN, '700'])(

@@ -1,56 +1,61 @@
 // @ts-check
-// Lays out the "AI" logo from the outlines of its glyphs, and draws each icon of the site around
-// it as an SVG: the favicon as it is, the other icons as the page that Chromium saves as a PNG.
+// Places the logo of the site, the blocks of `LOGO_BLOCKS` (src/constants/logo.ts), in each icon
+// of the site, and draws the icon around it as an SVG: the favicon as it is, the other icons as
+// the page that Chromium saves as a PNG.
 
-/** @typedef {import('./glyf.mjs').OutlinePoint} OutlinePoint */
-/** @typedef {import('./woff2.mjs').FontOutlines} FontOutlines */
-
-/** Decimals of the coordinates of the paths: a hundredth of a unit of the icon. */
-const PATH_DECIMALS = 2;
+/** Decimals of the coordinates of the shapes: a hundredth of a unit of the icon. */
+const COORDINATE_DECIMALS = 2;
 
 /** Namespace of the SVG elements. */
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
-/** A CSS length in ems, such as a letter spacing of the theme. Its group captures the number. */
-const EM_LENGTH_PATTERN = /^(-?\d*\.?\d+)em$/;
+/**
+ * A block of the logo, as `LOGO_BLOCKS` gives it: a rectangle of its grid, in a color of the
+ * theme, the y axis pointing down, as in SVG.
+ * @typedef {object} LogoBlock
+ * @property {number} x - Left edge, in units of the grid.
+ * @property {number} y - Top edge, in units of the grid.
+ * @property {number} width - Width, in units of the grid.
+ * @property {number} height - Height, in units of the grid.
+ * @property {string} color - Name of the color of the theme that fills it, e.g. `foreground`.
+ */
 
 /**
- * Reads a CSS length in ems, as the letter spacings of the theme are written.
- * @param {unknown} length - Length, e.g. `0.02em`.
- * @returns {number} Its number of ems, e.g. `0.02`, or `NaN` for a value that is not a length in
- * ems.
+ * A filled rectangle, in the units of the grid of the logo or of an icon.
+ * @typedef {object} FilledBlock
+ * @property {number} x - Left edge.
+ * @property {number} y - Top edge.
+ * @property {number} width - Width.
+ * @property {number} height - Height.
+ * @property {string} fill - CSS color that fills it, e.g. `#c8f560`.
+ */
+
+/**
+ * Parameters of {@link fillBlocks}.
+ * @typedef {object} FillBlocksParams
+ * @property {LogoBlock[]} blocks - Blocks of the logo, in the order they are drawn.
+ * @property {Record<string, string>} colors - Colors of the theme, by name.
+ */
+
+/**
+ * Gives each block of the logo the color of the theme that its `color` names.
+ * @param {FillBlocksParams} params
+ * @returns {FilledBlock[]} The blocks, in the same order, each with its CSS color.
+ * @throws {Error} For a block whose color the theme lacks, which would draw it black.
  * @example
- * parseEmLength('-0.01em'); // -0.01
- * parseEmLength('2px'); // NaN
+ * fillBlocks({ blocks: Object.values(LOGO_BLOCKS), colors: theme.colors });
+ * // [{ x: 24, y: 11, width: 16, height: 12, fill: '#c8f560' }, …]
  */
-export const parseEmLength = length => {
-  const match = typeof length === 'string' ? length.trim().match(EM_LENGTH_PATTERN) : null;
-  return match ? Number(match[1]) : Number.NaN;
-};
+export const fillBlocks = ({ blocks, colors }) =>
+  blocks.map(({ x, y, width, height, color }) => {
+    const fill = colors[color];
+    if (typeof fill !== 'string') throw new Error(`No color "${color}" in the theme for the logo`);
+
+    return { x, y, width, height, fill };
+  });
 
 /**
- * Pixels counted when the outline of the logo is drawn over its text in its font.
- * @typedef {object} InkComparison
- * @property {number} inkedCount - Pixels inked by the outline, the text or both.
- * @property {number} mismatchCount - Pixels inked by only one of them.
- */
-
-/**
- * Gives the share of the inked pixels where the outline of the logo and its text in the font
- * differ: a few edge pixels when the outline is read right.
- * @param {InkComparison} comparison - Pixels counted in the browser.
- * @returns {number} The share, from 0 to 1, and 1 when nothing was inked or the counts are not
- * numbers, so that a check that drew nothing fails.
- * @example
- * getMismatchRatio({ inkedCount: 1000, mismatchCount: 12 }); // 0.012
- */
-export const getMismatchRatio = ({ inkedCount, mismatchCount }) => {
-  const isValid = inkedCount > 0 && mismatchCount >= 0 && mismatchCount <= inkedCount;
-  return isValid ? mismatchCount / inkedCount : 1;
-};
-
-/**
- * Box around the points of the logo, with the y axis pointing down, as in SVG.
+ * Box around the blocks of the logo, with the y axis pointing down, as in SVG.
  * @typedef {object} Box
  * @property {number} minX - Left edge.
  * @property {number} minY - Top edge.
@@ -59,243 +64,188 @@ export const getMismatchRatio = ({ inkedCount, mismatchCount }) => {
  */
 
 /**
- * Logo laid out on its baseline, in font units, with the y axis pointing down, as in SVG.
- * @typedef {object} LogoOutline
- * @property {OutlinePoint[][]} contours - Contours of all its glyphs, each glyph after the
- * previous one.
- * @property {Box} box - Box around their points, all zeros for a logo without contours.
- * @property {number} advance - Width of its text, from its origin to the origin of a glyph that
- * would follow it, the letter spacing after each glyph included, as a browser lays out the text.
+ * Finds the box around rectangles.
+ * @param {Pick<FilledBlock, 'x' | 'y' | 'width' | 'height'>[]} blocks - Rectangles to enclose.
+ * @returns {Box} Their box, all zeros without rectangles.
+ * @example
+ * getBlocksBox([
+ *   { x: 24, y: 11, width: 16, height: 12 },
+ *   { x: 24, y: 27, width: 16, height: 26 },
+ * ]); // { minX: 24, minY: 11, maxX: 40, maxY: 53 }
  */
+export const getBlocksBox = blocks => {
+  if (blocks.length === 0) return { minX: 0, minY: 0, maxX: 0, maxY: 0 };
 
-/**
- * Finds the box around points.
- * @param {OutlinePoint[]} points - Points to enclose.
- * @returns {Box} Their box, all zeros without points.
- */
-const getBox = points => {
-  if (points.length === 0) return { minX: 0, minY: 0, maxX: 0, maxY: 0 };
-
-  const xs = points.map(({ x }) => x);
-  const ys = points.map(({ y }) => y);
   return {
-    minX: Math.min(...xs),
-    minY: Math.min(...ys),
-    maxX: Math.max(...xs),
-    maxY: Math.max(...ys),
+    minX: Math.min(...blocks.map(({ x }) => x)),
+    minY: Math.min(...blocks.map(({ y }) => y)),
+    maxX: Math.max(...blocks.map(({ x, width }) => x + width)),
+    maxY: Math.max(...blocks.map(({ y, height }) => y + height)),
   };
 };
 
 /**
- * Parameters of {@link layoutLogo}.
- * @typedef {object} LayoutLogoParams
- * @property {FontOutlines} outlines - Glyphs of the logo, from `readGlyphOutlines`.
- * @property {number} letterSpacingEm - Space added after each glyph, in ems, as the
- * `letter-spacing` of the logo in the header.
+ * A point, in the units of the grid of the logo or of an icon.
+ * @typedef {object} Point
+ * @property {number} x - Abscissa.
+ * @property {number} y - Ordinate, pointing down.
  */
 
 /**
- * Lays out the glyphs of the logo on their baseline, as a browser draws its text without kerning:
- * each glyph starts at the advance of the previous one, plus the letter spacing. The y axis is
- * flipped, from the font, where it points up, to SVG, where it points down.
- * @param {LayoutLogoParams} params
- * @returns {LogoOutline} The contours of the logo, their box and its advance, in font units.
- * @example
- * layoutLogo({ outlines: readGlyphOutlines({ file, text: 'AI' }), letterSpacingEm: 0.02 });
+ * Parameters of {@link getFarthestCornerDistance}.
+ * @typedef {object} GetFarthestCornerDistanceParams
+ * @property {Box} box - Box of the logo.
+ * @property {Point} center - Point to measure from, such as the center of the icon.
  */
-export const layoutLogo = ({ outlines, letterSpacingEm }) => {
-  const spacing = letterSpacingEm * outlines.unitsPerEm;
-  // The origin of each glyph, then the one of a glyph that would follow the last one
-  const origins = outlines.glyphs.reduce(
-    (originXs, { advanceWidth }) => [
-      ...originXs,
-      originXs[originXs.length - 1] + advanceWidth + spacing,
-    ],
-    [0],
+
+/**
+ * Measures how far the logo reaches from a point: the distance to the corner of its box that is
+ * the farthest from it, the one that leaves a circle around that point first.
+ * @param {GetFarthestCornerDistanceParams} params
+ * @returns {number} The distance, in the units of the box.
+ * @example
+ * getFarthestCornerDistance({
+ *   box: { minX: 24, minY: 11, maxX: 40, maxY: 53 },
+ *   center: { x: 32, y: 32 },
+ * }); // 22.47…, the corners at 8 units across and 21 down or up
+ */
+export const getFarthestCornerDistance = ({ box, center }) =>
+  Math.hypot(
+    Math.max(Math.abs(box.minX - center.x), Math.abs(box.maxX - center.x)),
+    Math.max(Math.abs(box.minY - center.y), Math.abs(box.maxY - center.y)),
   );
-  const contours = outlines.glyphs.flatMap(({ contours: glyphContours }, index) =>
-    glyphContours.map(contour =>
-      // 0 - y rather than -y, which gives -0 for a point on the baseline
-      contour.map(({ x, y, onCurve }) => ({ x: x + origins[index], y: 0 - y, onCurve })),
-    ),
-  );
-  return { contours, box: getBox(contours.flat()), advance: origins[origins.length - 1] };
-};
 
 /**
  * Layout of an icon around the logo.
  * @typedef {object} IconLayout
  * @property {'tile' | 'square'} shape - Background: a tile with rounded corners, transparent
  * around them, or a square that fills the icon, for the systems that crop it to their own shape.
- * @property {number} logoWidthRatio - Width of the logo, as a share of the width of the icon.
  * @property {number} [safeZoneRadiusRatio] - Radius of the circle at the center of the icon that
  * the logo stays in, as a share of its width, for an icon that Android crops to the shape of its
- * home screen. Without it, the logo only keeps its width.
+ * home screen. Without it, the logo keeps the size it has on its grid.
  */
 
 /**
- * Scale and offset that place the logo in an icon, from font units to the units of the icon.
- * @typedef {object} LogoTransform
- * @property {number} scale - Units of the icon per font unit.
- * @property {number} translateX - Horizontal offset of the origin of the logo, in units of the
+ * Scale and offset that place the logo in an icon, from the units of its grid to those of the
  * icon.
- * @property {number} translateY - Vertical offset of its baseline, in units of the icon.
+ * @typedef {object} LogoTransform
+ * @property {number} scale - Units of the icon per unit of the grid.
+ * @property {number} translateX - Abscissa of the left edge of the grid in the icon.
+ * @property {number} translateY - Ordinate of the top edge of the grid in the icon.
  */
 
 /**
  * Parameters of {@link getLogoTransform}.
  * @typedef {object} GetLogoTransformParams
- * @property {Box} box - Box of the logo, in font units.
+ * @property {Box} box - Box of the logo, in units of its grid.
+ * @property {number} gridSize - Side of the grid of the logo, `LOGO_GRID_SIZE`.
  * @property {number} size - Width and height of the icon.
  * @property {IconLayout} layout - Layout of the icon.
  */
 
 /**
- * Sizes the logo to the width of the layout, or smaller when the corners of its box would leave
- * the safe zone of the layout, and centers its box in the icon.
+ * Scales the grid of the logo to the icon, its center on the center of the icon, so that the
+ * logo takes the same share of every icon as of its grid; or shrinks it around that center when
+ * a corner of its box would leave the safe zone of the layout.
  * @param {GetLogoTransformParams} params
- * @returns {LogoTransform} The transform, with a scale of 0 for a logo whose box has no width or
- * no height, which nothing can center.
+ * @returns {LogoTransform} The transform, with a scale of 0 for a grid without a size, on which
+ * nothing is drawn.
  * @example
- * const layout = { shape: 'square', logoWidthRatio: 0.5 };
- * getLogoTransform({ box: { minX: 0, minY: -50, maxX: 100, maxY: 0 }, size: 200, layout });
- * // { scale: 1, translateX: 50, translateY: 125 }
+ * const box = { minX: 24, minY: 11, maxX: 40, maxY: 53 };
+ * getLogoTransform({ box, gridSize: 64, size: 512, layout: { shape: 'square' } });
+ * // { scale: 8, translateX: 0, translateY: 0 }
  */
-export const getLogoTransform = ({ box, size, layout }) => {
-  const width = box.maxX - box.minX;
-  const height = box.maxY - box.minY;
-  const hasArea = width > 0 && height > 0;
-  if (!hasArea) return { scale: 0, translateX: size / 2, translateY: size / 2 };
+export const getLogoTransform = ({ box, gridSize, size, layout }) => {
+  const hasGrid = Number.isFinite(gridSize) && gridSize > 0;
+  if (!hasGrid) return { scale: 0, translateX: size / 2, translateY: size / 2 };
 
-  const widthScale = (layout.logoWidthRatio * size) / width;
-  const safeZoneScale =
-    layout.safeZoneRadiusRatio === undefined
-      ? Infinity
-      : (layout.safeZoneRadiusRatio * size) / (Math.hypot(width, height) / 2);
-  const scale = Math.min(widthScale, safeZoneScale);
-  return {
-    scale,
-    translateX: size / 2 - ((box.minX + box.maxX) / 2) * scale,
-    translateY: size / 2 - ((box.minY + box.maxY) / 2) * scale,
-  };
+  const gridCenter = gridSize / 2;
+  const reach = getFarthestCornerDistance({ box, center: { x: gridCenter, y: gridCenter } });
+  const hasSafeZone = layout.safeZoneRadiusRatio !== undefined && reach > 0;
+  const safeZoneScale = hasSafeZone
+    ? (Number(layout.safeZoneRadiusRatio) * size) / reach
+    : Number.POSITIVE_INFINITY;
+  const scale = Math.min(size / gridSize, safeZoneScale);
+  const translate = size / 2 - gridCenter * scale;
+  return { scale, translateX: translate, translateY: translate };
 };
 
 /**
- * Writes a coordinate of a path, rounded to {@link PATH_DECIMALS} decimals, without trailing
- * zeros.
- * @param {number} value - Coordinate.
- * @returns {string} The coordinate, e.g. `12.5`, `0` for a negative zero.
- */
-export const formatCoordinate = value => {
-  const rounded = Number(value.toFixed(PATH_DECIMALS));
-  return String(Object.is(rounded, -0) ? 0 : rounded);
-};
-
-/**
- * Writes a point of a path, as `x y`.
- * @param {OutlinePoint} point - Point to write.
- * @returns {string} The point, e.g. `12.5 40`.
- */
-const formatPoint = ({ x, y }) => `${formatCoordinate(x)} ${formatCoordinate(y)}`;
-
-/**
- * Adds the on-curve points that TrueType implies between two off-curve points in a row, halfway
- * between them, the last point being followed by the first one.
- * @param {OutlinePoint[]} contour - Points of a closed contour.
- * @returns {OutlinePoint[]} The points, with the implied ones.
- */
-const addImpliedPoints = contour =>
-  contour.flatMap((point, index) => {
-    const next = contour[(index + 1) % contour.length];
-    const isBeforeOffCurvePoint = !point.onCurve && !next.onCurve;
-    if (!isBeforeOffCurvePoint) return [point];
-
-    return [point, { x: (point.x + next.x) / 2, y: (point.y + next.y) / 2, onCurve: true }];
-  });
-
-/**
- * Writes the path data of a closed TrueType contour: a line to each on-curve point, a quadratic
- * curve through each off-curve one, starting from an on-curve point.
- * @param {OutlinePoint[]} contour - Points of the contour, in the units of the path.
- * @returns {string} The path data, e.g. `M0 0L10 0Q10 10 0 10Z`, empty for a contour without
- * points.
- */
-export const contourToPathData = contour => {
-  if (contour.length === 0) return '';
-
-  const points = addImpliedPoints(contour);
-  const start = points.findIndex(({ onCurve }) => onCurve);
-  const ordered = [...points.slice(start), ...points.slice(0, start)];
-  const commands = [`M${formatPoint(ordered[0])}`];
-  for (let index = 1; index < ordered.length; index += 1) {
-    const point = ordered[index];
-    if (point.onCurve) {
-      commands.push(`L${formatPoint(point)}`);
-    } else {
-      // An off-curve point always comes before an on-curve one, or the start of the contour
-      const end = ordered[(index + 1) % ordered.length];
-      commands.push(`Q${formatPoint(point)} ${formatPoint(end)}`);
-      index += 1;
-    }
-  }
-  return `${commands.join('')}Z`;
-};
-
-/**
- * Parameters of {@link toLogoPathData}.
- * @typedef {object} ToLogoPathDataParams
- * @property {OutlinePoint[][]} contours - Contours of the logo, in font units.
+ * Parameters of {@link placeBlocks}.
+ * @typedef {object} PlaceBlocksParams
+ * @property {FilledBlock[]} blocks - Blocks of the logo, in units of its grid.
  * @property {LogoTransform} transform - Transform that places them in the icon.
  */
 
 /**
- * Writes the path data of the logo in the units of an icon.
- * @param {ToLogoPathDataParams} params
- * @returns {string} The path data of every contour, one after the other.
+ * Moves the blocks of the logo from its grid into an icon.
+ * @param {PlaceBlocksParams} params
+ * @returns {FilledBlock[]} The blocks, in the units of the icon, in the same order.
+ * @example
+ * placeBlocks({
+ *   blocks: [{ x: 24, y: 11, width: 16, height: 12, fill: '#c8f560' }],
+ *   transform: { scale: 0.25, translateX: 0, translateY: 0 },
+ * }); // [{ x: 6, y: 2.75, width: 4, height: 3, fill: '#c8f560' }]
  */
-export const toLogoPathData = ({ contours, transform: { scale, translateX, translateY } }) =>
-  contours
-    .map(contour =>
-      contourToPathData(
-        contour.map(({ x, y, onCurve }) => ({
-          x: translateX + x * scale,
-          y: translateY + y * scale,
-          onCurve,
-        })),
-      ),
-    )
-    .join('');
+export const placeBlocks = ({ blocks, transform: { scale, translateX, translateY } }) =>
+  blocks.map(({ x, y, width, height, fill }) => ({
+    x: translateX + x * scale,
+    y: translateY + y * scale,
+    width: width * scale,
+    height: height * scale,
+    fill,
+  }));
 
 /**
- * Colors of an icon, from the theme of the site.
- * @typedef {object} IconColors
- * @property {string} background - Color of its background, e.g. `#000000`.
- * @property {string} foreground - Color of the logo, e.g. `#ffffff`.
+ * Writes a coordinate of a shape, rounded to {@link COORDINATE_DECIMALS} decimals, without
+ * trailing zeros.
+ * @param {number} value - Coordinate.
+ * @returns {string} The coordinate, e.g. `12.5`, `0` for a negative zero.
  */
+export const formatCoordinate = value => {
+  const rounded = Number(value.toFixed(COORDINATE_DECIMALS));
+  return String(Object.is(rounded, -0) ? 0 : rounded);
+};
 
 /**
  * Parameters of {@link renderIconSvg}.
  * @typedef {object} RenderIconSvgParams
- * @property {LogoOutline} logo - Logo laid out by {@link layoutLogo}.
+ * @property {FilledBlock[]} blocks - Blocks of the logo, in units of its grid, from
+ * {@link fillBlocks}.
+ * @property {number} gridSize - Side of the grid of the logo, `LOGO_GRID_SIZE`.
  * @property {number} size - Width and height of the icon, in pixels.
  * @property {IconLayout} layout - Layout of the icon.
  * @property {number} cornerRadiusRatio - Radius of the corners of a tile, as a share of its width.
- * @property {IconColors} colors - Colors of the icon.
+ * @property {string} background - Color of the background of the icon, e.g. `#09090b`.
  */
 
 /**
- * Draws an icon as an SVG: its background, a tile or a square, then the logo, centered, as
- * vector paths, so that it needs no font.
+ * Draws an icon as an SVG: its background, a tile or a square, then each block of the logo as a
+ * rectangle, so that it needs no font.
  * @param {RenderIconSvgParams} params
  * @returns {string} The SVG, ending with a line break.
+ * @example
+ * renderIconSvg({ blocks, gridSize: 64, size: 64, layout, cornerRadiusRatio: 0.2, background });
+ * // '<svg … viewBox="0 0 64 64"><rect width="64" height="64" rx="12.8" fill="#09090b"/>…</svg>\n'
  */
-export const renderIconSvg = ({ logo, size, layout, cornerRadiusRatio, colors }) => {
-  const transform = getLogoTransform({ box: logo.box, size, layout });
+export const renderIconSvg = ({
+  blocks,
+  gridSize,
+  size,
+  layout,
+  cornerRadiusRatio,
+  background,
+}) => {
+  const transform = getLogoTransform({ box: getBlocksBox(blocks), gridSize, size, layout });
   const radius = layout.shape === 'tile' ? formatCoordinate(size * cornerRadiusRatio) : '0';
+  const rectangles = placeBlocks({ blocks, transform }).map(
+    ({ x, y, width, height, fill }) =>
+      `<rect x="${formatCoordinate(x)}" y="${formatCoordinate(y)}" width="${formatCoordinate(width)}" height="${formatCoordinate(height)}" fill="${fill}"/>`,
+  );
   return [
     `<svg xmlns="${SVG_NAMESPACE}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`,
-    `<rect width="${size}" height="${size}" rx="${radius}" fill="${colors.background}"/>`,
-    `<path d="${toLogoPathData({ contours: logo.contours, transform })}" fill="${colors.foreground}"/>`,
+    `<rect width="${size}" height="${size}" rx="${radius}" fill="${background}"/>`,
+    ...rectangles,
     '</svg>\n',
   ].join('');
 };

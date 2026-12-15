@@ -179,11 +179,6 @@ export const theme = {
     /** Labels, section menu and titles, dates, technologies and code. */
     mono: fontFamilies.jetbrainsMono,
     /**
-     * Font of the logo, which no page loads: the icons draw the logo as the outline of its
-     * letters, and the script that draws them reads it.
-     */
-    display: fontFamilies.sairaStencilOne,
-    /**
      * Font of the CV, which `pnpm cv` prints from the static files of `scripts/cv/fonts/`, apart
      * from the fonts of the pages.
      */

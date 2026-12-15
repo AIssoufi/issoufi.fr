@@ -65,12 +65,12 @@ describe('renderFontFaces', () => {
   });
 
   it('renders one rule per font, in order', () => {
-    const saira = { ...montserrat, family: 'Saira Stencil One', url: '/fonts/saira.woff2' };
-    const rules = splitRules(renderFontFaces({ fontFaces: [montserrat, saira] }));
+    const inter = { ...montserrat, family: 'Inter', url: '/fonts/inter.woff2' };
+    const rules = splitRules(renderFontFaces({ fontFaces: [montserrat, inter] }));
 
     expect(rules).toHaveLength(2);
     expect(rules[0]).toContain("font-family: 'Montserrat';");
-    expect(rules[1]).toContain("font-family: 'Saira Stencil One';");
+    expect(rules[1]).toContain("font-family: 'Inter';");
   });
 
   it('writes the URL that getUrl gives for each file', () => {
