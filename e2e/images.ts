@@ -60,3 +60,72 @@ export const getImageEnlargement = ({
   const coverScale = Math.max(box.width / file.width, box.height / file.height);
   return coverScale * deviceScaleFactor;
 };
+
+/** Bytes of each pixel in the data of an image: red, green, blue and alpha. */
+const RGBA_BYTES_PER_PIXEL = 4;
+
+/** Bytes of a pixel that hold its color: red, green and blue, alpha left out. */
+const COLOR_CHANNEL_COUNT = 3;
+
+/** Tells whether a value holds the bytes of an image, as an array or a typed array does. */
+const isPixelData = (value: unknown): value is ArrayLike<number> => {
+  const isObject = typeof value === 'object' && value !== null;
+  return isObject && typeof (value as Partial<ArrayLike<number>>).length === 'number';
+};
+
+/** Parameters of {@link getDifferingPixelShare}. */
+interface GetDifferingPixelShareParams {
+  /** Pixels of an image, 4 bytes each: red, green, blue and alpha, as `ImageData` holds them. */
+  expected?: ArrayLike<number> | null;
+  /** Pixels of the image compared with it, of the same size. */
+  actual?: ArrayLike<number> | null;
+  /**
+   * Largest difference of a color channel, from 0 to 255, at which a pixel still counts as the
+   * same: enough for the blur that the compression of a file adds around the edges.
+   * @default 0
+   */
+  tolerance?: number;
+}
+
+/**
+ * Computes the share of the pixels of two images of the same size that differ: those where the
+ * red, the green or the blue differ by more than the tolerance. Alpha is left out.
+ *
+ * @returns From 0, the same image, to 1, no pixel alike; `NaN` when the two images do not hold
+ * the same number of whole pixels, or none, or when the tolerance is not a number.
+ *
+ * @example
+ * // A red pixel, then a black one, against two black pixels
+ * getDifferingPixelShare({
+ *   expected: [255, 0, 0, 255, 0, 0, 0, 255],
+ *   actual: [0, 0, 0, 255, 0, 0, 0, 255],
+ *   tolerance: 24,
+ * }); // 0.5
+ */
+export const getDifferingPixelShare = ({
+  expected,
+  actual,
+  tolerance = 0,
+}: GetDifferingPixelShareParams = {}): number => {
+  const hasImages = isPixelData(expected) && isPixelData(actual);
+  if (!hasImages) return Number.NaN;
+
+  const pixelCount = expected.length / RGBA_BYTES_PER_PIXEL;
+  const hasWholePixels = Number.isInteger(pixelCount) && pixelCount > 0;
+  const canCompare =
+    hasWholePixels && actual.length === expected.length && Number.isFinite(tolerance);
+  if (!canCompare) return Number.NaN;
+
+  let differingCount = 0;
+  for (let pixel = 0; pixel < pixelCount; pixel += 1) {
+    const start = pixel * RGBA_BYTES_PER_PIXEL;
+    for (let channel = start; channel < start + COLOR_CHANNEL_COUNT; channel += 1) {
+      const isDifferent = Math.abs((expected[channel] ?? 0) - (actual[channel] ?? 0)) > tolerance;
+      if (isDifferent) {
+        differingCount += 1;
+        break;
+      }
+    }
+  }
+  return differingCount / pixelCount;
+};

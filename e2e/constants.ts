@@ -658,3 +658,37 @@ export const SLOW_ASSET_DELAY_MS = 1_500;
 
 /** Address of a file of the project animations, an animated AVIF image: `/fanal-960.avif`. */
 export const ANIMATION_FILE_PATTERN = /\.avif$/;
+
+/**
+ * Width, in pixels, of the screenshot with which the browser test of the project animations
+ * compares the first frame of each animation, scaled to its size: the narrowest one, which every
+ * card has.
+ */
+export const FIRST_FRAME_SCREENSHOT_WIDTH_PX = 480;
+
+/**
+ * Largest difference of a color channel, out of 255, at which a pixel of the first frame of an
+ * animation still counts as the one of its screenshot: the compression of both files blurs the
+ * edges of the texts by less.
+ */
+export const SAME_PIXEL_TOLERANCE = 24;
+
+/**
+ * Largest share of the pixels of the first frame of an animation that may differ from the
+ * screenshot of its card, so that the animation fades in over it without changing the picture.
+ * Measured at 480 × 300 px: 0.05 % for the chess game and 2.8 % for the calculator, against 17 to
+ * 25 % for a frame of another screen, and 18 % for the former screenshot of the chess card.
+ */
+export const MAX_FIRST_FRAME_DIFFERING_SHARE = 0.05;
+
+/**
+ * Names of the projects whose animation starts on another screen than the screenshot of their
+ * card, which the designer has yet to settle
+ * ([#662](https://github.com/AIssoufi/issoufi.fr/issues/662)): Connect Four, Pedalboards and
+ * Fanal. The browser test of the first frames leaves them out.
+ */
+export const PROJECTS_STARTING_ELSEWHERE: ReadonlySet<string> = new Set([
+  'connectFour',
+  'audioPlugins',
+  'fanal',
+]);
