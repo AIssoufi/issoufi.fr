@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import i18n from '../../../i18n/index.ts';
 import {
   isPublicFile,
+  readPublicAvifSequenceSeconds,
   readPublicAvifSequenceSize,
   readPublicWebpSize,
 } from '../../../publicFileTestUtils.ts';
@@ -16,10 +17,16 @@ import Projects from './Projects.tsx';
 
 /**
  * Most bytes of a file of a project animation (`docs/assets.md`): the `LARGE_FILE_BYTES` above
- * which `pnpm size` warns (`scripts/ci/constants/bundle.mjs`). The heaviest, the animation of the
- * audio plugins, weighs 299 kB.
+ * which `pnpm size` warns (`scripts/ci/constants/bundle.mjs`). The heaviest, the 1440 px animation
+ * of Fanal, weighs 260 kB.
  */
 const PROJECT_ANIMATION_MAX_BYTES = 500_000;
+
+/** Shortest loop of a project animation, in seconds (`docs/assets.md`). */
+const PROJECT_ANIMATION_MIN_SECONDS = 6;
+
+/** Longest loop of a project animation, in seconds (`docs/assets.md`). */
+const PROJECT_ANIMATION_MAX_SECONDS = 15;
 
 /** Ratio of the width to the height of a project animation, the 16:10 of the screenshots. */
 const ANIMATION_RATIO = 16 / 10;
@@ -150,6 +157,20 @@ describe('Projects', () => {
       expect(statSync(join('public', url)).size, url).toBeLessThanOrEqual(
         PROJECT_ANIMATION_MAX_BYTES,
       );
+    });
+  });
+
+  it('makes each animation loop over 6 to 15 seconds', () => {
+    const animationUrls = projectsData.projects.flatMap(({ animations }) =>
+      getAnimationUrls(animations),
+    );
+
+    expect(animationUrls.length).toBeGreaterThan(0);
+    animationUrls.forEach(url => {
+      const seconds = readPublicAvifSequenceSeconds(url);
+
+      expect(seconds, url).toBeGreaterThanOrEqual(PROJECT_ANIMATION_MIN_SECONDS);
+      expect(seconds, url).toBeLessThanOrEqual(PROJECT_ANIMATION_MAX_SECONDS);
     });
   });
 
