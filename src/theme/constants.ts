@@ -67,19 +67,6 @@ export const FONT_FACES: readonly FontFaceDeclaration[] = [
 ];
 
 /**
- * Web font of the logo, the display font of the theme, which no page loads: `pnpm icons` draws
- * the favicons and the app icons from this file. Its file sits with the other fonts in
- * `public/fonts/`, next to its license, as Google Fonts served it.
- */
-export const LOGO_FONT_FACE: FontFaceDeclaration = {
-  family: 'Saira Stencil One',
-  url: '/fonts/saira-stencil-one-latin.woff2',
-  weight: '400',
-  style: 'normal',
-  unicodeRange: LATIN_UNICODE_RANGE,
-};
-
-/**
  * Media query of the visitors who asked their system to reduce motion, for instance because of a
  * vestibular disorder. With it, `GlobalStyle` makes every animation and transition instant, and
  * an effect that moves in JavaScript reads it with `useMediaQuery` (`src/hooks`) and stands still.

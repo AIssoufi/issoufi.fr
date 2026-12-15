@@ -32,8 +32,8 @@ const FAMILY_QUOTES_PATTERN = /^['"]|['"]$/g;
 
 /**
  * Removes the quotes and the spaces around a font family name.
- * @param {string} family - Family name, e.g. `'Saira Stencil One'`.
- * @returns {string} The bare name, e.g. `Saira Stencil One`.
+ * @param {string} family - Family name, e.g. `'Space Grotesk'`.
+ * @returns {string} The bare name, e.g. `Space Grotesk`.
  */
 const unquoteFamily = family => family.trim().replace(FAMILY_QUOTES_PATTERN, '');
 
@@ -42,7 +42,7 @@ const unquoteFamily = family => family.trim().replace(FAMILY_QUOTES_PATTERN, '')
  * @param {unknown} stack - CSS font stack, e.g. `'Montserrat', -apple-system, sans-serif`.
  * @returns {string} The first family, without quotes, or `''` when the value is not a string.
  * @example
- * getFirstFontFamily("'Saira Stencil One', cursive"); // 'Saira Stencil One'
+ * getFirstFontFamily("'Space Grotesk', 'Inter', sans-serif"); // 'Space Grotesk'
  */
 export const getFirstFontFamily = stack =>
   typeof stack === 'string' ? unquoteFamily(stack.split(',')[0]) : '';

@@ -120,7 +120,7 @@ describe('findMissingFontUrls', () => {
 describe('toFontDataUrls', () => {
   const fonts: EmbeddedFont[] = [
     { url: '/fonts/montserrat-latin.woff2', dataUrl: 'data:font/woff2;base64,bW9udA==' },
-    { url: '/fonts/saira-stencil-one-latin.woff2', dataUrl: 'data:font/woff2;base64,c2Fp+/$&' },
+    { url: '/fonts/jetbrains-mono-latin.woff2', dataUrl: 'data:font/woff2;base64,c2Fp+/$&' },
   ];
 
   it.each([
@@ -141,7 +141,7 @@ describe('toFontDataUrls', () => {
 
   it('embeds every font, each time it is named, keeping the $ of a data URL', () => {
     const source =
-      'a="/fonts/montserrat-latin.woff2";b="/fonts/saira-stencil-one-latin.woff2";' +
+      'a="/fonts/montserrat-latin.woff2";b="/fonts/jetbrains-mono-latin.woff2";' +
       'c="/fonts/montserrat-latin.woff2"';
 
     expect(toFontDataUrls({ source, fonts })).toBe(
