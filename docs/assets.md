@@ -34,6 +34,8 @@ ffmpeg -ss 1.3 -i recording.webm -vf "scale=960:600:flags=lanczos,fps=30" -pix_f
   -f yuv4mpegpipe - | avifenc --stdin -j all -s 4 -q 50 public/calculator.avif
 ```
 
+- The chess card plays the Scholar's mate on https://chess.issoufi.fr/partie/locale, in a fresh browser context with `colorScheme: 'dark'`: one click on the piece, 500 ms for its targets to show, one click on its square, 500 ms before the next move, then 2 s on the end of the game ([#645](https://github.com/AIssoufi/issoufi.fr/issues/645)). Click the centers of the squares with `page.mouse`: `locator.click()` waits for each square to be stable, which stretched the game to 16 s. Cut the start up to the first frame drawn in the fonts of the app, a few frames after the board, so that no loop starts in the fallback font.
+
 - Without the recording, encode it from the MP4 of the former video, which the history keeps: the files of [#608](https://github.com/AIssoufi/issoufi.fr/issues/608) came so from `git show dd595507:public/<name>.mp4 > <name>.mp4`, then `ffmpeg -i <name>.mp4 -pix_fmt yuv420p -f yuv4mpegpipe - | avifenc --stdin -j all -s 4 -q 50 public/<name>.avif`.
 
 - List the files in the `animations` of the project, each with its `url`. A file for some screens only adds their media query in its `media`, such as `(min-width: 520px)`, and comes before the file for every screen, without `media`, which ends the list (`Projects.spec.jsx` checks it). `ProjectAnimation` makes them the `source` elements and the `img` of a `picture`: the browser takes the first file whose media query matches, and the `img` when none does. The Content Security Policy needs no change: its `img-src 'self'` lets the site show its own images.

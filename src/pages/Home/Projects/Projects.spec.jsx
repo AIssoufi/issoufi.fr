@@ -96,7 +96,7 @@ describe('Projects', () => {
     });
   });
 
-  it('gives an animation to each project but the chess game, from files of public/', () => {
+  it('gives an animation to each project, from files of public/', () => {
     const animationUrls = projectsData.projects.map(({ animations }) =>
       getAnimationUrls(animations),
     );
@@ -104,7 +104,7 @@ describe('Projects', () => {
     // The Fanal card gives a sharper animation to the screens of 520 px and wider
     expect(animationUrls).toEqual([
       ['/fanal-1440.avif', '/fanal-960.avif'],
-      [],
+      ['/chess.avif'],
       ['/connect-four.avif'],
       ['/pedalboards.avif'],
       ['/calculator.avif'],

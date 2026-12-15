@@ -98,6 +98,11 @@
           "height": 750
         }
       ],
+      "animations": [
+        {
+          "url": "/chess.avif"
+        }
+      ],
       "url": "https://chess.issoufi.fr/",
       "githubUrl": "https://github.com/AIssoufi/chess",
       "technologies": [
