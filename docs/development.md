@@ -43,6 +43,8 @@ pnpm dev        # http://localhost:3000
 
 The generators are described in [Assets](assets.md#generated-files).
 
+`tsc` is TypeScript 7, installed under the name `typescript7`. The `typescript` package, which ESLint and the tests import, holds the API of TypeScript 6, since TypeScript 7.0 ships none ([0032](decisions/0032-typescript-7.md)); its compiler runs with `pnpm exec tsc6`.
+
 ## Checks
 
 - On commit, a Git hook runs ESLint and Prettier on the staged files, then commitlint on the message.

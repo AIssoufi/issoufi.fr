@@ -294,4 +294,16 @@ Measured on 2026-12-08, with Node.js 26.14.0 and pnpm 12.26.0 on the machine.
 | pnpm that runs the install       | 12.26.0            | 12.15.0 |
 | `pnpm audit` advisories          | 0                  | 0       |
 
-Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md), [0028](decisions/0028-jsx-a11y-fork.md), [0029](decisions/0029-styled-components-without-xstyled-transform.md), [0030](decisions/0030-jsdom-31.md), [0031](decisions/0031-pnpm-switches-to-pinned-version.md).
+On 2026-12-16, `tsc` runs on TypeScript 7.0.2, the compiler rewritten in Go, while `typescript-eslint` and the tests import the API of TypeScript 6.0.3 under the name `typescript`, through two npm aliases, as the announcement of TypeScript 7.0 recommends ([#351](https://github.com/AIssoufi/issoufi.fr/issues/351)): TypeScript 7.0 ships no JavaScript API, and `typescript-eslint` accepts no version from 6.1.0. `semver` moves up in the lockfile with it, for the two advisories of `pnpm audit`. Medians of three runs, without the build info of `tsc -b`; the builds at nice 10, through the queue that the agents of the server share.
+
+Measured on 2026-12-16, with Node.js 26.15.0 and pnpm 12.15.0.
+
+| Figure                   | Before (`04fee78`) | After  |
+| ------------------------ | ------------------ | ------ |
+| `pnpm typecheck`         | 11.9 s             | 4.7 s  |
+| `pnpm build`             | 9.3 s              | 5.3 s  |
+| Clean install            | 0.60 s             | 0.76 s |
+| Packages in the lockfile | 602                | 624    |
+| `pnpm audit` advisories  | 2                  | 0      |
+
+Decision: [0015](decisions/0015-render-at-build-time.md), [0016](decisions/0016-cloudflare-worker-deploy-trigger.md), [0017](decisions/0017-typescript-6.md), [0018](decisions/0018-pnpm-12.md), [0019](decisions/0019-locked-build-chain.md), [0020](decisions/0020-vitest-5.md), [0021](decisions/0021-knip.md), [0022](decisions/0022-chromium-libraries-from-runner-image.md), [0023](decisions/0023-phone-browser-tests-in-webkit.md), [0024](decisions/0024-webkit-in-playwright-image.md), [0025](decisions/0025-hashed-web-fonts.md), [0026](decisions/0026-node-26.md), [0027](decisions/0027-one-page-of-sections.md), [0028](decisions/0028-jsx-a11y-fork.md), [0029](decisions/0029-styled-components-without-xstyled-transform.md), [0030](decisions/0030-jsdom-31.md), [0031](decisions/0031-pnpm-switches-to-pinned-version.md), [0032](decisions/0032-typescript-7.md).

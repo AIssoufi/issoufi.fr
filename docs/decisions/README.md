@@ -73,3 +73,4 @@ An ADR is not rewritten later: a new decision supersedes it, and the old one get
 | [0029](0029-styled-components-without-xstyled-transform.md) | 2026-12-08 | Import styled-components without the value transform of xstyled |
 | [0030](0030-jsdom-31.md)                                    | 2026-12-08 | Update jsdom to 31                                              |
 | [0031](0031-pnpm-switches-to-pinned-version.md)             | 2026-12-08 | Let pnpm switch to its pinned version                           |
+| [0032](0032-typescript-7.md)                                | 2026-12-16 | Type-check with TypeScript 7                                    |
