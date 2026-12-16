@@ -676,7 +676,7 @@ export const SAME_PIXEL_TOLERANCE = 24;
 /**
  * Largest share of the pixels of the first frame of an animation that may differ from the
  * screenshot of its card, so that the animation fades in over it without changing the picture.
- * Measured at 480 × 300 px: 0.05 % for the chess game, 0.9 % for Connect Four, 2.8 % for the
+ * Measured at 480 × 300 px: 0.05 % for the chess game, 0.2 % for Connect Four, 2.8 % for the
  * calculator and 1.2 % for Fanal, whose screenshot is a capture of the same screen at scale 2,
  * against 15 to 25 % for a frame of another screen, and 18 % for the former screenshot of the
  * chess card.
