@@ -11,6 +11,13 @@ const ROOT = resolve('/project');
 
 const CODE = "import styled from 'styled-components';\nconst A = styled.a``;";
 
+/** Extra options of a transform, as Vite gives them for a module imported without attributes. */
+const getTransformOptions = (id: string) => ({
+  moduleType: 'ts' as const,
+  rawId: id,
+  attributes: {},
+});
+
 /** Hooks of the plugin as Vite calls them, outside of a build. */
 const getHooks = () => {
   const plugin = styledComponentIds();
@@ -22,7 +29,12 @@ const getHooks = () => {
   const resolveConfig = (root: string) =>
     configResolved.call(undefined as never, { root } as ResolvedConfig);
   const transformCode = (code: string, id: string) =>
-    transform.handler.call(undefined as never, code, id, { moduleType: 'ts' }) as TransformResult;
+    transform.handler.call(
+      undefined as never,
+      code,
+      id,
+      getTransformOptions(id),
+    ) as TransformResult;
   return { plugin, filter: transform.filter, resolveConfig, transformCode };
 };
 
@@ -63,7 +75,12 @@ const getMinifyHooks = () => {
   if (typeof transform !== 'object') throw new Error('The plugin has no transform filter');
   // The hook reads no `this`, which only Vite would give it
   const transformCode = (code: string, id: string) =>
-    transform.handler.call(undefined as never, code, id, { moduleType: 'ts' }) as TransformResult;
+    transform.handler.call(
+      undefined as never,
+      code,
+      id,
+      getTransformOptions(id),
+    ) as TransformResult;
   return { plugin, filter: transform.filter, transformCode };
 };
 
