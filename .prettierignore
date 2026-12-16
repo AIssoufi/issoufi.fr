@@ -1,3 +1,5 @@
 pnpm-lock.yaml
 # Written by release-please
 CHANGELOG.md
+# Design packages, copies of the files of the designer (docs/design/README.md)
+/docs/design/*/

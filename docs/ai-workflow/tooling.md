@@ -6,13 +6,15 @@ The tools that let several agents work on this repository at the same time. What
 
 Every agent is a [Claude Code](https://claude.com/claude-code) session: the master of this repository in its main checkout on `develop`, and one session per ticket in its worktree ([roles](roles.md)). They read [`CLAUDE.md`](../../CLAUDE.md) at every turn, so it holds one line per rule that the code does not show.
 
-## cmux
+## The tmux fleet
 
-Each session runs in its own [cmux](https://github.com/manaflow-ai/cmux) workspace. The master's is named after the repository and painted in its color, which the workspaces of its ticket sessions share; a ticket session renames its own after its ticket (`ISF-35 · Copy button`). A ticket session checks its change in a cmux browser split ([checks](checks.md)), and talks to the master with `cmux agent message`: `DONE:` or `WAITING:` ([messages](roles.md#messages)).
+Every session runs on the owner's server, in its own window of the tmux session `fleet`, with Remote Control, so that the owner follows and answers it from the phone. The name of the window is the name of the session and its address: `issoufi.fr` for the master, the ticket for a ticket session (`ISF-35`), `designer` for the designer ([roles](roles.md)). The sessions talk with the `SendMessage` tool of Claude Code, addressed to that name: `DONE:` or `WAITING:` from a ticket session to the master ([messages](roles.md#messages)).
+
+The server has no screen: a ticket session checks its change in a headless Chromium that it drives with `playwright-cli`, in a browser session named after its ticket ([checks](checks.md)). It shares 4 cores with a dozen sessions, so the heavy commands, such as a build or a browser test run, go through the `heavy.sh` script of the owner's setup, which runs two of them at most at once ([checks](checks.md#tests)).
 
 ## Worktrunk
 
-Each ticket gets its own [Worktrunk](https://github.com/max-sixty/worktrunk) worktree, in `~/Sources/worktrees.noindex/<repo>.<ticket>`, a folder that Spotlight skips. The hooks of this repository, in [`.config/wt.toml`](../../.config/wt.toml), run in each new worktree before anything else, at the same time:
+Each ticket gets its own [Worktrunk](https://github.com/max-sixty/worktrunk) worktree, in `~/Sources/worktrees/<repo>.<ticket>` on the owner's server. The hooks of this repository, in [`.config/wt.toml`](../../.config/wt.toml), run in each new worktree before anything else, at the same time:
 
 | Hook                  | Command                                            | Why                                                                                                                                           |
 | --------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |

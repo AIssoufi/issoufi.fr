@@ -1,7 +1,7 @@
 # 0017. Update TypeScript to 6
 
 - Date: 2026-10-21
-- Status: Accepted
+- Status: Accepted, superseded for `tsc` by [0032](0032-typescript-7.md)
 
 ## Context
 

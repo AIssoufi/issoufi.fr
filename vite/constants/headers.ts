@@ -45,8 +45,9 @@ export const HSTS_MAX_AGE_SECONDS = 31_536_000;
  * - `Strict-Transport-Security`: HTTPS only, for this host alone: the mail names of the domain
  * serve no HTTPS, so its subdomains and the preload list wait for a decision of the site owner
  * (`docs/deployment.md`, HTTP headers);
- * - `Permissions-Policy`: no camera, microphone, location nor advertising topics, which the site
- * never uses;
+ * - `Permissions-Policy`: no camera, microphone nor location, which the site never uses. It names
+ * no feature that a browser does not know, such as `browsing-topics`, which Chromium dropped and
+ * reports in the console;
  * - `X-Frame-Options`: no frame, for the browsers that do not read `frame-ancestors`;
  * - `Cross-Origin-Opener-Policy`: a page opened from another site gets no handle on the window of
  * the site, nor the other way round;
@@ -60,7 +61,7 @@ export const HSTS_MAX_AGE_SECONDS = 31_536_000;
 export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   'Content-Security-Policy': CONTENT_SECURITY_POLICY_DIRECTIVES.join('; '),
   'Strict-Transport-Security': `max-age=${HSTS_MAX_AGE_SECONDS}`,
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'X-Frame-Options': 'DENY',
   'Cross-Origin-Opener-Policy': 'same-origin',
   'X-Content-Type-Options': 'nosniff',
