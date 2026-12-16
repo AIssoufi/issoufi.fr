@@ -43,7 +43,7 @@ flowchart LR
 ```
 
 - A **master session** starts one session per ticket, by priority, and removes the finished worktrees.
-- A **ticket session** delivers its ticket in its own Git worktree: it checks the change in a browser, writes the tests, and merges its own pull request once the CI is green.
+- A **ticket session** delivers its ticket in its own Git worktree: it checks the change in a browser, writes the tests, runs those its change touches, and merges its own pull request once the CI, which runs every suite, is green.
 - **Deviations**: what a session decides alone becomes a GitHub issue labelled `deviation`, which the designer answers, so that no session waits.
 
 More in [AI workflow](docs/ai-workflow/README.md).
@@ -61,6 +61,8 @@ pnpm test:browser        # browser tests, after a build
 ```
 
 The browser tests need Chromium and WebKit once: `pnpm exec playwright install --only-shell chromium webkit`.
+
+Outside the CI, Vitest runs 2 workers at most and Playwright 1, so that the agents share one server: run the tests of a change locally, and leave the full suites to the CI ([checks](docs/ai-workflow/checks.md#tests)).
 
 ## Documentation
 
