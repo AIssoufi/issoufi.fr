@@ -18,7 +18,7 @@ import Projects from './Projects.tsx';
 /**
  * Most bytes of a file of a project animation (`docs/assets.md`): the `LARGE_FILE_BYTES` above
  * which `pnpm size` warns (`scripts/ci/constants/bundle.mjs`). The heaviest, the 1440 px animation
- * of Fanal, weighs 260 kB.
+ * of Fanal, weighs 272 kB.
  */
 const PROJECT_ANIMATION_MAX_BYTES = 500_000;
 
