@@ -140,6 +140,7 @@ export const sizes = {
   30: '30px',
   32: '32px',
   36: '36px',
+  40: '40px',
   44: '44px',
   48: '48px',
   50: '50px',
@@ -168,6 +169,7 @@ export const radii = {
   1: '1px',
   2: '2px',
   8: '8px',
+  10: '10px',
   12: '12px',
   18: '18px',
   20: '20px',
@@ -182,7 +184,6 @@ export const radii = {
 export const fontFamilies = {
   montserrat:
     "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
-  sairaStencilOne: "'Saira Stencil One', cursive",
   inter: "'Inter', system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif",
   spaceGrotesk: "'Space Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
   jetbrainsMono: "'JetBrains Mono', ui-monospace, Menlo, Monaco, Consolas, monospace",
@@ -288,6 +289,8 @@ export const easings = {
   easeOutBack: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
   /** Starts fast, then slows down over most of its duration. */
   easeOutQuint: 'cubic-bezier(0.23, 1, 0.32, 1)',
+  /** Holds each value until the end of its step, then jumps to the next one, with no fade. */
+  stepEnd: 'step-end',
 } as const;
 
 /** Background blurs; keys are pixel radii. */

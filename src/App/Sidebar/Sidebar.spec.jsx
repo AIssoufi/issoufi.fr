@@ -120,12 +120,13 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: /^LinkedIn/ })).toBeInTheDocument();
   });
 
-  it('shows the language toggle on the row of the location badge, before the name and the menu', () => {
+  it('shows the language toggle on the row of the logo and the location badge, before the name and the menu', () => {
     renderSidebar();
 
     const toggle = within(screen.getByTestId('sidebar')).getByRole('group', { name: 'Langue' });
     const location = screen.getByText('Paris, France');
-    expect(toggle.parentElement).toBe(location.parentElement);
+    // The logo and the badge stand together at the start of the row
+    expect(toggle.parentElement).toBe(location.parentElement.parentElement);
     expect(location.compareDocumentPosition(toggle)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(toggle.compareDocumentPosition(screen.getByText('Issoufi ADAM'))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,

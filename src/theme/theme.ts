@@ -144,6 +144,10 @@ export const theme = {
     spotlight: sizes[320],
     /** Distance of the eye from a card that tilts under the pointer (`pointerTilt`). */
     'tilt-perspective': sizes[1000],
+    /** Side of the box of the logo at the start of the identity, from the `tablet` breakpoint. */
+    logo: sizes[40],
+    /** Side of the box of the logo below the `tablet` breakpoint, as on a phone. */
+    'logo-small': sizes[36],
     /** Side of the dot of the location badge. */
     'location-dot': sizes[7],
     /** Side of the icon of the button that copies the email address of the contact section. */
@@ -179,11 +183,6 @@ export const theme = {
     /** Labels, section menu and titles, dates, technologies and code. */
     mono: fontFamilies.jetbrainsMono,
     /**
-     * Font of the logo, which no page loads: the icons draw the logo as the outline of its
-     * letters, and the script that draws them reads it.
-     */
-    display: fontFamilies.sairaStencilOne,
-    /**
      * Font of the CV, which `pnpm cv` prints from the static files of `scripts/cv/fonts/`, apart
      * from the fonts of the pages.
      */
@@ -205,6 +204,8 @@ export const theme = {
     0: radii[0],
     1: radii[1],
     2: radii[2],
+    /** Box of the logo at the start of the identity. */
+    logo: radii[10],
     /** Section links of the menu. */
     md: radii[12],
     /** Experience and project cards. */
@@ -244,6 +245,11 @@ export const theme = {
     decelerate: easings.easeOutQuint,
     /** Overshoots its end, then settles back, like a spring. */
     spring: easings.easeOutBack,
+    /**
+     * Holds each step, then jumps to the next one with no fade, as the cursor of a terminal
+     * blinks: the dot of the logo.
+     */
+    jump: easings.stepEnd,
   },
   zIndices: {
     /** Decorations behind their parent. */

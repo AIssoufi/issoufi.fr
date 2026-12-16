@@ -3,7 +3,12 @@ import { statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import i18n from '../../../i18n/index.ts';
-import { isPublicFile, readPublicAvifSequenceSize } from '../../../publicFileTestUtils.ts';
+import {
+  isPublicFile,
+  readPublicAvifSequenceSeconds,
+  readPublicAvifSequenceSize,
+  readPublicWebpSize,
+} from '../../../publicFileTestUtils.ts';
 import { declaredStyle } from '../../../styleTestUtils.js';
 import projectsData from './.data/projects.json';
 import { PROJECT_LIST_ID } from './constants.ts';
@@ -12,10 +17,16 @@ import Projects from './Projects.tsx';
 
 /**
  * Most bytes of a file of a project animation (`docs/assets.md`): the `LARGE_FILE_BYTES` above
- * which `pnpm size` warns (`scripts/ci/constants/bundle.mjs`). The heaviest, the animation of the
- * audio plugins, weighs 299 kB.
+ * which `pnpm size` warns (`scripts/ci/constants/bundle.mjs`). The heaviest, the 1440 px animation
+ * of Fanal, weighs 260 kB.
  */
 const PROJECT_ANIMATION_MAX_BYTES = 500_000;
+
+/** Shortest loop of a project animation, in seconds (`docs/assets.md`). */
+const PROJECT_ANIMATION_MIN_SECONDS = 6;
+
+/** Longest loop of a project animation, in seconds (`docs/assets.md`). */
+const PROJECT_ANIMATION_MAX_SECONDS = 15;
 
 /** Ratio of the width to the height of a project animation, the 16:10 of the screenshots. */
 const ANIMATION_RATIO = 16 / 10;
@@ -76,7 +87,16 @@ describe('Projects', () => {
     expect(screen.getAllByRole('link', { name: /^API/ })).toHaveLength(2);
   });
 
-  it('gives an animation to each project but the chess game, from files of public/', () => {
+  it('serves each screenshot from public/ as a WebP image of the size that the data gives it', () => {
+    const thumbnails = projectsData.projects.flatMap(({ thumbnails = [] }) => thumbnails);
+
+    expect(thumbnails.length).toBeGreaterThan(0);
+    thumbnails.forEach(({ url, width, height }) => {
+      expect(readPublicWebpSize(url), url).toEqual({ width, height });
+    });
+  });
+
+  it('gives an animation to each project, from files of public/', () => {
     const animationUrls = projectsData.projects.map(({ animations }) =>
       getAnimationUrls(animations),
     );
@@ -84,7 +104,7 @@ describe('Projects', () => {
     // The Fanal card gives a sharper animation to the screens of 520 px and wider
     expect(animationUrls).toEqual([
       ['/fanal-1440.avif', '/fanal-960.avif'],
-      [],
+      ['/chess.avif'],
       ['/connect-four.avif'],
       ['/pedalboards.avif'],
       ['/calculator.avif'],
@@ -137,6 +157,20 @@ describe('Projects', () => {
       expect(statSync(join('public', url)).size, url).toBeLessThanOrEqual(
         PROJECT_ANIMATION_MAX_BYTES,
       );
+    });
+  });
+
+  it('makes each animation loop over 6 to 15 seconds', () => {
+    const animationUrls = projectsData.projects.flatMap(({ animations }) =>
+      getAnimationUrls(animations),
+    );
+
+    expect(animationUrls.length).toBeGreaterThan(0);
+    animationUrls.forEach(url => {
+      const seconds = readPublicAvifSequenceSeconds(url);
+
+      expect(seconds, url).toBeGreaterThanOrEqual(PROJECT_ANIMATION_MIN_SECONDS);
+      expect(seconds, url).toBeLessThanOrEqual(PROJECT_ANIMATION_MAX_SECONDS);
     });
   });
 

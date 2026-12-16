@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.24.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.23.0...v1.24.0) (2026-12-16)
+
+
+### Features
+
+* **header:** show the logo before the location badge, its dot blinking four times ([e5f91e5](https://github.com/AIssoufi/issoufi.fr/commit/e5f91e51e18090ae968741f538218d2069aae428))
+* **icons:** draw the icons from the i logo of the redesign ([f45fcf8](https://github.com/AIssoufi/issoufi.fr/commit/f45fcf8b2f8f1b87ad5f2cb716216dfa71ec16d3))
+* **projects:** play a short game on the chess project card ([74ca678](https://github.com/AIssoufi/issoufi.fr/commit/74ca67831ad08cf0c5b237ee7fba906487c21a4d))
+* **projects:** play the designer's loop of the chess game on its card ([c2d8c75](https://github.com/AIssoufi/issoufi.fr/commit/c2d8c759bed59b43cf1d3ca197ada4ba9be934c4))
+* **projects:** record the Pedalboards animation again, with its new logo ([4202a7b](https://github.com/AIssoufi/issoufi.fr/commit/4202a7b0da19c382b53993606e52d34ac8dba86a))
+
+
+### Bug Fixes
+
+* **projects:** frame the animation of the calculator like its screenshot ([83c5cf4](https://github.com/AIssoufi/issoufi.fr/commit/83c5cf41c801b5fd64f4819b45fe70c69c67ef45))
+* **projects:** show the logo of the calculator in its screenshot ([24b53e3](https://github.com/AIssoufi/issoufi.fr/commit/24b53e3162241c5ac3682f9b3cb52df16d4fc760))
+
+
+### Documentation
+
+* **assets:** frame a project animation like the screenshot under it ([ad0941e](https://github.com/AIssoufi/issoufi.fr/commit/ad0941e81528fffd38fda942bf4ce4520863649f))
+* capture the README screenshot again with the logo of the header ([5db724a](https://github.com/AIssoufi/issoufi.fr/commit/5db724ad8782f4b49dace5f3c94c003b131338dc))
+* **deviations:** copy the latest guide of the designer ([8583d07](https://github.com/AIssoufi/issoufi.fr/commit/8583d070266eca1522281a4b9ae71d15aa13e484))
+
 ## [1.23.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.22.0...v1.23.0) (2026-12-09)
 
 

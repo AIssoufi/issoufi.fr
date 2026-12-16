@@ -32,9 +32,6 @@ export const TRANSLATION_MODULES = {
   en: '/src/i18n/en.ts',
 };
 
-/** Text of the logo that the icons of the site draw, its favicons and its app icons. */
-export const LOGO_TEXT = 'AI';
-
 /**
  * Main technologies of the site owner, in order, as the identity of the site lists them under the
  * job title (`IDENTITY_TECHNOLOGIES` of `src/App/Sidebar/Identity/constants.ts`).

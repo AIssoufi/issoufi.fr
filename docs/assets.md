@@ -17,22 +17,26 @@ done
 
 - When the original is narrower than 1200 px and of none of these widths, also write it at its own width:
   `cwebp -q 80 -m 6 -sharp_yuv original.png -o public/chess-W.webp`.
-- List the files in the `thumbnails` of the project.
+- List the files in the `thumbnails` of the project, each with the width and height of its file, which `Projects.spec.jsx` checks.
 
 ## Project animations
 
-- A card may play a short silent loop of its project over its screenshot, which stays under it: an animated AVIF image, which repeats forever. It downloads only once the first load of the page has ended and its card has stayed on the screen for 750 ms (`ANIMATION_LOAD_DELAY_MS`), longer than a smooth scroll of the navigation keeps a card it passes over there, and fades in once loaded. The browser stops drawing it while its card is off the screen.
+- Every card plays a short silent loop of its project over its screenshot, which stays under it: an animated AVIF image, which repeats forever. It downloads only once the first load of the page has ended and its card has stayed on the screen for 750 ms (`ANIMATION_LOAD_DELAY_MS`), longer than a smooth scroll of the navigation keeps a card it passes over there, and fades in once loaded. The browser stops drawing it while its card is off the screen.
 - Once it shows, a round button in the corner of the screenshot pauses it and plays it again (WCAG 2.2.2, level A): always shown on a touch screen, shown on the hover of the card or the keyboard focus under a pointer, and named after the project. An image cannot hold one of its frames, so the pause hides the animation and shows the screenshot again, as WCAG 2.2.2 allows ("pause, stop, or hide"). A pause of the visitor holds when the card leaves the screen and comes back. A visitor who asks to reduce motion never downloads one and gets no button, nor does a browser without `IntersectionObserver`, and a browser that cannot decode the file keeps the screenshot, without a button (`ProjectAnimation`, `PlayPauseButton`).
-- An animated AVIF weighs about what the videos it replaced weighed ([#608](https://github.com/AIssoufi/issoufi.fr/issues/608)). On the 15 seconds of the calculator at 960 × 600 px, a GIF weighed 7.4 MB at 30 frames a second and 4.9 MB at 15, an animated WebP 1.55 MB at quality 75 and 30 frames, and 695 kB at quality 50 and 15, both over 500 kB, against 239 kB for the AVIF, 312 kB for the MP4 and 280 kB for the WebM of the former video. The Chromium and the WebKit of the browser tests play it.
-- Keep them light: 960 × 600 px at 30 frames a second, 6 to 15 seconds, and at most 500 kB a file, the size above which `pnpm size` warns (`LARGE_FILE_BYTES`). `Projects.spec.jsx` checks that weight, that each file is an animated AVIF (the `avis` brand) of 16:10, and the widths of the Fanal files. A screen recording needs no more for a card of one column. The animation of Connect Four came at 1280 × 800 px, and stays so.
+- An animated AVIF weighs about what the videos it replaced weighed ([#608](https://github.com/AIssoufi/issoufi.fr/issues/608)). On the 15 seconds of the first animation of the calculator at 960 × 600 px, a GIF weighed 7.4 MB at 30 frames a second and 4.9 MB at 15, an animated WebP 1.55 MB at quality 75 and 30 frames, and 695 kB at quality 50 and 15, both over 500 kB, against 239 kB for the AVIF, 312 kB for the MP4 and 280 kB for the WebM of the former video. The Chromium and the WebKit of the browser tests play it.
+- Keep them light: 960 × 600 px at 30 frames a second, 6 to 15 seconds, and at most 500 kB a file, the size above which `pnpm size` warns (`LARGE_FILE_BYTES`). `Projects.spec.jsx` checks that weight, that each file is an animated AVIF (the `avis` brand) of 16:10 whose loop lasts 6 to 15 seconds (the `mdhd` box of its track), and the widths of the Fanal files. A screen recording needs no more for a card of one column. The animation of Connect Four came at 1280 × 800 px, and stays so.
 - The Fanal card spans the whole grid, up to 1082 px wide, so 2164 pixels on a high-density screen: from 520 px wide, its animation keeps the 1440 × 900 px of the recording, 260 kB, so that it looks as sharp as its screenshot ([#589](https://github.com/AIssoufi/issoufi.fr/issues/589)). Under 520 px, a phone, the card is narrower than 480 px, so the 960 × 600 px version, 141 kB, is as sharp on a screen of density 2 ([#596](https://github.com/AIssoufi/issoufi.fr/issues/596)): `fanal-960.avif` for every screen, after `fanal-1440.avif` for the screens of 520 px and wider.
 - Put them at the root of `public/` (`/calculator.avif`), never in a subfolder: the standalone build rewrites the URLs of the files at the root of `public/` only. A new version of an animation takes the name of the old one: the files of `public/` keep the default cache policy of Cloudflare Pages, which revalidates them (`HEADER_RULES`, `vite/constants/headers.ts`).
+- Frame the recording like the screenshot of the card, header and logo included, so that the animation fades in over it without a jump of framing: the calculator, first framed tight on its keypad and its history, was recorded again so, 10.4 seconds and 122 kB ([#647](https://github.com/AIssoufi/issoufi.fr/issues/647)). Better, write the screenshot from the first frame of the recording, as for the chess game, so that the fade changes nothing of the picture: `e2e/project-animation-frames.e2e.ts` checks that the first frame of each animation differs from the 480 px screenshot of its card on at most 5 % of its pixels, but for Connect Four, Pedalboards and Fanal, whose animations start on another screen ([#662](https://github.com/AIssoufi/issoufi.fr/issues/662)).
 - Record the screen with Playwright at 1440 × 900 px, then encode the file from the recording, cutting its start, with the `avifenc` of libavif (`brew install libavif`) at quality 50: quality 60 weighed 47 % more on the calculator. For the 1440 version of the Fanal card, leave `scale=960:600:flags=lanczos,` out:
 
 ```bash
 ffmpeg -ss 1.3 -i recording.webm -vf "scale=960:600:flags=lanczos,fps=30" -pix_fmt yuv420p \
   -f yuv4mpegpipe - | avifenc --stdin -j all -s 4 -q 50 public/calculator.avif
 ```
+
+- The chess card plays the loop that the designer recorded on the local game of https://chess.issoufi.fr/partie/locale, in the dark theme, on 2026-12-15 ([#649](https://github.com/AIssoufi/issoufi.fr/issues/649)): after 1. e4 e5, the Scholar's mate up to the victory card, the gold glow of the board and the confetti, then the last half second fades back to the first frame, so that the loop has no visible jump. Its screenshots are written from that first frame, a capture at 1440 × 900 px. Unlike the others, the file was encoded with `ffmpeg` and SVT-AV1 (`-c:v libsvtav1 -preset 6 -crf 42`), from the raw Playwright recording at 1440 × 900 px, cut from 7.9 s for 14.5 s, with a fade of 0.5 s back to its first frame: 960 × 600 px, 30 frames a second, 14.6 s and 188 kB. A later encoding may use `avifenc` as for the others, as long as it keeps the loop without a jump and stays under 500 kB. The recording stays out of the repository, as for the other animations.
+- To record a game again, click the centers of the squares with `page.mouse`: `locator.click()` waits for each square to be stable, which stretched the game of [#645](https://github.com/AIssoufi/issoufi.fr/issues/645) to 16 s. Cut the start after the first frame drawn in the fonts of the app, a few frames after the board, so that no loop starts in the fallback font.
 
 - Without the recording, encode it from the MP4 of the former video, which the history keeps: the files of [#608](https://github.com/AIssoufi/issoufi.fr/issues/608) came so from `git show dd595507:public/<name>.mp4 > <name>.mp4`, then `ffmpeg -i <name>.mp4 -pix_fmt yuv420p -f yuv4mpegpipe - | avifenc --stdin -j all -s 4 -q 50 public/<name>.avif`.
 
@@ -49,11 +53,10 @@ cwebp -q 80 -m 6 -sharp_yuv home.png -o docs/images/home.webp
 
 ## Fonts
 
-- Inter for the texts and the buttons, Space Grotesk for the name, the job title, the lead line of the about section and the email address, JetBrains Mono for the labels, the menu, the section titles, the dates and the technologies. Saira Stencil One draws the logo of the icons.
+- Inter for the texts and the buttons, Space Grotesk for the name, the job title, the lead line of the about section and the email address, JetBrains Mono for the labels, the menu, the section titles, the dates and the technologies.
 - A button takes the font of its parent (`GlobalStyle`), where a browser gives it the system font of its controls.
 - The site serves them itself, with their licenses, and requests nothing from Google.
 - The build copies each font file of the pages into `assets/` under a hash of its content, which the pages preload and declare, so that browsers keep it a year ([decision 0025](decisions/0025-hashed-web-fonts.md)). The files stay in `public/fonts/`, where the scripts read them.
-- No page loads Saira Stencil One, nor shows the logo: only the scripts read its file, from which `pnpm icons` draws the favicons and the app icons.
 - The CV prints in Montserrat, the font of the first design of the site, from static files of its own (`scripts/cv/fonts/`): a variable font would make its text impossible to select in some PDF readers. Its colors are its own too (`cv-*` in `src/theme/theme.ts`), so that the site can change its look without changing the PDF.
 - A new font needs its `woff2` file and its license in `public/fonts/`, and an entry in the font list of the pages in `src/theme/constants.ts`: a spec checks both.
 
@@ -62,14 +65,15 @@ cwebp -q 80 -m 6 -sharp_yuv home.png -o docs/images/home.webp
 These files are committed, and never built by the CI.
 Regenerate them after a change of their sources, look at them, and commit them with the change:
 
-| Command         | Writes                                                  | Run it after a change of                      |
-| --------------- | ------------------------------------------------------- | --------------------------------------------- |
-| `pnpm og-image` | The link preview image of each language                 | the home texts, colors or fonts               |
-| `pnpm icons`    | The favicons, the app icons and the outline of the logo | the logo, its font, its spacing or the colors |
-| `pnpm cv`       | The CV of each language, as a PDF                       | a text or a data file that it reads           |
+| Command         | Writes                                        | Run it after a change of            |
+| --------------- | --------------------------------------------- | ----------------------------------- |
+| `pnpm og-image` | The link preview image of each language       | the home texts, colors or fonts     |
+| `pnpm icons`    | The favicons and the app icons, from the logo | the logo or the colors              |
+| `pnpm cv`       | The CV of each language, as a PDF             | a text or a data file that it reads |
 
 - All three run offline in Chromium. With the same Chromium, a run that changes nothing leaves `git status` clean.
-- A spec fails when a CV no longer says what the site says, or when the outline of the logo no longer matches its font.
+- A spec fails when a CV no longer says what the site says, or when an icon no longer draws the logo, pixel by pixel.
+- The logo is a lowercase i drawn as two blocks, without a font (`LOGO_BLOCKS` of `src/constants/logo.ts`, on a grid of 64 × 64): its dot, in the lime of `accent-foreground`, over its stem, in `foreground`. Every icon draws it on the `background` of the theme, at the share of its width that it takes of its grid, the dot lit: the SVG favicon on a tile of the whole grid, as the design draws it. The identity of the header draws it too, inline, from the same blocks, its dot blinking a few times once the page loads (`src/App/Sidebar/Identity/Logo`); no icon blinks, since browsers and home screens animate none. The maskable icon keeps it in its safe zone: its farthest corner lies at 35 % of the width from the center, under the 40 % that Android keeps.
 - The CV says less than the Experiences section and fits on one A4 page (`CV_MAX_PAGES`), which a recruiter reads in a few seconds. It leaves out a company that `experiences.json` marks `cvHidden`, which the site shows alone, and writes each project of a role as one bullet point of that role: its name in bold, then its description, without its status, its bullet points or its technologies.
 - The profile that opens a CV is the `summary` of its language in `scripts/cv/.data/cv.json`, one paragraph per entry. It writes the years of experience of the author where a paragraph says `{years}`: in words, from the `numberWords` of that language, or in digits past the last word. `getYearsOfExperience` (`src/utils/career.ts`) counts them from the start of the career, so they change every 1 June, and `scripts/cv/cvs.spec.js` then fails until `pnpm cv` prints the CVs again.
 - A CV tags a job title with the `titleLanguage` of its role in `experiences.json`, so that a screen reader reads an English title of the French PDF in English.

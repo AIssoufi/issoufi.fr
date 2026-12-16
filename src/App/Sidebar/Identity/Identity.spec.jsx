@@ -27,12 +27,28 @@ describe('Identity', () => {
     expect(declaredStyle({ element: dot, property: 'background-color' })).toBe(colorOf('accent'));
   });
 
-  it('shows what it is given at the end of the row of the location badge, before the name', () => {
+  it('starts the row with the logo, hidden from screen readers, 12 px before the location badge', () => {
+    render(<Identity />);
+
+    const location = screen.getByText('Paris, France');
+    const start = location.parentElement;
+    const [logo] = start.children;
+    expect(start.children).toHaveLength(2);
+    expect(start.lastElementChild).toBe(location);
+    expect(logo).toHaveAttribute('aria-hidden', 'true');
+    expect(logo.querySelector('svg')).toBeInTheDocument();
+    expect(start.parentElement.firstElementChild).toBe(start);
+    expect(declaredStyle({ element: start, property: 'display' })).toBe('flex');
+    expect(declaredStyle({ element: start, property: 'gap' })).toBe('12px');
+  });
+
+  it('shows what it is given at the end of the row of the logo and the location badge, before the name', () => {
     render(<Identity besideLocation={<button type="button">Beside</button>} />);
 
     const beside = screen.getByRole('button', { name: 'Beside' });
-    const row = screen.getByText('Paris, France').parentElement;
+    const row = screen.getByText('Paris, France').parentElement.parentElement;
     expect(beside.parentElement).toBe(row);
+    expect(row.children).toHaveLength(2);
     expect(row.lastElementChild).toBe(beside);
     expect(beside.compareDocumentPosition(screen.getByText('Issoufi ADAM'))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
@@ -41,10 +57,10 @@ describe('Identity', () => {
     expect(declaredStyle({ element: row, property: 'flex-wrap' })).toBe('wrap');
   });
 
-  it('leaves the location badge alone on its row when given nothing beside it', () => {
+  it('leaves the logo and the location badge alone on their row when given nothing beside them', () => {
     render(<Identity besideLocation={null} />);
 
-    const row = screen.getByText('Paris, France').parentElement;
+    const row = screen.getByText('Paris, France').parentElement.parentElement;
     expect(row.children).toHaveLength(1);
   });
 
