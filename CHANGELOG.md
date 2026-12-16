@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.25.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.24.0...v1.25.0) (2026-12-16)
+
+
+### Features
+
+* **projects:** play a new loop of Fanal, from the dashboard to a scheduled post ([e762141](https://github.com/AIssoufi/issoufi.fr/commit/e762141c66d4b1023cb4b981da25ba31875cdf94))
+* **projects:** play a sharper loop of Connect Four, rendered from the remote game ([230a9a4](https://github.com/AIssoufi/issoufi.fr/commit/230a9a47699a169fbc72cb123750879fc47d415e))
+
+
+### Bug Fixes
+
+* **projects:** start the Connect Four and Fanal animations on their screenshots ([0500e8f](https://github.com/AIssoufi/issoufi.fr/commit/0500e8f496488515888165a9c9009c5a0e6e00ca))
+
+
+### Documentation
+
+* describe how the loop of Connect Four and its screenshots were rendered ([42af754](https://github.com/AIssoufi/issoufi.fr/commit/42af7541639eff8b163786079a29bd216ff670ae))
+* describe the new loop of Fanal and how it was recorded and encoded ([e0d5709](https://github.com/AIssoufi/issoufi.fr/commit/e0d5709b9a3438fc272580f945a1929158ae7f38))
+* **design:** add the design package of the Connect Four animation ([2a50b13](https://github.com/AIssoufi/issoufi.fr/commit/2a50b13e44696c417c33285c8552a0ae4f16685a))
+* **deviations:** copy the guide that asks packages for a TICKETS.md ([e8aebf2](https://github.com/AIssoufi/issoufi.fr/commit/e8aebf28e975435fadb1c4123f5493a2254d8588)), closes [#668](https://github.com/AIssoufi/issoufi.fr/issues/668)
+* record the move to TypeScript 7 ([363a6e7](https://github.com/AIssoufi/issoufi.fr/commit/363a6e7fead25c48e0317a1d6cc6e3751a820f91))
+* run targeted checks locally and the full suites in the CI ([e9e5562](https://github.com/AIssoufi/issoufi.fr/commit/e9e55627a425a216a5988bf944078b4ed31549e9))
+
 ## [1.24.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.23.0...v1.24.0) (2026-12-16)
 
 
