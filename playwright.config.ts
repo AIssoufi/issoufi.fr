@@ -15,6 +15,14 @@ const PREVIEW_MODE = 'production';
  */
 const WEBKIT_TEST_TIMEOUT_MS = 60_000;
 
+/**
+ * Workers that run the browser tests outside the CI, which keeps the default of Playwright, one
+ * per two cores. Each one drives a browser of about 1 GB, and a dozen agent sessions share the
+ * 4 cores of the owner's server, so a session debugs one spec at a time on Chromium and leaves the
+ * full run to the CI ([AI workflow checks](docs/ai-workflow/checks.md)).
+ */
+const LOCAL_WORKERS = 1;
+
 const isCI = Boolean(process.env.CI);
 const { preview: port } = getServerPorts(
   loadEnv(PREVIEW_MODE, process.cwd(), ALL_ENV_VARIABLES_PREFIX),
@@ -59,8 +67,9 @@ const WEBKIT_PROJECT = {
 /**
  * Playwright configuration of the browser tests of `e2e/` (`pnpm test:browser`): every spec in
  * Chromium, and the phone specs in WebKit too, on the production build that `pnpm preview` serves
- * on the port of the worktree (see {@link getServerPorts}), so `pnpm build` must run first. A
- * failed test saves a screenshot of the whole page in `test-results/`.
+ * on the port of the worktree (see {@link getServerPorts}), so `pnpm build` must run first, with
+ * {@link LOCAL_WORKERS} worker outside the CI. A failed test saves a screenshot of the whole page
+ * in `test-results/`.
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
@@ -68,6 +77,7 @@ export default defineConfig({
   // The *.spec.ts files of e2e/ are the Vitest tests of its helpers
   testMatch: '**/*.e2e.ts',
   fullyParallel: true,
+  workers: isCI ? undefined : LOCAL_WORKERS,
   forbidOnly: isCI,
   reporter: isCI ? [['list'], ['github']] : 'list',
   use: {

@@ -308,6 +308,13 @@ const COVERAGE_THRESHOLDS_PERCENT = { lines: 100, statements: 100, branches: 100
 const TEST_TIMEOUT_MS = 10_000;
 
 /**
+ * Most workers that run the unit tests at once outside the CI, which keeps the default of Vitest,
+ * one per core but one. A dozen agent sessions share the 4 cores of the owner's server, where one
+ * suite on every core left none to the others ([AI workflow checks](docs/ai-workflow/checks.md)).
+ */
+const LOCAL_TEST_WORKERS = 2;
+
+/**
  * Vite and Vitest configuration: React with SVG components, the web fonts, page metadata, sitemap,
  * web app manifests and HTTP headers plugins, the build for the browsers of {@link BUILD_TARGET},
  * a chunk per lazy page and named chunks for the libraries and the shared modules (see
@@ -317,7 +324,7 @@ const TEST_TIMEOUT_MS = 10_000;
  * configuration files of Cloudflare Pages (see {@link cloudflareRoutes}), the not found pages of
  * the site, with their status 404, as Cloudflare Pages serves them (see {@link notFoundPages}),
  * and the cache policy of the `_headers` rules (see {@link cacheHeaders}), and the tests in jsdom
- * with coverage.
+ * with coverage, on {@link LOCAL_TEST_WORKERS} workers outside the CI.
  * Node.js loads it as it is, its types stripped (`--configLoader native` in the scripts of
  * `package.json`): every relative import of the modules that it loads names its `.ts` file, and a
  * JSON import says `with { type: 'json' }`.
@@ -377,6 +384,7 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       setupFiles: ['./src/setupTests.ts'],
       testTimeout: TEST_TIMEOUT_MS,
+      maxWorkers: process.env.CI ? undefined : LOCAL_TEST_WORKERS,
       // Each spec keeps its own worker and jsdom, the defaults, set here so that Vitest prints no
       // hint to share them. With the vmThreads pool, each spec runs in a realm of its own, whose
       // values the native code of Rolldown and instanceof refuse: 58 tests fail. With
