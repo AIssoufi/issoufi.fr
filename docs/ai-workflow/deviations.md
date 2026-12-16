@@ -37,7 +37,7 @@ A deviation blocks (`blocks-merge`) only when no choice is safe to merge without
 
 ## Answers
 
-The designer, a Claude Cowork session, answers on the issue: a comment with a line that starts with `Décision :`, then one action, which says what comes next. The owner answers the `needs-owner` ones the same way.
+The designer, the session of the fleet window `designer`, answers on the issue: a comment with a line that starts with `Décision :`, then one action, which says what comes next. The owner answers the `needs-owner` ones the same way.
 
 | Answer                       | The issue                                                     | What comes next                                                                                                                                          |
 | ---------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
