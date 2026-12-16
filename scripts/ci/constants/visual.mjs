@@ -7,6 +7,19 @@
  */
 export const DEFAULT_VISUAL_BASE_REF = 'origin/develop';
 
+/**
+ * End of the name of the folder where the screenshot comparison checks out the base of the change,
+ * as a git worktree beside the project: `issoufi.fr.ISF-35.visual-base` for the worktree
+ * `issoufi.fr.ISF-35`. Each run removes it, and first the one that an interrupted run left.
+ */
+export const VISUAL_BASE_DIR_SUFFIX = '.visual-base';
+
+/**
+ * JSON report of the comparison of the working tree, relative to the project root: in the folder
+ * of the files of the comparison of `playwright.visual.config.ts`, out of git.
+ */
+export const VISUAL_RESULTS_FILE = 'node_modules/.cache/visual/results.json';
+
 /** Playwright configuration of the screenshot comparison, relative to the project root. */
 export const VISUAL_CONFIG_FILE = 'playwright.visual.config.ts';
 

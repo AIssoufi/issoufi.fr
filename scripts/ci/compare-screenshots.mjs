@@ -4,17 +4,20 @@
 // e2e/*.visual.ts as the expected screens, then the working tree against them, and lists the
 // changed screens in the job summary, or in the terminal. A changed screen does not fail it, since
 // a change may mean it; a screen that could not be compared does. The base is the merge base of
-// HEAD and --base (origin/develop by default), exported to a temporary folder outside the project.
+// HEAD and --base (origin/develop by default), checked out in a git worktree beside the project,
+// which the run removes. One run at a time per checkout: both share the folder of the base and the
+// port of the preview server.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import {
   DEFAULT_VISUAL_BASE_REF,
+  VISUAL_BASE_DIR_SUFFIX,
   VISUAL_CONFIG_FILE,
   VISUAL_REPORT_DIR,
+  VISUAL_RESULTS_FILE,
   VISUAL_SITE_DIR_VARIABLE,
 } from './constants/visual.mjs';
 import { writeAnnotation } from './utils/annotations.mjs';
@@ -40,7 +43,7 @@ const run = ({ args: [command, ...args], cwd, env }) =>
 
 /**
  * Stops the comparison with an error, which the script writes as an annotation on GitHub Actions
- * once it has removed its temporary folder.
+ * once it has removed the checkout of the base.
  * @param {string} message - What failed.
  * @returns {never}
  * @throws {Error} Always, with the message.
@@ -58,6 +61,18 @@ const findBaseCommit = ref => {
   const { status, stdout } = spawnSync('git', ['merge-base', 'HEAD', ref], { encoding: 'utf8' });
   if (status !== 0) fail(`No merge base of HEAD and ${ref}: fetch it first (git fetch origin)`);
   return stdout.trim();
+};
+
+/**
+ * Removes the checkout of the base, the worktree of a run or one that an interrupted run left, and
+ * makes git forget it. Does nothing when there is none.
+ * @param {string} dir - Folder of the checkout.
+ */
+const removeBaseCheckout = dir => {
+  const isRemovedByGit =
+    spawnSync('git', ['worktree', 'remove', '--force', dir], { stdio: 'ignore' }).status === 0;
+  // A folder that git does not know as a worktree, such as one whose checkout failed
+  if (!isRemovedByGit) rmSync(dir, { recursive: true, force: true });
 };
 
 /**
@@ -97,10 +112,13 @@ const readReport = file => {
 const { values } = parseArgs({
   options: { base: { type: 'string', default: DEFAULT_VISUAL_BASE_REF } },
 });
-const workDir = mkdtempSync(join(tmpdir(), 'visual-'));
-const baseDir = join(workDir, 'base');
-const archive = join(workDir, 'base.tar');
-const resultsFile = join(workDir, 'results.json');
+const projectDir = process.cwd();
+// Outside the project, since Node.js strips no types of a file under node_modules and the tools of
+// the project would read the checkout if it stood inside, but beside it, on the disk of the store
+// of pnpm, from which the install hard-links the packages. Under the tmpfs of /tmp, pnpm copied
+// them into a store of its own there, about 600 MB of memory per run
+const baseDir = join(dirname(projectDir), `${basename(projectDir)}${VISUAL_BASE_DIR_SUFFIX}`);
+const resultsFile = join(projectDir, VISUAL_RESULTS_FILE);
 
 try {
   const baseCommit = findBaseCommit(values.base);
@@ -108,14 +126,14 @@ try {
   console.log(`Building the working tree, then the base of the change, ${shortBase}`);
   if (!run({ args: ['pnpm', 'build'] })) fail('The build of the working tree failed');
 
-  // The files of the commit alone, outside the project: Node.js strips no types of a file under
-  // node_modules, and the tools of the project would read the copy if it stood inside
-  mkdirSync(baseDir);
-  const isExported =
-    run({ args: ['git', 'archive', '--format=tar', `--output=${archive}`, baseCommit] }) &&
-    run({ args: ['tar', '-xf', archive, '-C', baseDir] });
-  if (!isExported) fail(`The export of ${shortBase} failed`);
-  // HUSKY=0: the copy has no git repository to install the hooks in
+  removeBaseCheckout(baseDir);
+  // --force: git refuses the path of a worktree that it still lists after its folder went away
+  const isCheckedOut = run({
+    args: ['git', 'worktree', 'add', '--force', '--detach', '--quiet', baseDir, baseCommit],
+  });
+  if (!isCheckedOut) fail(`The checkout of ${shortBase} failed`);
+  // HUSKY=0: the hooks of the repository are installed already, in the git folder that the
+  // checkout shares
   const isBaseBuilt =
     run({ args: ['pnpm', 'install', '--frozen-lockfile'], cwd: baseDir, env: { HUSKY: '0' } }) &&
     run({ args: ['pnpm', 'build'], cwd: baseDir });
@@ -129,8 +147,10 @@ try {
   if (!isBaseShot) fail(`A screen of the base of the change, ${shortBase}, failed`);
 
   console.log('Comparing the screenshots of the working tree with those of the base');
+  // The report of an earlier run would stand for this one if Playwright wrote none
+  rmSync(resultsFile, { force: true });
   takeScreenshots({
-    siteDir: process.cwd(),
+    siteDir: projectDir,
     args: ['--update-snapshots=none', '--reporter=list,json,html'],
     env: {
       PLAYWRIGHT_JSON_OUTPUT_FILE: resultsFile,
@@ -148,5 +168,5 @@ try {
   writeAnnotation({ level: 'error', message: getErrorMessage(error) });
   process.exitCode = 1;
 } finally {
-  rmSync(workDir, { recursive: true, force: true });
+  removeBaseCheckout(baseDir);
 }
