@@ -17,6 +17,8 @@ Starts the master (`/repo-master`) and talks to it in its window, or from the ph
 
 One Claude Code session for every repository of the owner (`fleet-designer` skill), in the fleet window `designer`. It reads the deviations of the ticket sessions, the GitHub issues labelled `deviation` and `needs-designer`, following its guide, [`docs/deviations/README.md`](../deviations/README.md). It answers each one on its issue with a `Décision :` comment, then closes it when the provisional choice stays, removes `needs-designer` when a change is wanted, or replaces it with `needs-owner` when only the owner can settle it ([deviations](deviations.md)). Those labelled `blocks-merge` come first: they hold back the merge of their ticket.
 
+A new design (a brief, mockups, images) comes as a design package: the designer writes it in `~/Design/issoufi.fr/<YYYY-MM-DD>-<name>/` on the server, or on a branch `design-package/<YYYY-MM-DD>-<name>` when its session cannot reach that folder, and opens one issue `Paquet de design : <nom>` labelled `design-package`. The master starts that issue like a ticket: its session copies the package, byte for byte, into [`docs/design/`](../design/README.md), then opens one issue per ticket of its `TICKETS.md`, which the master starts like any other.
+
 ## The master
 
 One per repository (`repo-master` skill). It stays open for days, so it keeps its context small: scripts do the work, and its state lives on disk, in `~/.claude/tickets/issoufi.fr/`, so that a compaction or a `/clear` loses nothing.
