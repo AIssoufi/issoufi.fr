@@ -5,7 +5,6 @@ import {
   FIRST_FRAME_SCREENSHOT_WIDTH_PX,
   HOME_ROUTE,
   MAX_FIRST_FRAME_DIFFERING_SHARE,
-  PROJECTS_STARTING_ELSEWHERE,
   SAME_PIXEL_TOLERANCE,
 } from './constants.ts';
 import { getDifferingPixelShare } from './images.ts';
@@ -70,20 +69,15 @@ const readFirstFrameAndScreenshot = async ({
   return pixels;
 };
 
-/** Whether a project plays an animation that starts on the screenshot of its card. */
-const startsOnItsScreenshot = ({ nameKey, animations = [] }: (typeof PROJECTS)[number]) =>
-  animations.length > 0 && !PROJECTS_STARTING_ELSEWHERE.has(nameKey);
+/** Whether a project plays an animation over the screenshot of its card. */
+const playsAnAnimation = ({ animations = [] }: (typeof PROJECTS)[number]) => animations.length > 0;
 
 test.describe('the first frame of each project animation', () => {
-  test('leaves out only projects that play an animation', () => {
-    const hasAnimation = (nameKey: string) =>
-      PROJECTS.some(project => project.nameKey === nameKey && (project.animations ?? []).length);
-
-    expect([...PROJECTS_STARTING_ELSEWHERE].filter(nameKey => !hasAnimation(nameKey))).toEqual([]);
-    expect(PROJECTS.filter(startsOnItsScreenshot).length).toBeGreaterThan(0);
+  test('is checked for at least one project', () => {
+    expect(PROJECTS.filter(playsAnAnimation).length).toBeGreaterThan(0);
   });
 
-  for (const { nameKey, thumbnails, animations = [] } of PROJECTS.filter(startsOnItsScreenshot)) {
+  for (const { nameKey, thumbnails, animations = [] } of PROJECTS.filter(playsAnAnimation)) {
     for (const { url: animationUrl } of animations) {
       test(`${animationUrl} is the screenshot of the ${nameKey} card`, async ({ page }) => {
         const screenshot = thumbnails.find(
