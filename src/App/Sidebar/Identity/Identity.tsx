@@ -2,10 +2,13 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import RichText from '../../../components/RichText/index.ts';
+import VisuallyHidden from '../../../components/VisuallyHidden/index.ts';
+import { HOME_PAGE } from '../../../utils/pages.ts';
 import { IDENTITY_TECHNOLOGIES } from './constants.ts';
 import {
   Accent,
   Dot,
+  HomeLink,
   Location,
   LocationRow,
   LogoAndLocation,
@@ -24,6 +27,12 @@ interface IdentityProps {
    * toggle. They stand alone when it is missing.
    */
   besideLocation?: ReactNode;
+  /**
+   * Whether the logo is a link to the home page, as on every page but the home page itself, where
+   * it would lead nowhere. Such a link needs a router.
+   * @default false
+   */
+  isLogoLink?: boolean;
 }
 
 /** Elements of the tags of the job title: `<accent>` in the accent. */
@@ -36,16 +45,24 @@ const TITLE_TAGS = { accent: <Accent /> };
  * three main technologies in outlined tags.
  *
  * The name is a paragraph, not a heading: it shows on every page, whose own `h1` names what the
- * page holds (see `Page`). The logo and the dot are decorations, hidden from screen readers.
+ * page holds (see `Page`). The logo and the dot are decorations, hidden from screen readers,
+ * which read where the logo leads when it is a link.
  */
-const Identity = ({ className, besideLocation }: IdentityProps) => {
+const Identity = ({ className, besideLocation, isLogoLink = false }: IdentityProps) => {
   const { t } = useTranslation();
 
   return (
     <div className={className}>
       <LocationRow>
         <LogoAndLocation>
-          <Logo />
+          {isLogoLink ? (
+            <HomeLink to={HOME_PAGE.path}>
+              <Logo />
+              <VisuallyHidden>{t('identity.home')}</VisuallyHidden>
+            </HomeLink>
+          ) : (
+            <Logo />
+          )}
           <Location>
             <Dot aria-hidden="true" />
             {t('identity.location')}

@@ -52,6 +52,17 @@ export const HOME_PAGE = {
 } as const;
 
 /**
+ * Legal page, which the footer of every page links to: the publisher and the host of the site, and
+ * what it keeps about its visitors. Its path is the same in every language, behind their prefix.
+ */
+export const LEGAL_PAGE = {
+  path: '/mentions-legales',
+  meta: 'legal',
+  fileName: 'mentions-legales.html',
+  folder: 'Legal',
+} as const;
+
+/**
  * Routes that get their own HTML file at build time in every language, so link previews and
  * search engines see their title, description, canonical URL and translations without running
  * JavaScript, and the browser downloads the chunk of a lazily loaded page at the same time as the
@@ -60,7 +71,7 @@ export const HOME_PAGE = {
  * here. The former pages of the projects and the experiences are sections of the home page now,
  * which `public/_redirects` sends their URLs to.
  */
-export const PAGES = [HOME_PAGE] as const;
+export const PAGES = [HOME_PAGE, LEGAL_PAGE] as const;
 
 /**
  * One entry of {@link PAGES}: the route `path`, the `meta` translation key holding its title
@@ -79,6 +90,7 @@ export type Page = (typeof PAGES)[number];
  * @example
  * getPage('/'); // { path: '/', meta: 'home', fileName: 'index.html', folder: 'Home' }
  * getPage('/en/'); // the same page
+ * getPage('/en/mentions-legales'); // the legal page
  * getPage('/skills'); // undefined
  */
 export function getPage(pathname: string): Page | undefined {
@@ -130,7 +142,7 @@ export interface PageFile {
  *
  * @example
  * getPageFiles().map(({ fileName }) => fileName);
- * // ['index.html', 'en/index.html']
+ * // ['index.html', 'mentions-legales.html', 'en/index.html', 'en/mentions-legales.html']
  */
 export const getPageFiles = (): PageFile[] =>
   LANGUAGES.flatMap(language =>
@@ -149,8 +161,9 @@ export const getPageFiles = (): PageFile[] =>
  * @param file - Page file of {@link getPageFiles}.
  *
  * @example
- * const [frenchHome, englishHome] = getPageFiles();
+ * const [frenchHome, frenchLegal, englishHome] = getPageFiles();
  * isTemplatePageFile(frenchHome); // true
+ * isTemplatePageFile(frenchLegal); // false
  * isTemplatePageFile(englishHome); // false
  */
 export const isTemplatePageFile = ({ page, language }: PageFile): boolean =>

@@ -21,7 +21,8 @@ const { dot, stem } = LOGO_BLOCKS;
  * reduce motion.
  *
  * A decoration, hidden from screen readers: the name of the owner, beside it, already says whose
- * site it is. It is no link and takes no focus.
+ * site it is. It is no link by itself and takes no focus: `Identity` puts it in one on
+ * every page but the home page.
  */
 const Logo = ({ className }: LogoProps) => {
   const isHydrated = useIsHydrated();

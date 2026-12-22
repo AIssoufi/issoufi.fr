@@ -6,6 +6,11 @@ export const frApp = {
       description:
         'Développeur fullstack senior (Node.js, TypeScript, React) avec {{years}} ans d’expérience.',
     },
+    legal: {
+      title: 'Mentions légales - Issoufi ADAM',
+      description:
+        'Qui édite et qui héberge issoufi.fr, et ce que le site garde dans votre navigateur.',
+    },
     notFound: {
       title: 'Page introuvable - Issoufi ADAM',
       description: 'Cette page n’existe pas.',
@@ -73,6 +78,8 @@ export const frApp = {
   identity: {
     location: 'Paris, France',
     name: 'Issoufi ADAM',
+    // Where the logo leads, on every page but the home page: read by screen readers only
+    home: 'Accueil',
     // The words between the accent tags take the accent color
     title: 'Développeur fullstack <accent>senior</accent>',
     technologies: 'Technologies principales',
@@ -202,7 +209,39 @@ export const frApp = {
     emailAddress: 'l’adresse e-mail',
     copied: 'Copié',
   },
+  // Must stay true of the site as it runs (see src/pages/Legal/Legal.tsx)
+  legal: {
+    title: 'Mentions légales',
+    publisher: {
+      title: 'Éditeur',
+      name: 'Issoufi ADAM, éditeur du site et directeur de la publication.',
+      email: 'Adresse e-mail\u00a0:',
+    },
+    host: {
+      title: 'Hébergeur',
+      name: 'Cloudflare, Inc.',
+      address: '101 Townsend Street, San Francisco, CA 94107, États-Unis',
+      phone: 'Téléphone\u00a0: +1 650 319 8930',
+    },
+    data: {
+      title: 'Données et cookies',
+      cookies: 'Le site ne dépose aucun cookie.',
+      language:
+        'Si vous changez de langue avec le bouton FR / EN, votre navigateur garde ce choix, pour ouvrir l’accueil dans cette langue à votre prochaine visite. Il y reste jusqu’à ce que vous effaciez les données du site.',
+      reload:
+        'Si une page se recharge parce que le site vient d’être mis à jour, votre navigateur garde l’heure de ce rechargement, pour ne pas le répéter en boucle. Il l’oublie quand vous fermez l’onglet.',
+      storage:
+        'Ces deux informations restent dans votre navigateur\u00a0: le site ne les envoie nulle part.',
+      host: 'Pour afficher le site, l’hébergeur traite des données techniques de connexion, dont votre adresse IP. Ce traitement repose sur l’intérêt légitime de l’éditeur\u00a0: faire fonctionner le site et le protéger. Sans ces données, le site ne peut pas s’afficher. L’hébergeur conserve ces données selon sa politique de confidentialité. Votre navigateur peut aussi lui signaler un échec de connexion.',
+      transfer:
+        'L’hébergeur, une société américaine, peut traiter ces données hors de l’Union européenne, surtout aux États-Unis. Ce transfert s’appuie sur le cadre de protection des données entre l’Union européenne et les États-Unis (Data Privacy Framework) ou, à défaut, sur les clauses contractuelles types de la Commission européenne.',
+      hostPolicy: 'Politique de confidentialité de Cloudflare',
+      rights:
+        'Pour consulter, corriger ou faire effacer des données qui vous concernent, en faire limiter l’utilisation ou vous opposer à leur traitement, écrivez à l’adresse e-mail ci-dessus. Vous pouvez aussi adresser une réclamation à la CNIL.',
+    },
+  },
   footer: {
     copyright: '© {{year}} Issoufi ADAM',
+    legal: 'Mentions légales',
   },
 } as const;

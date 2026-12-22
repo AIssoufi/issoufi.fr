@@ -1,6 +1,7 @@
 import {
   APP_CONTAINER_ID,
   canHydrate,
+  keepEmailLinks,
   PRERENDERED_PATH_ATTRIBUTE,
   removeLeadingLinks,
 } from './prerender.ts';
@@ -32,6 +33,41 @@ describe('removeLeadingLinks', () => {
 
   it('returns an empty page as it is', () => {
     expect(removeLeadingLinks('')).toBe('');
+  });
+});
+
+describe('keepEmailLinks', () => {
+  const EMAIL_LINK = '<a href="mailto:a@b.fr" class="c">a@b.fr</a>';
+  const KEPT_EMAIL_LINK = `<!--email_off-->${EMAIL_LINK}<!--/email_off-->`;
+
+  it('puts an email link between the comments that Cloudflare reads', () => {
+    expect(keepEmailLinks(`<p>Email: ${EMAIL_LINK}</p>`)).toBe(`<p>Email: ${KEPT_EMAIL_LINK}</p>`);
+  });
+
+  it('keeps each email link apart, whatever stands before its address', () => {
+    const otherLink = '<a class="d" href="mailto:c@d.fr"><span>Write</span></a>';
+
+    expect(keepEmailLinks(`${EMAIL_LINK}<br/>${otherLink}`)).toBe(
+      `${KEPT_EMAIL_LINK}<br/><!--email_off-->${otherLink}<!--/email_off-->`,
+    );
+  });
+
+  it('leaves the other links as they are, even before an email link', () => {
+    const link = '<a href="/en/">Home</a>';
+
+    expect(keepEmailLinks(link)).toBe(link);
+    expect(keepEmailLinks(`${link}${EMAIL_LINK}`)).toBe(`${link}${KEPT_EMAIL_LINK}`);
+  });
+
+  it.each([undefined, null, 42, {}, ['<a href="mailto:a@b.fr">a@b.fr</a>']])(
+    'returns an empty string for %j, which is not a string',
+    html => {
+      expect(keepEmailLinks(html)).toBe('');
+    },
+  );
+
+  it('returns an empty page as it is', () => {
+    expect(keepEmailLinks('')).toBe('');
   });
 });
 

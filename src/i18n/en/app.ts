@@ -8,6 +8,11 @@ export const enApp = {
       description:
         'Senior fullstack developer (Node.js, TypeScript, React) with {{years}} years of experience.',
     },
+    legal: {
+      title: 'Legal notice - Issoufi ADAM',
+      description:
+        'Who publishes and who hosts issoufi.fr, and what the site keeps in your browser.',
+    },
     notFound: {
       title: 'Page not found - Issoufi ADAM',
       description: 'This page does not exist.',
@@ -66,6 +71,7 @@ export const enApp = {
   identity: {
     location: 'Paris, France',
     name: 'Issoufi ADAM',
+    home: 'Home',
     title: '<accent>Senior</accent> fullstack developer',
     technologies: 'Main technologies',
   },
@@ -176,7 +182,37 @@ export const enApp = {
     emailAddress: 'the email address',
     copied: 'Copied',
   },
+  legal: {
+    title: 'Legal notice',
+    publisher: {
+      title: 'Publisher',
+      name: 'Issoufi ADAM, publisher of the site and publication director.',
+      email: 'Email address:',
+    },
+    host: {
+      title: 'Host',
+      name: 'Cloudflare, Inc.',
+      address: '101 Townsend Street, San Francisco, CA 94107, United States',
+      phone: 'Phone: +1 650 319 8930',
+    },
+    data: {
+      title: 'Data and cookies',
+      cookies: 'The site sets no cookie.',
+      language:
+        'If you change the language with the FR / EN button, your browser keeps that choice, to open the home page in that language on your next visit. It stays there until you clear the data of the site.',
+      reload:
+        'If a page reloads because the site has just been updated, your browser keeps the time of that reload, so as not to repeat it in a loop. It forgets it when you close the tab.',
+      storage: 'Both stay in your browser: the site sends them nowhere.',
+      host: 'To show you the site, the host processes technical connection data, including your IP address. This processing is based on the legitimate interest of the publisher: to run the site and protect it. Without this data, the site cannot be shown. The host keeps this data in accordance with its privacy policy. Your browser may also report a failed connection to it.',
+      transfer:
+        'The host, a US company, may process this data outside the European Union, mainly in the United States. This transfer relies on the EU-U.S. Data Privacy Framework or, failing that, on the standard contractual clauses of the European Commission.',
+      hostPolicy: 'Cloudflare privacy policy',
+      rights:
+        'To see, correct or erase data about you, restrict its use or object to its processing, write to the email address above. You may also file a complaint with the CNIL, the French data protection authority.',
+    },
+  },
   footer: {
     copyright: '© {{year}} Issoufi ADAM',
+    legal: 'Legal notice',
   },
 } as const satisfies AppTranslations;

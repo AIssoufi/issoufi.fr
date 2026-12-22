@@ -4,12 +4,13 @@ import { hydrateRoot } from 'react-dom/client';
 import { prerender } from 'react-dom/static';
 
 import App from './App/App.tsx';
-import { DEFAULT_LANGUAGE } from './i18n/constants.ts';
+import { DEFAULT_LANGUAGE, LANGUAGES } from './i18n/constants.ts';
 import i18n from './i18n/index.ts';
 import { localizePath } from './i18n/utils.ts';
+import { CONTACT_EMAIL, CONTACT_EMAIL_URL } from './constants/profiles.ts';
 import { BUILD_MONTH_START } from './hooks/useToday/constants.ts';
 import { prerenderPage } from './prerender.tsx';
-import { getNotFoundFiles, getPageFiles } from './utils/pages.ts';
+import { getNotFoundFiles, getPageFiles, HOME_PAGE, LEGAL_PAGE } from './utils/pages.ts';
 
 /**
  * Date of the visitor, a year and two months after the build, so that the year of the footer that
@@ -141,6 +142,21 @@ describe('prerenderPage', () => {
       expect(getHydrationWarnings(consoleError)).toEqual([]);
     });
   });
+
+  it.each(LANGUAGES)(
+    'keeps the address of the legal page in %s from the email rewriting of Cloudflare, and leaves the home page as it is',
+    async language => {
+      const legal = await prerenderPage(localizePath({ path: LEGAL_PAGE.path, language }));
+      const home = await prerenderPage(localizePath({ path: HOME_PAGE.path, language }));
+      const [, keptHtml] = legal.html.match(/<!--email_off-->(.*?)<!--\/email_off-->/) ?? [];
+      const restOfPage = legal.html.replace(keptHtml, '');
+
+      expect(keptHtml).toContain(`href="${CONTACT_EMAIL_URL}"`);
+      expect(keptHtml).toContain(`>${CONTACT_EMAIL}</a>`);
+      expect(restOfPage).not.toContain(CONTACT_EMAIL);
+      expect(home.html).not.toContain('email_off');
+    },
+  );
 
   it('writes the year of the build in the footer, then that of the visitor', async () => {
     const [buildYear, visitorYear] = [BUILD_MONTH_START, VISITOR_DATE].map(date =>
