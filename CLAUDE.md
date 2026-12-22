@@ -16,7 +16,7 @@ The portfolio of Adam Issoufi, in French and English: React, styled-components, 
 - **Tickets**: one Worktrunk worktree per ticket, on a branch named after its reference (`ISF-35`), started with the `ticket-worktree` skill rather than a bare `wt switch --create`; its pull request says `Closes #35`. Bring `develop` in with a rebase and `git push --force-with-lease`, never a merge.
 - **Deviations**: a gap or a choice the ticket leaves open becomes an écart, a GitHub issue labelled `deviation` that the designer answers (`ticket-deviations` skill, [deviations](docs/ai-workflow/deviations.md)), and the work goes on.
 - **Commits**: Conventional Commits (commitlint), with `feat` and `fix` only for what a visitor of the site notices: they fill the changelog.
-- **Checks**: local checks are targeted, the CI runs everything. Leave `pnpm test:coverage`, the whole `pnpm test:browser` and `pnpm test:visual` to the CI, and wait for it in the background (`gh pr checks <pr> --watch`), never in a loop.
+- **Checks**: local checks are targeted, the CI runs everything. Leave `pnpm test:coverage`, the whole `pnpm test:browser` and `pnpm test:visual` to the CI.
 - **Generated files** are committed and never built by the CI: a change of a text, a data file, a page that the CV reads, the colors, the fonts or the logo makes some of them stale (`.claude/rules/generated-files.md`).
 
 ## Documentation

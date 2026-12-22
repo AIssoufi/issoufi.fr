@@ -36,7 +36,7 @@ curl -sf --retry 60 --retry-delay 1 --retry-connrefused -o /dev/null http://loca
 
 ## 3. Check
 
-Run locally what your change touches, and leave the full suites to the CI: a dozen sessions share one machine.
+Run locally what your change touches, and leave the full suites to the CI.
 
 | Check                                                    | Command                                                            |
 | -------------------------------------------------------- | ------------------------------------------------------------------ |
