@@ -41,6 +41,29 @@ const LEADING_LINK_TAGS_PATTERN = /^(?:<link\b[^>]*>)+/;
 export const removeLeadingLinks = (html: unknown): string =>
   typeof html === 'string' ? html.replace(LEADING_LINK_TAGS_PATTERN, '') : '';
 
+/** A link that writes to an email address, with its text. */
+const EMAIL_LINK_PATTERN = /<a\b[^>]*\shref="mailto:[^>]*>.*?<\/a>/g;
+
+/**
+ * Keeps the email addresses of a page readable without JavaScript once Cloudflare serves it. Its
+ * Email Address Obfuscation, on for `issoufi.fr`, replaces each address of the HTML with a link to
+ * a page of its own and the text "[email protected]", which a script of Cloudflare then puts back.
+ * It leaves alone what stands between these two comments, which React skips when it hydrates.
+ * @see https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/
+ *
+ * @param html - Markup of a page, as React renders it.
+ * @returns The markup with each email link between the comments, and an empty string when it is
+ * not a string.
+ *
+ * @example
+ * keepEmailLinks('<p><a href="mailto:a@b.fr">a@b.fr</a></p>');
+ * // '<p><!--email_off--><a href="mailto:a@b.fr">a@b.fr</a><!--/email_off--></p>'
+ */
+export const keepEmailLinks = (html: unknown): string =>
+  typeof html === 'string'
+    ? html.replace(EMAIL_LINK_PATTERN, link => `<!--email_off-->${link}<!--/email_off-->`)
+    : '';
+
 /** Parameters of {@link canHydrate}. */
 interface CanHydrateParams {
   /** Container of the app, {@link APP_CONTAINER_ID}, or `null` when the document has none. */

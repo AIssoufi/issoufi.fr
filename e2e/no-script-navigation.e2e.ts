@@ -9,7 +9,7 @@ import { en } from '../src/i18n/en.ts';
 import { fr } from '../src/i18n/fr.ts';
 import type { Language, Translations } from '../src/i18n/types.ts';
 import { localizePath } from '../src/i18n/utils.ts';
-import { NOT_FOUND_PATH, PAGES } from '../src/utils/pages.ts';
+import { getPage, HOME_PAGE, NOT_FOUND_PATH, PAGES } from '../src/utils/pages.ts';
 import {
   HOME_ROUTE,
   MENU_OPENING_SCROLL_Y_PX,
@@ -42,15 +42,24 @@ interface Destination {
   expectReached: (page: Page) => Promise<void>;
 }
 
+/** Parameters of {@link getDestinations}. */
+interface GetDestinationsParams {
+  /** Language of the page. */
+  language: Language;
+  /** Path of the page in the default language, that of a page of `PAGES` or `NOT_FOUND_PATH`. */
+  path: string;
+}
+
 /**
  * Lists what a page leads to: each section of the home page, through the menu of the header, in
- * the language of the page, then the home page in the other language, through the toggle under the
- * buttons of the header. The not found page, which the build renders once for every path of no
- * page, has the same menu and toggle.
+ * the language of the page, then the same page in the other language, through the toggle of the
+ * header. The not found page, which the build renders once for every path of no page, has the same
+ * menu, and its toggle leads to the home page.
  */
-const getDestinations = (language: Language): Destination[] => {
+const getDestinations = ({ language, path }: GetDestinationsParams): Destination[] => {
   const translations = TRANSLATIONS[language];
   const otherLanguage = LANGUAGES.find(other => other !== language) ?? DEFAULT_LANGUAGE;
+  const togglePage = getPage(path) ?? HOME_PAGE;
   const homePath = localizePath({ path: HOME_ROUTE, language });
   const sections = HOME_SECTION_IDS.map(id => {
     const name = translations.sections[id];
@@ -74,12 +83,12 @@ const getDestinations = (language: Language): Destination[] => {
         page
           .getByRole('group', { name: translations.langToggle.label })
           .getByRole('link', { name: LANGUAGE_NAMES[otherLanguage] }),
-      path: localizePath({ path: HOME_ROUTE, language: otherLanguage }),
+      path: localizePath({ path: togglePage.path, language: otherLanguage }),
       hash: '',
       isInMenu: false,
       expectReached: (page: Page) =>
         expect(page.getByRole('heading', { level: 1 })).toContainText(
-          PAGE_HEADINGS.Home(TRANSLATIONS[otherLanguage]),
+          PAGE_HEADINGS[togglePage.folder](TRANSLATIONS[otherLanguage]),
         ),
     },
   ];
@@ -116,15 +125,15 @@ for (const { width, height, isMobileLayout } of NO_SCRIPT_SCREENS) {
     for (const language of LANGUAGES) {
       const translations = TRANSLATIONS[language];
       // The not found page at the path of its file: vite preview serves it there only
-      const routes = [...PAGES, { path: NOT_FOUND_PATH }].map(({ path }) =>
-        localizePath({ path, language }),
-      );
+      const paths = [...PAGES, { path: NOT_FOUND_PATH }].map(({ path }) => path);
 
-      for (const route of routes) {
+      for (const path of paths) {
+        const route = localizePath({ path, language });
+
         test(`${route} leads to every section of the home page and to the other language`, async ({
           page,
         }) => {
-          for (const destination of getDestinations(language)) {
+          for (const destination of getDestinations({ language, path })) {
             await test.step(destination.name, async () => {
               await gotoRoute({ page, route });
               if (isMobileLayout && destination.isInMenu) await openMenu({ page, translations });

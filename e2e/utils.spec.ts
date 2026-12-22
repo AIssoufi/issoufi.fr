@@ -30,6 +30,7 @@ describe('getCheckedRoutes', () => {
   it('opens every page of PAGES, then the not found page, at their English routes', () => {
     expect(getCheckedRoutes({ pages: PAGES, language: 'en' })).toEqual([
       '/en/',
+      '/en/mentions-legales',
       `/en${NOT_FOUND_ROUTE}`,
     ]);
   });

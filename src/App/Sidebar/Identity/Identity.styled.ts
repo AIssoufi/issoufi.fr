@@ -1,7 +1,9 @@
 import { th } from '@xstyled/system';
 import { styled } from 'styled-components';
 
+import LocalizedLink from '../../../components/LocalizedLink/index.ts';
 import TagList from '../../../components/TagList/index.ts';
+import { fingerTarget } from '../../../theme/targets.styled.ts';
 
 /* The logo and the badge at the start of the row, and what a parent puts beside them at its end,
    on its own row when the column is too narrow for both */
@@ -18,6 +20,17 @@ export const LogoAndLocation = styled.div`
   display: flex;
   align-items: center;
   gap: ${th.space(12)};
+`;
+
+/* As large as the logo, whose corners its focus ring follows. An invisible box catches the taps
+   around it, as the logo is smaller than a finger target */
+export const HomeLink = styled(LocalizedLink)`
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: ${th.radius('logo')};
+
+  ${fingerTarget}
 `;
 
 export const Location = styled.p`
