@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js 26, read from `.nvmrc`.
+- Node.js 26 or later (`engines` of `package.json`): on an older one, `pnpm install` stops and names the version it wants (`engineStrict` of `pnpm-workspace.yaml`). `.nvmrc` gives the version that the CI and the deploy use.
 - pnpm 12. Another version downloads the one of the `packageManager` field of `package.json`, which the CI installs, and hands each command over to it ([0031](decisions/0031-pnpm-switches-to-pinned-version.md)). To move pnpm, change that field and run `pnpm install`, which records the new version in the first YAML document of `pnpm-lock.yaml`: without it, `pnpm install --frozen-lockfile` fails, in the CI too.
 - Chromium for the browser tests and the generators, and WebKit for the phone tests, installed once:
   `pnpm exec playwright install --only-shell chromium webkit`.
