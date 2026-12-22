@@ -18,6 +18,7 @@ pnpm dev        # http://localhost:3000
 - Each worktree gets its own port, written as `PORT` in its `.env.local`.
 - `pnpm dev`, `pnpm preview`, the browser tests and the screenshot comparison use it.
 - A server stops at once when its port is taken, rather than moving to another one.
+- The agents follow the skill [`run-issoufi.fr`](../.claude/skills/run-issoufi.fr/SKILL.md), which also gives the known failures.
 
 ## Scripts
 
