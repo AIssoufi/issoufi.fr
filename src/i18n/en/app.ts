@@ -161,7 +161,7 @@ export const enApp = {
       fanal:
         'A post scheduler for Facebook, LinkedIn, YouTube, TikTok and X: calendar, team roles, review before publishing and statistics.',
       chess:
-        'Two-player chess in the browser, with every rule (castling, en passant, promotion, stalemate and draws) and the move list in algebraic notation.',
+        'Chess against the computer on eight levels, or two players on one screen, with every rule: castling, en passant, promotion, stalemate and draws.',
       connectFour:
         'Connect Four online with a friend through a link or a code, against the computer on three levels, or two players on one screen. Fully playable with the keyboard.',
       audioPlugins:

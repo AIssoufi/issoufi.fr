@@ -180,7 +180,9 @@ describe('Projects', () => {
     const chess = getCardOf('Jeu d’échecs');
     const chessData = projectsData.projects.find(({ nameKey }) => nameKey === 'chess');
     expect(within(chess).getByText('Jeu')).toBeInTheDocument();
-    expect(within(chess).getByText(/^Jeu d’échecs à deux dans le navigateur/)).toBeInTheDocument();
+    expect(
+      within(chess).getByText(/contre l’ordinateur sur huit niveaux, ou à deux sur le même écran/),
+    ).toBeInTheDocument();
     expect(
       within(chess).getByRole('list', { name: 'Technologies' }).querySelectorAll('li'),
     ).toHaveLength(chessData.technologies.length);
@@ -281,6 +283,11 @@ describe('Projects', () => {
     expect(within(getCardOf('Connect Four')).getByText('Game')).toBeInTheDocument();
     expect(
       within(getCardOf('Fanal')).getByText(/^A post scheduler for Facebook/),
+    ).toBeInTheDocument();
+    expect(
+      within(getCardOf('Chess game')).getByText(
+        /against the computer on eight levels, or two players on one screen/,
+      ),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /^Try it/ })).toHaveLength(5);
     expect(screen.getByRole('group', { name: 'Filter the projects' })).toBeInTheDocument();
