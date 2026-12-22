@@ -18,7 +18,7 @@ Run every command at the root of the checkout or worktree. The site needs no acc
 
 `pnpm dev`, `pnpm preview`, `pnpm test:browser` and `pnpm test:visual` use `PORT`: the one of the command, else the one of `.env.local`, else 3000 for `pnpm dev` and 4173 for the others. A taken port stops the server (`strictPort`).
 
-Start the server in the background, with its output in a file:
+Start the server as a background task of your shell tool, or with `&` at the end, with its output in a file:
 
 ```sh
 PORT=14321 pnpm dev > <your temporary folder>/dev.log 2>&1
@@ -57,13 +57,14 @@ Run locally what your change touches, and leave the full suites to the CI: a doz
 kill $(lsof -ti tcp:14321 -sTCP:LISTEN)
 ```
 
-Nothing else stays running. Stop only the server you started, by its port, never by name: other sessions run the same tools.
+`pnpm dev` then ends with `Command failed with exit code 143`, which is the normal stop. The port is free when `lsof -ti tcp:14321 -sTCP:LISTEN` prints nothing, and nothing else stays running. Stop only the server you started, by its port, never by name: other sessions run the same tools.
 
 ## 5. Known failures
 
 | Message or symptom                                                                                        | Cause                                                                                           | Fix                                          |
 | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | `Found another Vite dev process for this project at http://localhost:<port>/`                             | One `pnpm dev` runs in this worktree already, and Vite allows one per folder, whatever the port | Use that server, or stop it when it is yours |
+| `http://127.0.0.1:<port>/` refuses the connection                                                         | The server may listen on the IPv6 address of `localhost` only                                   | Open `http://localhost:<port>/`              |
 | `Port <port> is already in use`                                                                           | Another server holds the port                                                                   | Choose another `PORT`                        |
 | `pnpm preview` starts, but every page answers 404; `pnpm test:browser` prints nothing after `[WebServer]` | There is no `dist/`                                                                             | `pnpm build`                                 |
 | `pnpm install` stops and names a Node.js version                                                          | Node.js is older than 26 (`engineStrict`)                                                       | Use the version of `.nvmrc`                  |
