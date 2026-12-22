@@ -1,6 +1,6 @@
 # How the figures were measured
 
-Every figure below was measured on the date that the line before its table gives, or read from the source it names. The dates are those of the commits that recorded each step, in the time zone of Paris (UTC+2): a run of the CI after 22:00 UTC falls on the next day there. Nothing is estimated: a figure that could not be measured says "not measured" and why.
+Every figure of the eras was measured on the date that the line before its table gives, or read from the source it names. The dates are those of the commits that recorded each step, in the time zone of Paris (UTC+2): a run of the CI after 22:00 UTC falls on the next day there. Nothing is estimated: a figure that could not be measured says "not measured" and why.
 
 - **Worktrees**: a detached worktree of each commit, installed clean with `npm ci` or `pnpm install --frozen-lockfile`, with the same Node.js version for both columns of a table, which each table names.
 - **Build time**: not given here. The bounds of each era were built in turn, three times each, after deleting `node_modules/.cache` and the build folder, but the machine ran the builds of other projects at the same time: the runs of one commit differed by up to 5.4 s, more than the gap between the bounds of any era. The record of each change that alters the build gives its own time.
