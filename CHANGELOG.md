@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.26.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.25.0...v1.26.0) (2026-12-21)
+
+
+### Features
+
+* **projects:** record the Pedalboards animation again, after the fix of its catalogue ([b88f4a0](https://github.com/AIssoufi/issoufi.fr/commit/b88f4a0ca1a884d255dfa99c475a935c7bf411a5))
+
 ## [1.25.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.24.0...v1.25.0) (2026-12-16)
 
 
