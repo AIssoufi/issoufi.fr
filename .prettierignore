@@ -3,3 +3,5 @@ pnpm-lock.yaml
 CHANGELOG.md
 # Design packages, copies of the files of the designer (docs/design/README.md)
 /docs/design/*/
+# Copy of the designer's guide of the ticket-deviations skill, byte for byte but the repository URL
+/docs/deviations/README.md
