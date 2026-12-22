@@ -16,7 +16,7 @@ In the pull request of [#412](https://github.com/AIssoufi/issoufi.fr/issues/412)
 - The `browser-test (webkit)` job runs in the container `mcr.microsoft.com/playwright:v1.64.0-noble`, pinned by its digest. The image holds the browsers of Playwright 1.64.0 in `/ms-playwright`, with their system libraries, so the job installs nothing from apt.
 - The container runs as the user 1001, the user of the runner, who owns the workspace, as the example of the Playwright documentation does.
 - The job no longer runs `.github/actions/playwright`: the image holds WebKit, and the cache of the action, saved on the runner, restores the browser to a `/.cache` folder that this user cannot create. In run 40016984386, the restore failed with a warning (`Cannot mkdir: Permission denied`), the tests ran with the browsers of the image, and the cache saved nothing.
-- The tag names the version of `@playwright/test` in the lockfile, which must match: in an image of another version, the first launch of WebKit fails and asks to update the image. Dependabot updates neither the tag nor the digest, so the pull request that updates Playwright changes both ([docs/testing.md](../testing.md#in-webkit)).
+- The tag names the version of `@playwright/test` in the lockfile, which must match: in an image of another version, the first launch of WebKit fails and asks to update the image. Dependabot updates neither the tag nor the digest, so the pull request that updates Playwright changes both ([docs/testing/webkit.md](../testing/webkit.md)).
 - The Chromium shards and `visual` keep `.github/actions/playwright` and the libraries of the runner image ([decision 0022](0022-chromium-libraries-from-runner-image.md)).
 
 ## Alternatives considered

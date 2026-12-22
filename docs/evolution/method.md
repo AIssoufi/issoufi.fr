@@ -1,0 +1,12 @@
+# How the figures were measured
+
+Every figure below was measured on the date that the line before its table gives, or read from the source it names. The dates are those of the commits that recorded each step, in the time zone of Paris (UTC+2): a run of the CI after 22:00 UTC falls on the next day there. Nothing is estimated: a figure that could not be measured says "not measured" and why.
+
+- **Worktrees**: a detached worktree of each commit, installed clean with `npm ci` or `pnpm install --frozen-lockfile`, with the same Node.js version for both columns of a table, which each table names.
+- **Build time**: not given here. The bounds of each era were built in turn, three times each, after deleting `node_modules/.cache` and the build folder, but the machine ran the builds of other projects at the same time: the runs of one commit differed by up to 5.4 s, more than the gap between the bounds of any era. The record of each change that alters the build gives its own time.
+- **Sizes**: the sum of the `.js` and `.css` files of the build folder, source maps left out, each gzipped with `gzip -c <file> | wc -c`. **First load**: the scripts and styles that `index.html` loads, gzipped with the `gzipSync` of Node.js, as `pnpm size` counts them. **HTML files**: the `*.html` files of the build folder; the size of one is `gzip -c <file> | wc -c`, and its `h1` the matches of `<h1` in it.
+- **Unit tests**: those that the test runner reports passing, Jest through `react-scripts test` and then Vitest through `pnpm test`, and for the later commits the entries of `vitest list --json`. **Browser tests**: `playwright test --list`.
+- **Files**: `git ls-tree -r --name-only <commit> -- src`. **Dependencies**: the keys of `dependencies` and `devDependencies` in `package.json`.
+- **Advisories**: those that `npm audit` or `pnpm audit` reports on the date of the measures for the lockfile of the commit, so those known then, not at the time of the commit. The two tools count them differently, so a number of npm and one of pnpm compare only roughly.
+- **Commits and pull requests**: `git rev-list --count`, merges included, and the `Merge pull request` commits on the first parent of each range.
+- **Lighthouse**: Lighthouse 12.8.2, the performance category on a mobile with simulated throttling, on `/` of the build served from 127.0.0.1 by a small Node.js server that gzips the text files as the hosts do. The median of three runs, the commits of a table in turn. The network and the CDN of the host are left out, so these are not the figures of the live site.
