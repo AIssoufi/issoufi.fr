@@ -20,7 +20,7 @@ export const frExperiences = {
     intro1: 'Je suis l’un des membres de l’équipe core chargé de moderniser la plateforme ',
     introStrong: 'Sophia GO',
     intro2:
-      '\u00a0: le SaaS B2B en marque blanche de Sewan pour les opérateurs et revendeurs télécom. Mes principales missions\u00a0:',
+      '\u00a0: le SaaS B2B en marque blanche pour les opérateurs et revendeurs télécom. Mes principales missions\u00a0:',
     b1: 'Mettre en place (architecture) et maintenir le socle applicatif commun utilisé par différentes équipes sur différents sujets métier',
     b2: 'Livrer des sujets produit de bout en bout, de l’API GraphQL aux écrans React\u00a0: facturation électronique (France, Belgique et Espagne), permissions, prix temporels',
     b3: 'Faire évoluer l’API GraphQL (Node.js, Apollo Server) qui relie nos applications aux services back de Sewan\u00a0: conception du schéma, resolvers, permissions et tests',

@@ -235,8 +235,6 @@ const buildProfiles = ({ siteUrl, siteDomain, linkedInUrl }) => {
  * `src/pages/Home/Experiences/.data/experiences.json`.
  * @property {string} siteUrl - URL of the home page of the site in that language.
  * @property {unknown} linkedInUrl - LinkedIn profile of the site owner.
- * @property {number} years - Years of experience of the author, from `getYearsOfExperience`
- * (`src/utils/career.ts`), which the profile writes.
  */
 
 /**
@@ -259,7 +257,6 @@ export const buildCvContent = ({
   experiences,
   siteUrl,
   linkedInUrl,
-  years,
 }) => {
   const texts = isEntry(cvData?.languages?.[language]) ? cvData.languages[language] : {};
   const contact = isEntry(cvData?.contact) ? cvData.contact : {};
@@ -280,7 +277,7 @@ export const buildCvContent = ({
     stack: homeTexts.stack,
     contacts: buildContacts({ contact, texts }),
     profiles: buildProfiles({ siteUrl, siteDomain: homeTexts.site, linkedInUrl }),
-    profile: buildProfile({ texts, years }),
+    profile: buildProfile(texts),
     experiences: {
       title: translate('exp.pageTitle'),
       items: buildExperiences({ translate, experiences, labelSeparator }),

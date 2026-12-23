@@ -52,6 +52,29 @@ describe.each(contents.map(content => [content.language, content]))(
   },
 );
 
+describe('the content of the CVs', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.resetModules();
+  });
+
+  // A text that changes with the date would fail the CI of every branch until `pnpm cv` runs again
+  it.each(['2027-01-02', '2028-01-02'])('is still the printed one on %s', async date => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(date));
+    vi.resetModules();
+    const { CV_SOURCES: sources } = await import('./testUtils.js');
+
+    const laterContents = await buildCvContents(sources);
+
+    expect(
+      Object.fromEntries(
+        laterContents.map(content => [content.language, getCvFingerprint(content)]),
+      ),
+    ).toEqual(fingerprints);
+  });
+});
+
 describe('the contact details of the CVs', () => {
   // The site owner decides what the public CVs give of him: his phone number stays out of them
   it.each([

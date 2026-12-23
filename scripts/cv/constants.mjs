@@ -42,8 +42,8 @@ export const FINGERPRINT_ALGORITHM = 'sha256';
  * Modules of the site read by the script through Vite (`loadSiteModules`), with the translations
  * of `TRANSLATION_MODULES` (`scripts/utils/constants.mjs`): the design tokens, the origin and the
  * URLs of the site, the default language, the helper that translates the keys of the JSON data,
- * the URL of the CV of each language, the LinkedIn profile and the years of experience of the
- * author, which the profile writes. Paths are relative to the project root.
+ * the URL of the CV of each language and the LinkedIn profile of its owner. Paths are relative to
+ * the project root.
  */
 export const SOURCE_MODULES = {
   theme: '/src/theme/theme.ts',
@@ -52,7 +52,6 @@ export const SOURCE_MODULES = {
   i18nUtils: '/src/i18n/utils.ts',
   cvLink: '/src/constants/cv.ts',
   profiles: '/src/constants/profiles.ts',
-  career: '/src/utils/career.ts',
 };
 
 /**
