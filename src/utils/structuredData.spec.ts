@@ -56,7 +56,7 @@ describe('getStructuredData', () => {
           '@type': 'ProfilePage',
           '@id': 'https://issoufi.fr/',
           url: 'https://issoufi.fr/',
-          name: 'Issoufi ADAM - Développeur Fullstack',
+          name: 'Issoufi ADAM - Développeur Fullstack Senior',
           inLanguage: 'fr',
           isPartOf: { '@id': 'https://issoufi.fr/#website' },
           mainEntity: {
@@ -88,7 +88,7 @@ describe('getStructuredData', () => {
           '@type': 'ProfilePage',
           '@id': 'https://issoufi.fr/en/',
           url: 'https://issoufi.fr/en/',
-          name: 'Issoufi ADAM - Fullstack Developer',
+          name: 'Issoufi ADAM - Senior Fullstack Developer',
           inLanguage: 'en',
           isPartOf: { '@id': 'https://issoufi.fr/en/#website' },
           mainEntity: {

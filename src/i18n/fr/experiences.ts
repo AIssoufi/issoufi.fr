@@ -41,7 +41,7 @@ export const frExperiences = {
     b3: 'Écrans React à partir des maquettes produit',
   },
   supralog: {
-    title: 'Apprenti développeur Fullstack (NestJS, Google Cloud Platform, React)',
+    title: 'Développeur Fullstack (NestJS, Google Cloud Platform, React)',
     name: 'Supralog',
     contract: 'Alternance',
     city: 'Antibes\u00a0(06)',

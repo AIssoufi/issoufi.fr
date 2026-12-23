@@ -188,6 +188,13 @@ describe('ExperienceCard', () => {
     expect(declaredStyle({ element: badge, property: 'margin-left' })).toBe('auto');
   });
 
+  it('lets the badge go under the period when a larger text leaves it no room', () => {
+    renderCard({ ...SEWAN, isCurrent: true });
+
+    const row = screen.getByText('En poste').parentElement;
+    expect(declaredStyle({ element: row, property: 'flex-wrap' })).toBe('wrap');
+  });
+
   it('draws no row above the title without a period on a past job', () => {
     renderCard({ ...SEWAN, period: '' });
 

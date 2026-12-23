@@ -682,3 +682,19 @@ export const SAME_PIXEL_TOLERANCE = 24;
  * screenshot of the chess card and 19 % for the former one of Pedalboards.
  */
 export const MAX_FIRST_FRAME_DIFFERING_SHARE = 0.05;
+
+/**
+ * Sizes, in pixels, of the screens whose first view shows the job title and the link to the CV
+ * without scrolling: a small phone, a small laptop and a larger one.
+ */
+export const FIRST_VIEW_SCREENS = [
+  { width: 375, height: 667 },
+  { width: 1280, height: 720 },
+  { width: 1440, height: 900 },
+] as const;
+
+/** Screen, in pixels, where the texts are enlarged: the narrowest phone, with the least room. */
+export const LARGE_TEXT_SCREEN = { width: 320, height: 667 } as const;
+
+/** Factor of the sizes of the enlarged texts: 200 %, as WCAG 1.4.4 asks. */
+export const LARGE_TEXT_SCALE = 2;

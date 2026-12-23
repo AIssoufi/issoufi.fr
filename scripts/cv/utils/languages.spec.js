@@ -1,3 +1,4 @@
+import { removeTranslationTags } from '../../../src/utils/strings.ts';
 import { CV_SOURCES } from '../testUtils.js';
 import { buildCvContents } from './languages.mjs';
 
@@ -17,6 +18,37 @@ describe('buildCvContents', () => {
     expect(english.experiences.title).toBe('Experience');
     expect(french.spokenLanguages.title).toBe('Langues');
     expect(english.spokenLanguages.title).toBe('Languages');
+  });
+
+  it('names the job of the home page, whatever the case, in the title, the subject and the profile', async () => {
+    const contents = await buildCvContents(CV_SOURCES);
+
+    contents.forEach(({ language, jobTitle, subject, profile }) => {
+      const { title } = CV_SOURCES.translations[language].identity;
+      const siteJobTitle = removeTranslationTags(title).toLowerCase();
+
+      expect(jobTitle.toLowerCase()).toBe(siteJobTitle);
+      expect(subject.toLowerCase()).toContain(siteJobTitle);
+      expect(profile.paragraphs[0].toLowerCase()).toContain(siteJobTitle);
+    });
+  });
+
+  it('starts the title of each job with the one of the home page, whatever the case', async () => {
+    const contents = await buildCvContents(CV_SOURCES);
+    const shownCompanies = CV_SOURCES.experiences.experiences.filter(
+      ({ cvHidden }) => cvHidden !== true,
+    );
+
+    contents.forEach(({ language, experiences }) => {
+      const { jobs } = CV_SOURCES.translations[language].experiences;
+
+      shownCompanies.forEach(({ id }, index) => {
+        const [{ title }] = experiences.items[index].roles;
+        const [jobTitle] = title.split(' (');
+
+        expect(jobTitle.toLowerCase()).toBe(jobs[id].title.toLowerCase());
+      });
+    });
   });
 
   it('writes the years of experience in words, in the language of each CV', async () => {
