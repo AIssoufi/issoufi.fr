@@ -33,6 +33,24 @@ describe('buildCvContents', () => {
     });
   });
 
+  it('starts the title of each job with the one of the home page, whatever the case', async () => {
+    const contents = await buildCvContents(CV_SOURCES);
+    const shownCompanies = CV_SOURCES.experiences.experiences.filter(
+      ({ cvHidden }) => cvHidden !== true,
+    );
+
+    contents.forEach(({ language, experiences }) => {
+      const { jobs } = CV_SOURCES.translations[language].experiences;
+
+      shownCompanies.forEach(({ id }, index) => {
+        const [{ title }] = experiences.items[index].roles;
+        const [jobTitle] = title.split(' (');
+
+        expect(jobTitle.toLowerCase()).toBe(jobs[id].title.toLowerCase());
+      });
+    });
+  });
+
   it('writes the years of experience in words, in the language of each CV', async () => {
     const [french, english] = await buildCvContents({ ...CV_SOURCES, years: 8 });
 
