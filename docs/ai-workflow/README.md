@@ -34,4 +34,4 @@ A rule that matters is also checked by the code, so an agent that misses it fail
 - the specs check each page and every generated file;
 - the browser tests check the layout, the accessibility and the security policy.
 
-The rules that the code does not show are in [`CLAUDE.md`](../../CLAUDE.md), one line each, and their reasons in [conventions](../conventions.md).
+The rules that the code does not show are in [`CLAUDE.md`](../../CLAUDE.md) and [`.claude/rules/`](../../.claude/rules/), one line each, and their reasons in [conventions](../conventions.md).

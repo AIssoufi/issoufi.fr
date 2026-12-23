@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.26.1](https://github.com/AIssoufi/issoufi.fr/compare/v1.26.0...v1.26.1) (2026-12-23)
+
+
+### Documentation
+
+* **agents:** leave the way to wait for the CI to its skill ([1cf208c](https://github.com/AIssoufi/issoufi.fr/commit/1cf208c6018893c537c10d06bcf3ae110d3ad76f))
+* **agents:** say how the dev server ends and where it listens ([d003026](https://github.com/AIssoufi/issoufi.fr/commit/d003026383eaf33f2071382edba4061fd080bd71))
+* **agents:** split CLAUDE.md into rules that load with their files ([a36e020](https://github.com/AIssoufi/issoufi.fr/commit/a36e0206528974caeffd3f4e60f33d412f79fdca))
+* **deviations:** copy the guide that keeps only what the code reads ([4a1eb76](https://github.com/AIssoufi/issoufi.fr/commit/4a1eb76d60fbea7e1f054a3546de578330e18f14))
+* license the code under PolyForm Strict 1.0.0 ([d0bddea](https://github.com/AIssoufi/issoufi.fr/commit/d0bddeac3a8760e610ad6e2956144aa6cceb89e7))
+* remove the copy of the design package ([f8820ad](https://github.com/AIssoufi/issoufi.fr/commit/f8820ad3892862150c29933c08a18aa06827168e))
+* remove the files of answered deviations ([926f71d](https://github.com/AIssoufi/issoufi.fr/commit/926f71d8ee4eba180849d4bc04fbfc5b960cfb94))
+
 ## [1.26.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.25.0...v1.26.0) (2026-12-21)
 
 

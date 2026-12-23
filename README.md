@@ -10,7 +10,7 @@ A bilingual React app, built and maintained with a team of AI agents.
 
 <a href="https://issoufi.fr/en/"><img src="docs/images/home.webp" alt="The home page of issoufi.fr" width="720"></a>
 
-[Highlights](#highlights) · [Tech stack](#tech-stack) · [AI workflow](#ai-workflow) · [Getting started](#getting-started) · [Documentation](#documentation)
+[Highlights](#highlights) · [Tech stack](#tech-stack) · [AI workflow](#ai-workflow) · [Getting started](#getting-started) · [Documentation](#documentation) · [License](#license)
 
 ## Highlights
 
@@ -50,7 +50,7 @@ More in [AI workflow](docs/ai-workflow/README.md).
 
 ## Getting started
 
-Requires Node.js 26 and pnpm 12.
+Requires Node.js 26 or later and pnpm 12.
 
 ```bash
 pnpm install
@@ -78,3 +78,16 @@ Outside the CI, Vitest runs 2 workers at most and Playwright 1, so that the agen
 | [Conventions](docs/conventions.md)        | Git, code, styles and accessibility                  |
 | [AI workflow](docs/ai-workflow/README.md) | Agents, tickets, checks and deviations               |
 | [Evolution](docs/evolution.md)            | How the tools changed since 2021, with the decisions |
+
+## License
+
+The code is under the [PolyForm Strict License 1.0.0](LICENSE.md). You may read it, download it and run it for a noncommercial purpose. You may not change it, publish it again or sell it. [Decision 0033](docs/decisions/0033-polyform-strict-license.md) says why.
+
+What belongs to others keeps its own license:
+
+- **Fonts of the site**: [Inter](public/fonts/inter-OFL.txt), [JetBrains Mono](public/fonts/jetbrains-mono-OFL.txt) and [Space Grotesk](public/fonts/space-grotesk-OFL.txt), under the SIL Open Font License 1.1.
+- **Font of the CV**: [Montserrat](scripts/cv/fonts/OFL.txt), under the same license.
+- **LinkedIn logo** of the CV: a trademark of LinkedIn.
+- **Pedals** in the pictures of the Pedalboards project: the property of their authors.
+- **`.github/actionlint-matcher.json`**: from [actionlint](https://github.com/rhysd/actionlint), copyright (c) 2021 rhysd, under the [MIT License](https://github.com/rhysd/actionlint/blob/main/LICENSE.txt).
+- **Dependencies**: each under the license of its package.

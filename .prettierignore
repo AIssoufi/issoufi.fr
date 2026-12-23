@@ -1,5 +1,7 @@
 pnpm-lock.yaml
 # Written by release-please
 CHANGELOG.md
-# Design packages, copies of the files of the designer (docs/design/README.md)
-/docs/design/*/
+# Official text of the license, word for word
+/LICENSE.md
+# Copy of the designer's guide of the ticket-deviations skill, byte for byte but the repository URL
+/docs/deviations/README.md

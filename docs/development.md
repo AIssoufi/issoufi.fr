@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js 26, read from `.nvmrc`.
+- Node.js 26 or later (`engines` of `package.json`): on an older one, `pnpm install` stops and names the version it wants (`engineStrict` of `pnpm-workspace.yaml`). `.nvmrc` gives the version that the CI and the deploy use.
 - pnpm 12. Another version downloads the one of the `packageManager` field of `package.json`, which the CI installs, and hands each command over to it ([0031](decisions/0031-pnpm-switches-to-pinned-version.md)). To move pnpm, change that field and run `pnpm install`, which records the new version in the first YAML document of `pnpm-lock.yaml`: without it, `pnpm install --frozen-lockfile` fails, in the CI too.
 - Chromium for the browser tests and the generators, and WebKit for the phone tests, installed once:
   `pnpm exec playwright install --only-shell chromium webkit`.
@@ -18,6 +18,7 @@ pnpm dev        # http://localhost:3000
 - Each worktree gets its own port, written as `PORT` in its `.env.local`.
 - `pnpm dev`, `pnpm preview`, the browser tests and the screenshot comparison use it.
 - A server stops at once when its port is taken, rather than moving to another one.
+- The agents follow the skill [`run-issoufi.fr`](../.claude/skills/run-issoufi.fr/SKILL.md), which also gives the known failures.
 
 ## Scripts
 

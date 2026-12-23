@@ -4,7 +4,7 @@ The tools that let several agents work on this repository at the same time. What
 
 ## Claude Code
 
-Every agent is a [Claude Code](https://claude.com/claude-code) session: the master of this repository in its main checkout on `develop`, and one session per ticket in its worktree ([roles](roles.md)). They read [`CLAUDE.md`](../../CLAUDE.md) at every turn, so it holds one line per rule that the code does not show.
+Every agent is a [Claude Code](https://claude.com/claude-code) session: the master of this repository in its main checkout on `develop`, and one session per ticket in its worktree ([roles](roles.md)). They read [`CLAUDE.md`](../../CLAUDE.md) at every turn, so it holds only the rules that a session cannot know it needs, one line each. A rule that holds for some files only is in [`.claude/rules/`](../../.claude/rules/), and loads when a session reads or edits one of them. The skill [`run-issoufi.fr`](../../.claude/skills/run-issoufi.fr/SKILL.md) says how to install, start, check and stop the site, in a cloud session too.
 
 ## The tmux fleet
 

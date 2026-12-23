@@ -18,7 +18,7 @@ Each deviation is a GitHub issue labelled `deviation`, which the ticket session 
 
 Its title and body are in French, for the designer and the owner: the ticket it comes from, what the session found (what the ticket, the design or the docs say, quoted with an absolute link to the line, and what is missing or contradictory), its provisional choice, and one precise question. The footer of the issue tells how to answer, and links to the designer's guide, in French: [`docs/deviations/README.md`](../deviations/README.md).
 
-The `<KEY>.md` files of `docs/deviations/` are an archive of the deviations written before December 2026, when each ticket had its file: nobody writes or answers there anymore, and the entries nobody had answered were moved to issues.
+Before December 2026, each ticket had a file of deviations in the repository instead. Those files are gone, since the site applies their answers or an issue holds them ([#687](https://github.com/AIssoufi/issoufi.fr/issues/687)): a comment of the code that cites `ISF-573-E2` means the second entry of the file of #573, which the git history keeps.
 
 ## Labels
 
