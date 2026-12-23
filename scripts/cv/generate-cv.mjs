@@ -3,10 +3,9 @@
 // src/constants/cv.ts), from the content of the site in that language: the
 // name and the technologies of the home page, the experiences of the Experiences page, and
 // the job title, the contact details, the profile, the skills, the education and the spoken
-// languages of scripts/cv/.data/cv.json, which the site does not show. The profile writes the
-// years of experience of the author, which change every 1 January (src/utils/career.ts): the
-// CVs need a new run then too. Run `pnpm cv` after changing one of them, then commit the PDFs
-// and the fingerprints of their content (scripts/cv/fingerprints.json): scripts/cv/cvs.spec.js
+// languages of scripts/cv/.data/cv.json, which the site does not show. No text of a CV depends on
+// the date, so a printed CV stays right. Run `pnpm cv` after changing one of them, then commit the
+// PDFs and the fingerprints of their content (scripts/cv/fingerprints.json): scripts/cv/cvs.spec.js
 // fails while a CV no longer says what the site says. Chromium, from Playwright, prints each CV,
 // in the font and colors of the site: the static font files of scripts/cv/fonts, so it needs no
 // network. It prints each CV twice, and stops unless both prints hold the same bytes but their
@@ -110,7 +109,6 @@ const contents = await buildCvContents({
   linkedInUrl: sources.profiles.LINKEDIN_PROFILE_URL,
   cvData: data.cv.default,
   experiences: data.experiences.default,
-  years: sources.career.getYearsOfExperience(),
 });
 contents.forEach(content => {
   const missingTexts = findMissingCvTexts(content);

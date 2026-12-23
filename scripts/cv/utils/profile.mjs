@@ -1,62 +1,25 @@
 // @ts-check
 import { SKILLS_SEPARATOR } from '../constants.mjs';
-import { YEARS_PLACEHOLDER } from './constants.mjs';
-import { isEntry, isFilled, toEntries, toText, toTexts } from './data.mjs';
+import { isFilled, toEntries, toText, toTexts } from './data.mjs';
 
 /** @typedef {import('./types.mjs').CvProfile} CvProfile */
 /** @typedef {import('./types.mjs').CvSkillGroup} CvSkillGroup */
 /** @typedef {import('./types.mjs').CvSpokenLanguage} CvSpokenLanguage */
 
 /**
- * Parameters of {@link writeYears}.
- * @typedef {object} WriteYearsParams
- * @property {number} years - Years of experience of the author.
- * @property {unknown} numberWords - `numberWords` of `scripts/cv/.data/cv.json` in one language:
- * each number as a word, keyed by its digits.
- */
-
-/**
- * Writes the years of experience in words, as a CV writes a small number in a sentence.
- * @param {WriteYearsParams} params
- * @returns {string} The word of the number, or its digits when the data has no word for it, so
- * that a later year never leaves a gap in the profile.
- * @example
- * writeYears({ years: 8, numberWords: { 8: 'huit' } }); // 'huit'
- * writeYears({ years: 21, numberWords: { 8: 'huit' } }); // '21'
- */
-const writeYears = ({ years, numberWords }) => {
-  const digits = String(years);
-  const word = isEntry(numberWords) ? toText(numberWords[digits]) : '';
-  return isFilled(word) ? word : digits;
-};
-
-/**
- * Parameters of {@link buildProfile}.
- * @typedef {object} BuildProfileParams
- * @property {Record<string, any>} texts - Texts of the data of the CV in the language.
- * @property {number} years - Years of experience of the author, from `getYearsOfExperience`
- * (`src/utils/career.ts`), which the summary writes in place of `{years}`.
- */
-
-/**
- * Reads the profile that opens the CV: the role, the scope, the practice and the skills of its
- * author, one short paragraph each, with the years of experience written in words.
- * @param {BuildProfileParams} params
+ * Reads the profile that opens the CV: the scope, the practice and the skills of its author, one
+ * short paragraph each.
+ * @param {Record<string, any>} texts - Texts of the data of the CV in the language.
  * @returns {CvProfile} The profile, with an empty title and no paragraph where the data lacks
  * them.
  * @example
- * const texts = { profileTitle: 'Profil', summary: ['{years} ans.'], numberWords: { 8: 'huit' } };
- * buildProfile({ texts, years: 8 }); // { title: 'Profil', paragraphs: ['huit ans.'] }
+ * buildProfile({ profileTitle: 'Profil', summary: ['Au sein de l’équipe core…', ''] });
+ * // { title: 'Profil', paragraphs: ['Au sein de l’équipe core…'] }
  */
-export const buildProfile = ({ texts, years }) => {
-  const yearsText = writeYears({ years, numberWords: texts.numberWords });
-  return {
-    title: toText(texts.profileTitle),
-    paragraphs: toTexts(texts.summary).map(paragraph =>
-      paragraph.replaceAll(YEARS_PLACEHOLDER, yearsText),
-    ),
-  };
-};
+export const buildProfile = texts => ({
+  title: toText(texts.profileTitle),
+  paragraphs: toTexts(texts.summary),
+});
 
 /**
  * Parameters of {@link joinAsSentence}.

@@ -83,8 +83,7 @@ const CV_DATA = {
       labelSeparator: ' : ',
       location: 'Paris',
       profileTitle: 'Profil',
-      summary: ['Développeur depuis {years} ans.', '', 'Mon site est développé par des agents.'],
-      numberWords: { 8: 'huit' },
+      summary: ['Au sein de l’équipe core.', '', 'Mon site est développé par des agents.'],
       conjunction: ' et ',
       skillsTitle: 'Compétences',
       skills: [{ category: 'Qualité', items: ['Tests unitaires', '', 42] }, 'Tests'],
@@ -118,7 +117,6 @@ const PARAMS = {
   experiences: [ACME],
   siteUrl: 'https://issoufi.fr/',
   linkedInUrl: 'https://www.linkedin.com/in/adam/',
-  years: 8,
 };
 
 /** Links of the header to the site and LinkedIn that {@link PARAMS} give. */
@@ -387,17 +385,11 @@ describe('buildCvContent', () => {
     expect(content.spokenLanguages.title).toBe('Langues');
   });
 
-  it('writes the profile, the years in words, from the data of the CV', () => {
+  it('writes the profile from the data of the CV', () => {
     expect(buildCvContent(PARAMS).profile).toEqual({
       title: 'Profil',
-      paragraphs: ['Développeur depuis huit ans.', 'Mon site est développé par des agents.'],
+      paragraphs: ['Au sein de l’équipe core.', 'Mon site est développé par des agents.'],
     });
-  });
-
-  it('writes the years of experience in digits when the data has no word for them', () => {
-    const [paragraph] = buildCvContent({ ...PARAMS, years: 21 }).profile.paragraphs;
-
-    expect(paragraph).toBe('Développeur depuis 21 ans.');
   });
 
   it('gives the separator of the labels and the conjunction of the data of the CV', () => {

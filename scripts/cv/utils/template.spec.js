@@ -61,13 +61,12 @@ describe('renderCvHtml', () => {
     ]);
   });
 
-  it('writes the four paragraphs of the real French profile, the years in words', async () => {
-    const [french] = await buildCvContents({ ...CV_SOURCES, years: 8 });
-    const [profile] = renderDocument(french).querySelectorAll('.section');
+  it('writes the three paragraphs of the real French profile', () => {
+    const [profile] = renderDocument(FRENCH_CV).querySelectorAll('.section');
     const paragraphs = getTexts({ document: profile, selector: 'p.text' });
 
-    expect(paragraphs).toHaveLength(4);
-    expect(paragraphs[0]).toContain('avec huit ans d’expérience.');
+    expect(paragraphs).toHaveLength(3);
+    expect(paragraphs).toEqual(FRENCH_CV.profile.paragraphs);
   });
 
   it('writes each category of skills on its line, in bold, its skills after it as a sentence', () => {
