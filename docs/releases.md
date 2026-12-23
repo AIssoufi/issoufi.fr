@@ -19,7 +19,7 @@ When a release cannot be made, the workflow says why, the deploy goes on, and th
 
 ## Standalone build
 
-Each release attaches `issoufi.fr-vX.Y.Z.zip`: the code of the site in one `index.html`, next to its images and CVs.
+Each release attaches `issoufi.fr-vX.Y.Z.zip`: the code of the site in one `index.html`, next to its images and CVs, with a `README.txt` and the `LICENSE.md` of the repository.
 
 - It opens from the disk with a double click, with no server, and works offline.
 - `pnpm build:standalone` builds it from the production config, with a hash router and relative URLs.

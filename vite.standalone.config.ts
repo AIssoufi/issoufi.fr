@@ -8,6 +8,7 @@ import { FONT_FACES_PLUGIN_NAME, PAGE_META_PLUGIN_NAME } from './vite/constants/
 import {
   APP_DIR,
   HASH_ROUTER_MODULE,
+  STANDALONE_LICENSE_FILE_NAME,
   STANDALONE_OUT_DIR,
   STANDALONE_PAGE_FILE_NAME,
   STANDALONE_README_FILE_NAME,
@@ -148,22 +149,25 @@ const embeddedFonts = (): Plugin => {
  * link of `index.html` to its manifest (see {@link removeManifestLinks}), puts the code of the app
  * in the script tag of `index.html`, since browsers refuse to load module scripts from `file://`
  * (see {@link inlineScript}), without the preload markers of its inlined dynamic imports (see
- * {@link removePreloadMarkers}), and adds the `README.txt` that tells a visitor how to open it. The
- * app is rendered in the browser alone: the page holds none of it, since the routes read the hash
- * of the URL, which the pages that the `page-meta` plugin renders at build time know nothing of
- * (see {@link PageMetaApi}). It runs after the `page-meta`, `sitemap`, `web-manifests` and
+ * {@link removePreloadMarkers}), and adds the `README.txt` that tells a visitor how to open it and
+ * the `LICENSE.md` of the repository, which says what they may do with it. The app is rendered in
+ * the browser alone: the page holds none of it, since the routes read the hash of the URL, which
+ * the pages that the `page-meta` plugin renders at build time know nothing of (see
+ * {@link PageMetaApi}). It runs after the `page-meta`, `sitemap`, `web-manifests` and
  * `http-headers` plugins of `vite.config.ts`, which emit those files and that link: the first one
  * also uses `enforce: 'post'`, in the order of the plugins, and the others run before the `post`
  * plugins. The build has a single chunk, its dynamic imports inlined (`codeSplitting: false`).
  */
 const standalonePage = (): Plugin => {
   let readmeSource = '';
+  let licenseSource = '';
 
   return {
     name: 'standalone-page',
     enforce: 'post',
     configResolved: config => {
       readmeSource = resolve(config.root, STANDALONE_README_SOURCE);
+      licenseSource = resolve(config.root, STANDALONE_LICENSE_FILE_NAME);
       const pageMetaPlugin: Plugin<PageMetaApi> | undefined = config.plugins.find(
         ({ name }) => name === PAGE_META_PLUGIN_NAME,
       );
@@ -196,6 +200,11 @@ const standalonePage = (): Plugin => {
         type: 'asset',
         fileName: STANDALONE_README_FILE_NAME,
         source: readFileSync(readmeSource),
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: STANDALONE_LICENSE_FILE_NAME,
+        source: readFileSync(licenseSource),
       });
     },
   };
