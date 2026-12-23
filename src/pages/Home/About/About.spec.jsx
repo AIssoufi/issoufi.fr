@@ -30,14 +30,12 @@ describe('About', () => {
     expect(screen.getByRole('region', { name: 'À propos' })).toHaveAttribute('id', 'about');
   });
 
-  it('starts with his strong point, the design system, in the accent', () => {
+  it('writes the lead line, with its years in the accent', () => {
     render(<About />);
 
-    const accent = screen.getByText('design system');
-    const [lead] = screen.getAllByText((_, element) => element.tagName === 'P');
-    expect(accent.closest('p')).toBe(lead);
-    expect(lead).toHaveTextContent(
-      'Mon point fort, c’est le design system : je suis le référent de celui de Sewan, et mon projet Fanal a le sien.',
+    const accent = screen.getByText('depuis 2014');
+    expect(accent.closest('p')).toHaveTextContent(
+      'J’aime construire des sites / applications web depuis 2014.',
     );
     expect(declaredStyle({ element: accent, property: 'color' })).toBe(
       colorOf('accent-foreground'),
@@ -48,9 +46,7 @@ describe('About', () => {
     render(<About />);
 
     const years = screen.getByText('9 ans');
-    expect(years.closest('p')).toHaveTextContent(
-      /^J’aime construire des sites \/ applications web depuis 2014\. En 2017, j’ai découvert Node\.js et React/,
-    );
+    expect(years.closest('p')).toHaveTextContent(/^En 2017, j’ai découvert Node.js et React/);
     expect(declaredStyle({ element: years, property: 'color' })).toBe(colorOf('foreground'));
     expect(declaredStyle({ element: years.closest('p'), property: 'color' })).toBe(
       colorOf('foreground-secondary'),
@@ -87,9 +83,6 @@ describe('About', () => {
     await act(() => i18n.changeLanguage('en'));
 
     expect(screen.getByRole('region', { name: 'About' })).toBeInTheDocument();
-    expect(screen.getByText('design systems').closest('p')).toHaveTextContent(
-      /^My strong point is design systems/,
-    );
     expect(screen.getByText('9 years')).toBeInTheDocument();
   });
 });

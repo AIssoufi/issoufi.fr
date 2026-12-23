@@ -80,17 +80,6 @@ export const Title = styled.p`
   }
 `;
 
-export const Interest = styled.p`
-  margin: ${th.space(10)} 0 0;
-  color: ${th.color('foreground-secondary')};
-  font-size: ${th.fontSize(15)};
-  line-height: ${th.lineHeight(160)};
-
-  @media (min-width: ${th('screens.tablet')}) {
-    font-size: ${th.fontSize(16)};
-  }
-`;
-
 export const Accent = styled.span`
   color: ${th.color('accent-foreground')};
 `;

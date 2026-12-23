@@ -240,12 +240,11 @@ const buildProfiles = ({ siteUrl, siteDomain, linkedInUrl }) => {
  */
 
 /**
- * Gathers everything the CV of one language writes: from the home page, the name, the
- * technologies and the sentence on the jobs that interest its owner; the contact details and the
- * links to the site and to the LinkedIn profile of its owner; the experiences of the Experiences
- * page; and the job title, the profile, the skills, the education and the spoken languages of the
- * data of the CV, which the site does not show, with the subject and the keywords that its
- * document information gives.
+ * Gathers everything the CV of one language writes: the name and the technologies of the
+ * home page, the contact details and the links to the site and the LinkedIn profile of its owner,
+ * the experiences of the Experiences page, and the job title, the profile, the skills, the
+ * education and the spoken languages of the data of the CV, which the site does not show, with
+ * the subject and the keywords that its document information gives.
  * @param {BuildCvContentParams} params
  * @returns {CvContent} The content, with empty texts where the data or a translation lacks one.
  * @example
@@ -281,7 +280,7 @@ export const buildCvContent = ({
     stack: homeTexts.stack,
     contacts: buildContacts({ contact, texts }),
     profiles: buildProfiles({ siteUrl, siteDomain: homeTexts.site, linkedInUrl }),
-    profile: buildProfile({ texts, years, interest: translate('identity.interest') }),
+    profile: buildProfile({ texts, years }),
     experiences: {
       title: translate('exp.pageTitle'),
       items: buildExperiences({ translate, experiences, labelSeparator }),

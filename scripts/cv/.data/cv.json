@@ -24,11 +24,10 @@
       "location": "Paris",
       "profileTitle": "Profil",
       "summary": [
-        "Développeur fullstack senior (Node.js, TypeScript, React) chez Sewan Groupe, avec {years} ans d’expérience, et référent de son design system.",
+        "Développeur fullstack senior (Node.js, TypeScript, React) chez Sewan Groupe, avec {years} ans d’expérience.",
         "Au sein de l’équipe core, j’ai modernisé la plateforme SaaS B2B de Sewan (architecture et socle applicatif commun) et aujourd’hui je traite différents sujets produit et techniques.",
         "Depuis 2023, mon équipe et moi utilisons l’IA dans nos processus de développement. J’ai commencé par GitHub Copilot puis Cursor et enfin Claude Code pour le développement agentique.",
-        "Mes compétences\u00a0: front, back, CI/CD, bases de données, architecture et tests automatisés.",
-        "{interest}"
+        "Mes compétences\u00a0: front, back, CI/CD, bases de données, architecture et tests automatisés."
       ],
       "numberWords": {
         "8": "huit",
@@ -131,11 +130,10 @@
       "location": "Paris, France",
       "profileTitle": "Summary",
       "summary": [
-        "Senior fullstack developer (Node.js, TypeScript, React) at Sewan Groupe, with {years} years of experience, and go-to person for its design system.",
+        "Senior fullstack developer (Node.js, TypeScript, React) at Sewan Groupe, with {years} years of experience.",
         "In the core team, I modernized Sewan's B2B SaaS platform (architecture and shared application foundation) and now handle various product and technical topics.",
         "Since 2023, my team and I have used AI in our development processes. I started with GitHub Copilot, then Cursor, and finally Claude Code for agentic development.",
-        "My skills: frontend, backend, CI/CD, databases, architecture and automated testing.",
-        "{interest}"
+        "My skills: frontend, backend, CI/CD, databases, architecture and automated testing."
       ],
       "numberWords": {
         "8": "eight",

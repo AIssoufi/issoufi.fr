@@ -36,7 +36,7 @@ for (const language of LANGUAGES) {
     await page.evaluate(waitForPageContent);
   };
 
-  /** Finds the texts and the link of the first screen, in the order of the page. */
+  /** Finds the job title and the link to the CV, in the order of the page. */
   const getFirstScreen = (page: Page) => {
     const header = page.getByRole('banner');
     return [
@@ -45,10 +45,6 @@ for (const language of LANGUAGES) {
         element: header.getByText(removeTranslationTags(translations.identity.title), {
           exact: true,
         }),
-      },
-      {
-        name: 'sentence on what interests him',
-        element: header.getByText(translations.identity.interest, { exact: true }),
       },
       {
         name: 'link to the CV',
@@ -61,7 +57,7 @@ for (const language of LANGUAGES) {
     test.describe(`in ${language}, on a ${viewport.width} × ${viewport.height} px screen`, () => {
       test.use({ viewport });
 
-      test('the first screen shows the job, what interests him and the CV', async ({ page }) => {
+      test('the first screen shows the job and the CV', async ({ page }) => {
         await openHome(page);
 
         for (const { name, element } of getFirstScreen(page)) {

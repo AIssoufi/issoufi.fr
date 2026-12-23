@@ -39,25 +39,6 @@ describe('buildProfile', () => {
     expect(buildProfile({ texts, years }).paragraphs).toEqual(['21 years.']);
   });
 
-  it('writes the sentence on the jobs that interest the author where a paragraph asks for it', () => {
-    const texts = { summary: ['Developer.', '{interest}', 'Skills.'] };
-
-    expect(buildProfile({ texts, years: 8, interest: 'I like $& jobs.' }).paragraphs).toEqual([
-      'Developer.',
-      'I like $& jobs.',
-      'Skills.',
-    ]);
-  });
-
-  it.each(['', '  ', undefined, null, 42])(
-    'leaves out the paragraph of the sentence when it is %j',
-    interest => {
-      const texts = { summary: ['Developer.', '{interest}'] };
-
-      expect(buildProfile({ texts, years: 8, interest }).paragraphs).toEqual(['Developer.']);
-    },
-  );
-
   it('leaves out the paragraphs that are blank or not texts', () => {
     const texts = { summary: ['First.', '', '  ', 42, null, 'Second.'] };
 

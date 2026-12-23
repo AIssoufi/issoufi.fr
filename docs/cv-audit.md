@@ -87,7 +87,7 @@ A decision follows the rules below, whatever a reviewer asks.
 - **Readable by the parser**: a text that reads in the order of the page (two columns only when each one reads as a whole), standard section headings, one date format, contact details as text, a tagged PDF. `pnpm cv` checks the reading order, the fonts and the document information.
 - **Two pages at most** per CV, which `pnpm cv` checks.
 - **No em dash** in the CV, which a spec checks.
-- **The words of the site**: the CV gives the job title of the home page and its sentence on the jobs that interest its owner, which the page titles, the link previews and the installed app share too. A better one is a proposal in the pull request, for all of them at once.
+- **The words of the site**: the CV gives the job title of the home page, which the page titles, the link previews and the installed app share too. A better one is a proposal in the pull request, for all of them at once.
 
 ## 6. Screen again and record
 

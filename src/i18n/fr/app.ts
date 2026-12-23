@@ -75,9 +75,6 @@ export const frApp = {
     name: 'Issoufi ADAM',
     // The words between the accent tags take the accent color
     title: 'Développeur fullstack <accent>senior</accent>',
-    // The jobs that interest him. The CV prints this sentence too, so it holds no tag
-    interest:
-      'Ce qui m’intéresse\u00a0: des postes en React et Node.js, avec un design system à construire ou à faire grandir.',
     technologies: 'Technologies principales',
   },
   home: {
@@ -87,12 +84,12 @@ export const frApp = {
   // The words between the accent tags take the accent color, those between the highlight tags the
   // color of the main text
   about: {
-    lead: 'Mon point fort, c’est le <accent>design system</accent>\u00a0: je suis le référent de celui de Sewan, et mon projet Fanal a le sien.',
+    lead: 'J’aime construire des sites / applications web <accent>depuis 2014</accent>.',
     // Counted from 2017, by getYearsOfExperience (src/utils/career.ts)
     discovery_one:
-      'J’aime construire des sites / applications web depuis 2014. En 2017, j’ai découvert <highlight>Node.js et React</highlight> lors d’un stage, et j’en suis tout de suite tombé amoureux. Je me suis donc spécialisé, et cela fait maintenant <highlight>{{count}} an</highlight> que je fais du React.',
+      'En 2017, j’ai découvert <highlight>Node.js et React</highlight> lors d’un stage, et j’en suis tout de suite tombé amoureux. Je me suis donc spécialisé, et cela fait maintenant <highlight>{{count}} an</highlight> que je fais du React.',
     discovery_other:
-      'J’aime construire des sites / applications web depuis 2014. En 2017, j’ai découvert <highlight>Node.js et React</highlight> lors d’un stage, et j’en suis tout de suite tombé amoureux. Je me suis donc spécialisé, et cela fait maintenant <highlight>{{count}} ans</highlight> que je fais du React.',
+      'En 2017, j’ai découvert <highlight>Node.js et React</highlight> lors d’un stage, et j’en suis tout de suite tombé amoureux. Je me suis donc spécialisé, et cela fait maintenant <highlight>{{count}} ans</highlight> que je fais du React.',
     react:
       'Ce qui me plaît dans React, c’est sa philosophie, qui me laisse une grande liberté architecturale, et le JSX, qui me permet de penser et de découper une interface de façon naturelle. C’est une approche qui me correspond et que je ne retrouve dans aucun autre framework ou bibliothèque.',
     ai: 'Depuis 2023, j’intègre l’IA dans ma façon de travailler pour améliorer ma productivité. J’ai commencé par utiliser GitHub Copilot comme autocomplétion intelligente, puis je suis passé à Cursor. Et aujourd’hui, j’utilise <highlight>Claude Code</highlight> pour le développement agentique.',

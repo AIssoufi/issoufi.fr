@@ -55,8 +55,8 @@
  * The profile that opens the CV.
  * @typedef {object} CvProfile
  * @property {string} title - Title of the section, e.g. "Profil".
- * @property {string[]} paragraphs - Role, jobs that interest the author, scope, practice and
- * skills, one short paragraph each, the years of experience written in words.
+ * @property {string[]} paragraphs - Role, scope, practice and skills of the author, one short
+ * paragraph each, the years of experience written in words.
  */
 
 /**

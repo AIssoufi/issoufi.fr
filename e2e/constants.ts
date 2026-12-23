@@ -684,8 +684,8 @@ export const SAME_PIXEL_TOLERANCE = 24;
 export const MAX_FIRST_FRAME_DIFFERING_SHARE = 0.05;
 
 /**
- * Sizes, in pixels, of the screens whose first view shows the job title and the sentence on what
- * interests the site owner without scrolling: a small phone, a small laptop and a larger one.
+ * Sizes, in pixels, of the screens whose first view shows the job title and the link to the CV
+ * without scrolling: a small phone, a small laptop and a larger one.
  */
 export const FIRST_VIEW_SCREENS = [
   { width: 375, height: 667 },

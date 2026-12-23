@@ -81,23 +81,6 @@ describe('Identity', () => {
     );
   });
 
-  it('says which jobs interest him right after the job title, before the technologies', () => {
-    render(<Identity />);
-
-    const interest = screen.getByText(/^Ce qui m’intéresse/);
-    expect(interest.tagName).toBe('P');
-    expect(interest).toHaveTextContent(
-      'Ce qui m’intéresse : des postes en React et Node.js, avec un design system à construire ou à faire grandir.',
-    );
-    expect(interest.previousElementSibling).toBe(screen.getByText('senior').closest('p'));
-    expect(interest.nextElementSibling).toBe(
-      screen.getByRole('list', { name: 'Technologies principales' }),
-    );
-    expect(declaredStyle({ element: interest, property: 'color' })).toBe(
-      colorOf('foreground-secondary'),
-    );
-  });
-
   it('lists the three main technologies in a labelled list', () => {
     render(<Identity />);
 
@@ -136,11 +119,6 @@ describe('Identity', () => {
 
     expect(screen.getByText('Paris, France')).toBeInTheDocument();
     expect(screen.getByText('Senior').closest('p')).toHaveTextContent('Senior fullstack developer');
-    expect(
-      screen.getByText(
-        'I am interested in React and Node.js roles with a design system to build or grow.',
-      ),
-    ).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Main technologies' })).toBeInTheDocument();
   });
 });

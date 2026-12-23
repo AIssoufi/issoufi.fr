@@ -33,19 +33,11 @@ describe('buildCvContents', () => {
     });
   });
 
-  it('writes the sentence of the home page on the jobs that interest him, last in the profile', async () => {
-    const contents = await buildCvContents(CV_SOURCES);
-
-    contents.forEach(({ language, profile }) =>
-      expect(profile.paragraphs.at(-1)).toBe(CV_SOURCES.translations[language].identity.interest),
-    );
-  });
-
   it('writes the years of experience in words, in the language of each CV', async () => {
     const [french, english] = await buildCvContents({ ...CV_SOURCES, years: 8 });
 
-    expect(french.profile.paragraphs[0]).toContain('avec huit ans d’expérience,');
-    expect(english.profile.paragraphs[0]).toContain('with eight years of experience,');
+    expect(french.profile.paragraphs[0]).toContain('avec huit ans d’expérience.');
+    expect(english.profile.paragraphs[0]).toContain('with eight years of experience.');
   });
 
   it('leaves out of each CV the companies that the Experiences page shows alone', async () => {
