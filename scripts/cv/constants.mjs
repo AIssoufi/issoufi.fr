@@ -12,6 +12,13 @@ export const CV_MAX_BYTES = 500_000;
  */
 export const CV_MAX_PAGES = 1;
 
+/**
+ * Arguments of the Chromium that prints the CVs. On Linux, it rounds the width of each letter to a
+ * whole pixel by default (font hinting): the lines get wider than on macOS, and pdf.js then reads
+ * the spaced letters of a section title as words of their own, "P R O FIL".
+ */
+export const CV_BROWSER_ARGS = ['--font-render-hinting=none'];
+
 /** Paper format of the CV, as Playwright's `page.pdf()` names it. */
 export const CV_PAPER_FORMAT = 'A4';
 
@@ -83,7 +90,6 @@ export const CV_FONT_FILES = {
  */
 export const CV_ICON_FILES = {
   email: 'scripts/cv/icons/email.svg',
-  phone: 'scripts/cv/icons/phone.svg',
   location: 'scripts/cv/icons/location.svg',
   site: 'scripts/cv/icons/site.svg',
   linkedin: 'scripts/cv/icons/linkedin.svg',

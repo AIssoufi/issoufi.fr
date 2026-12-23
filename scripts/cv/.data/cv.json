@@ -1,7 +1,6 @@
 {
   "contact": {
-    "email": "contact@issoufi.fr",
-    "phoneUrl": "tel:+33695758632"
+    "email": "contact@issoufi.fr"
   },
   "languages": {
     "fr": {
@@ -22,7 +21,6 @@
         "TDD"
       ],
       "labelSeparator": "\u00a0: ",
-      "phone": "06 95 75 86 32",
       "location": "Paris",
       "profileTitle": "Profil",
       "summary": [
@@ -129,7 +127,6 @@
         "TDD"
       ],
       "labelSeparator": ": ",
-      "phone": "+33 6 95 75 86 32",
       "location": "Paris, France",
       "profileTitle": "Summary",
       "summary": [
