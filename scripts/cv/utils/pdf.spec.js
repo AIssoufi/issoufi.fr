@@ -105,6 +105,7 @@ describe('findPdfProblems', () => {
   const PDF = {
     pageCount: 1,
     text: 'ADAM Issoufi Développeur full- stack JavaScript EXPÉRIENCES Mail',
+    pages: ['ADAM Issoufi\nDéveloppeur full-\nstack JavaScript\nEXPÉRIENCES\nMail'],
     links: ['mailto:adam@example.com'],
     fonts: [
       { name: 'AAAAAA+Montserrat-Regular', type: 'CIDFontType2' },
@@ -252,10 +253,43 @@ describe('findPdfProblems', () => {
     ]);
   });
 
+  it('reports each word that the PDF cuts with spaces, once', () => {
+    const pages = ['A D AM Issoufi\nDéveloppeur full-stack JavaScript', 'E XP É RIENCES'];
+    const pdf = { ...PDF, pages };
+
+    expect(findPdfProblems({ ...PARAMS, pdf, texts: [...PARAMS.texts, 'Expériences'] })).toEqual([
+      'the text "Expériences" comes before "Expériences", not after it',
+      'the word "ADAM" is cut by spaces',
+      'the word "Expériences" is cut by spaces',
+    ]);
+  });
+
+  it('accepts a line that ends after a hyphen or a slash of a word', () => {
+    const pdf = { ...PDF, text: 'full- stack CI/ CD', pages: ['full-\nstack CI/\nCD'] };
+
+    expect(findPdfProblems({ ...PARAMS, pdf, texts: ['full-stack CI/CD'] })).toEqual([]);
+  });
+
   it('reports each missing link', () => {
-    expect(findPdfProblems({ ...PARAMS, links: ['https://github.com/AIssoufi'] })).toEqual([
+    const links = [...PARAMS.links, 'https://github.com/AIssoufi'];
+
+    expect(findPdfProblems({ ...PARAMS, links })).toEqual([
       'the link https://github.com/AIssoufi is missing',
     ]);
+  });
+
+  it('reports each link that the CV does not list, as a contact detail taken off it', () => {
+    const pdf = { ...PDF, links: [...PDF.links, 'tel:+33600000000'] };
+
+    expect(findPdfProblems({ ...PARAMS, pdf })).toEqual([
+      'the link tel:+33600000000 is not one of the CV',
+    ]);
+  });
+
+  it('accepts a link that the PDF repeats, as one that wraps on two lines', () => {
+    const pdf = { ...PDF, links: [...PDF.links, ...PDF.links] };
+
+    expect(findPdfProblems({ ...PARAMS, pdf })).toEqual([]);
   });
 
   it('finds every problem at once', () => {

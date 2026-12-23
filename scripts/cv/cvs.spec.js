@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CV_URLS } from '../../src/constants/cv.ts';
+import { LINKEDIN_PROFILE_URL } from '../../src/constants/profiles.ts';
 import { theme } from '../../src/theme/theme.ts';
+import { getPageUrl, HOME_PAGE } from '../../src/utils/pages.ts';
 import { PUBLIC_DIR } from '../utils/constants.mjs';
 import { getFirstFontFamily } from '../utils/fonts.mjs';
 import { CV_FINGERPRINTS_FILE, CV_MAX_BYTES, CV_MAX_PAGES } from './constants.mjs';
@@ -49,6 +51,23 @@ describe.each(contents.map(content => [content.language, content]))(
     });
   },
 );
+
+describe('the contact details of the CVs', () => {
+  // The site owner decides what the public CVs give of him: his phone number stays out of them
+  it.each([
+    ['fr', 'Paris'],
+    ['en', 'Paris, France'],
+  ])('are, in the %s CV, only those that the site owner makes public', (language, city) => {
+    const { contacts, profiles } = contents.find(content => content.language === language);
+
+    expect([...contacts, ...profiles].map(({ text, url }) => [text, url])).toEqual([
+      ['contact@issoufi.fr', 'mailto:contact@issoufi.fr'],
+      [city, ''],
+      ['issoufi.fr', getPageUrl({ path: HOME_PAGE.path, language })],
+      ['linkedin.com/in/issoufi', LINKEDIN_PROFILE_URL],
+    ]);
+  });
+});
 
 describe('CV_URLS', () => {
   it('names a CV for every language of the site', () => {

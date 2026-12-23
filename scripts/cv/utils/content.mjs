@@ -183,10 +183,9 @@ const buildDegrees = education =>
  */
 
 /**
- * Lists the contact details of the header: email, phone and city, each with its icon.
+ * Lists the contact details of the header: email and city, each with its icon.
  * @param {BuildContactsParams} params
- * @returns {CvLink[]} The details whose text is filled, in that order, the email address and the
- * phone number as links.
+ * @returns {CvLink[]} The details whose text is filled, in that order, the email address as a link.
  */
 const buildContacts = ({ contact, texts }) => {
   const email = toText(contact.email);
@@ -195,7 +194,6 @@ const buildContacts = ({ contact, texts }) => {
   /** @type {CvLink[]} */
   const contacts = [
     { text: email, url: isEmailAddress ? `${MAILTO_PREFIX}${email}` : '', icon: 'email' },
-    { text: toText(texts.phone), url: toLinkUrl(contact.phoneUrl), icon: 'phone' },
     { text: toText(texts.location), url: '', icon: 'location' },
   ];
   return contacts.filter(({ text }) => isFilled(text));

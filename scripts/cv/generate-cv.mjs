@@ -25,6 +25,7 @@ import { hasUnresolvedValue, toDataUrl } from '../utils/html.mjs';
 import { loadSiteModules } from '../utils/site-modules.mjs';
 import {
   CHECK_ONLY_FLAG,
+  CV_BROWSER_ARGS,
   CV_FINGERPRINTS_FILE,
   CV_FONT_FILES,
   CV_FONTS_DIR,
@@ -70,7 +71,7 @@ import {
  * @throws {Error} When a font did not load, as when a weight of the CV has no file.
  */
 const printPdf = async ({ html, fonts, info }) => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: CV_BROWSER_ARGS });
   try {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'networkidle' });

@@ -111,7 +111,7 @@
  * which the CV writes after the job title on its line, as a sentence joined with the
  * conjunction. The CV leaves out the line under them, which lists the kinds of projects of a
  * freelancer.
- * @property {CvLink[]} contacts - Contact details, links or not: email, phone and city.
+ * @property {CvLink[]} contacts - Contact details, links or not: email and city.
  * @property {CvLink[]} profiles - Links to the site and the LinkedIn profile of its owner, after
  * the contact details on their line.
  * @property {CvProfile} profile - Profile that opens the CV, from the data of the CV.

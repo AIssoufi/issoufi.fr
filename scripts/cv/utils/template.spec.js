@@ -181,7 +181,7 @@ describe('renderCvHtml', () => {
   it('writes a contact detail without icon when the icons lack its own', () => {
     const document = renderDocument(FRENCH_CV);
 
-    expect(document.querySelectorAll('.contacts li')).toHaveLength(5);
+    expect(document.querySelectorAll('.contacts li')).toHaveLength(4);
     expect(document.querySelector('.contacts svg')).toBeNull();
   });
 

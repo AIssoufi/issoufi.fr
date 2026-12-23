@@ -160,7 +160,6 @@ describe('listCvLinks', () => {
   it('lists the links of the real French CV', () => {
     expect(listCvLinks(FRENCH_CV)).toEqual([
       'mailto:contact@issoufi.fr',
-      'tel:+33695758632',
       'https://issoufi.fr/',
       'https://www.linkedin.com/in/issoufi',
     ]);
