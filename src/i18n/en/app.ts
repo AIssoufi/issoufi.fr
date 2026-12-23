@@ -4,22 +4,22 @@ import type { AppTranslations } from '../types.ts';
 export const enApp = {
   meta: {
     home: {
-      title: 'Issoufi ADAM - Fullstack Developer',
+      title: 'Issoufi ADAM - Senior Fullstack Developer',
       description:
-        'Fullstack Node.js, TypeScript and React developer with {{years}} years of experience.',
+        'Senior fullstack developer (Node.js, TypeScript, React) with {{years}} years of experience.',
     },
     notFound: {
       title: 'Page not found - Issoufi ADAM',
       description: 'This page does not exist.',
     },
-    ogImageAlt: 'Issoufi ADAM, fullstack Node.js, TypeScript and React developer',
+    ogImageAlt: 'Issoufi ADAM, senior fullstack developer (Node.js, TypeScript, React)',
     siteName: 'Issoufi ADAM',
     ownerName: 'Issoufi ADAM',
     webApp: {
-      name: 'Issoufi ADAM - Fullstack Developer',
+      name: 'Issoufi ADAM - Senior Fullstack Developer',
       shortName: 'Issoufi ADAM',
       description:
-        'Fullstack Node.js, TypeScript and React developer with {{years}} years of experience.',
+        'Senior fullstack developer (Node.js, TypeScript, React) with {{years}} years of experience.',
     },
   },
   errors: {
@@ -67,17 +67,18 @@ export const enApp = {
     location: 'Paris, France',
     name: 'Issoufi ADAM',
     title: '<accent>Senior</accent> fullstack developer',
+    interest: 'I am interested in React and Node.js roles with a design system to build or grow.',
     technologies: 'Main technologies',
   },
   home: {
     heading: 'Issoufi ADAM, senior fullstack developer',
   },
   about: {
-    lead: 'I have loved building websites / web applications <accent>since 2014</accent>.',
+    lead: "My strong point is <accent>design systems</accent>: I am the go-to person for Sewan's, and my project Fanal has its own.",
     discovery_one:
-      'In 2017, I discovered <highlight>Node.js and React</highlight> during an internship, and I fell in love with them right away. So I specialized, and I have now been working with React for <highlight>{{count}} year</highlight>.',
+      'I have loved building websites / web applications since 2014. In 2017, I discovered <highlight>Node.js and React</highlight> during an internship, and I fell in love with them right away. So I specialized, and I have now been working with React for <highlight>{{count}} year</highlight>.',
     discovery_other:
-      'In 2017, I discovered <highlight>Node.js and React</highlight> during an internship, and I fell in love with them right away. So I specialized, and I have now been working with React for <highlight>{{count}} years</highlight>.',
+      'I have loved building websites / web applications since 2014. In 2017, I discovered <highlight>Node.js and React</highlight> during an internship, and I fell in love with them right away. So I specialized, and I have now been working with React for <highlight>{{count}} years</highlight>.',
     react:
       'What I like about React is its philosophy, which gives me a lot of architectural freedom, and JSX, which lets me think about an interface and break it down naturally. It is an approach that suits me, and one that I have found in no other framework or library.',
     ai: 'Since 2023, I have been bringing AI into the way I work to be more productive. I started with GitHub Copilot as a smart autocomplete, then moved on to Cursor. And today, I use <highlight>Claude Code</highlight> for agentic development.',

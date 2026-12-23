@@ -1,6 +1,6 @@
 // @ts-check
 import { SKILLS_SEPARATOR } from '../constants.mjs';
-import { YEARS_PLACEHOLDER } from './constants.mjs';
+import { INTEREST_PLACEHOLDER, YEARS_PLACEHOLDER } from './constants.mjs';
 import { isEntry, isFilled, toEntries, toText, toTexts } from './data.mjs';
 
 /** @typedef {import('./types.mjs').CvProfile} CvProfile */
@@ -36,25 +36,37 @@ const writeYears = ({ years, numberWords }) => {
  * @property {Record<string, any>} texts - Texts of the data of the CV in the language.
  * @property {number} years - Years of experience of the author, from `getYearsOfExperience`
  * (`src/utils/career.ts`), which the summary writes in place of `{years}`.
+ * @property {string} interest - Sentence of the home page on the jobs that interest the author,
+ * which the summary writes in place of `{interest}`.
  */
 
 /**
  * Reads the profile that opens the CV: the role, the scope, the practice and the skills of its
- * author, one short paragraph each, with the years of experience written in words.
+ * author, one short paragraph each, with the years of experience written in words and the
+ * sentence of the home page on the jobs that interest them.
  * @param {BuildProfileParams} params
  * @returns {CvProfile} The profile, with an empty title and no paragraph where the data lacks
- * them.
+ * them. A paragraph that a missing sentence leaves blank is left out.
  * @example
- * const texts = { profileTitle: 'Profil', summary: ['{years} ans.'], numberWords: { 8: 'huit' } };
- * buildProfile({ texts, years: 8 }); // { title: 'Profil', paragraphs: ['huit ans.'] }
+ * const texts = {
+ *   profileTitle: 'Profil',
+ *   summary: ['{years} ans.', '{interest}'],
+ *   numberWords: { 8: 'huit' },
+ * };
+ * buildProfile({ texts, years: 8, interest: 'Des postes fullstack.' });
+ * // { title: 'Profil', paragraphs: ['huit ans.', 'Des postes fullstack.'] }
  */
-export const buildProfile = ({ texts, years }) => {
+export const buildProfile = ({ texts, years, interest }) => {
   const yearsText = writeYears({ years, numberWords: texts.numberWords });
   return {
     title: toText(texts.profileTitle),
-    paragraphs: toTexts(texts.summary).map(paragraph =>
-      paragraph.replaceAll(YEARS_PLACEHOLDER, yearsText),
-    ),
+    paragraphs: toTexts(texts.summary)
+      .map(paragraph =>
+        paragraph
+          .replaceAll(YEARS_PLACEHOLDER, yearsText)
+          .replaceAll(INTEREST_PLACEHOLDER, () => toText(interest)),
+      )
+      .filter(isFilled),
   };
 };
 

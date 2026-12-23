@@ -24,10 +24,11 @@
       "location": "Paris",
       "profileTitle": "Profil",
       "summary": [
-        "Développeur fullstack spécialisé en Node.js, TypeScript et React chez Sewan Groupe avec {years} ans d’expérience.",
+        "Développeur fullstack senior (Node.js, TypeScript, React) chez Sewan Groupe, avec {years} ans d’expérience, et référent de son design system.",
         "Au sein de l’équipe core, j’ai modernisé la plateforme SaaS B2B de Sewan (architecture et socle applicatif commun) et aujourd’hui je traite différents sujets produit et techniques.",
         "Depuis 2023, mon équipe et moi utilisons l’IA dans nos processus de développement. J’ai commencé par GitHub Copilot puis Cursor et enfin Claude Code pour le développement agentique.",
-        "Mes compétences\u00a0: front, back, CI/CD, bases de données, architecture et tests automatisés."
+        "Mes compétences\u00a0: front, back, CI/CD, bases de données, architecture et tests automatisés.",
+        "{interest}"
       ],
       "numberWords": {
         "8": "huit",
@@ -130,10 +131,11 @@
       "location": "Paris, France",
       "profileTitle": "Summary",
       "summary": [
-        "Fullstack developer specialized in Node.js, TypeScript and React at Sewan Groupe with {years} years of experience.",
+        "Senior fullstack developer (Node.js, TypeScript, React) at Sewan Groupe, with {years} years of experience, and go-to person for its design system.",
         "In the core team, I modernized Sewan's B2B SaaS platform (architecture and shared application foundation) and now handle various product and technical topics.",
         "Since 2023, my team and I have used AI in our development processes. I started with GitHub Copilot, then Cursor, and finally Claude Code for agentic development.",
-        "My skills: frontend, backend, CI/CD, databases, architecture and automated testing."
+        "My skills: frontend, backend, CI/CD, databases, architecture and automated testing.",
+        "{interest}"
       ],
       "numberWords": {
         "8": "eight",

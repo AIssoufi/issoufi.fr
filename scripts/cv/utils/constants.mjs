@@ -89,6 +89,12 @@ export const DESCRIPTIVE_INFO_KEYS = ['Title', 'Author', 'Subject', 'Keywords'];
  */
 export const YEARS_PLACEHOLDER = '{years}';
 
+/**
+ * Placeholder of the summary of the CV that its generation replaces with the sentence of the home
+ * page on the jobs that interest the author, so that the CV and the site never say two things.
+ */
+export const INTEREST_PLACEHOLDER = '{interest}';
+
 /** Prefix of the URL of an email address. */
 export const MAILTO_PREFIX = 'mailto:';
 

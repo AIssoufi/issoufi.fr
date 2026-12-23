@@ -70,3 +70,33 @@ export const describeSmallTexts = ({
     .map(({ text, fontSizePx }) => `${fontSizePx}px: ${text}`);
   return [...new Set(descriptions)];
 };
+
+/**
+ * Enlarges the texts of an element and of its content, as a browser set to a larger text does: the
+ * font size and the line height of each element are multiplied, and nothing else. The site sets
+ * its sizes in pixels, so a larger font size on `html` would change nothing. Runs in the browser,
+ * passed to `locator.evaluate`, so it uses nothing from outside its own body.
+ *
+ * @param root - Element whose texts are enlarged, such as `body`.
+ * @param scale - Factor of the sizes, such as 2 for a text at 200 %.
+ *
+ * @example
+ * await page.locator('body').evaluate(enlargeTexts, 2);
+ */
+export const enlargeTexts = (root: HTMLElement, scale: number): void => {
+  const elements = [root, ...root.querySelectorAll<HTMLElement>('*')];
+  // All the sizes are read before the first change, which the elements inside would inherit
+  const sizes = elements.map(element => {
+    const { fontSize, lineHeight } = getComputedStyle(element);
+    return {
+      element,
+      fontSizePx: Number.parseFloat(fontSize),
+      lineHeightPx: Number.parseFloat(lineHeight),
+    };
+  });
+  for (const { element, fontSizePx, lineHeightPx } of sizes) {
+    element.style.fontSize = `${fontSizePx * scale}px`;
+    // A line height of `normal` follows the font size by itself
+    if (!Number.isNaN(lineHeightPx)) element.style.lineHeight = `${lineHeightPx * scale}px`;
+  }
+};

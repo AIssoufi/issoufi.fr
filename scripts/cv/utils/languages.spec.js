@@ -1,3 +1,4 @@
+import { removeTranslationTags } from '../../../src/utils/strings.ts';
 import { CV_SOURCES } from '../testUtils.js';
 import { buildCvContents } from './languages.mjs';
 
@@ -19,11 +20,32 @@ describe('buildCvContents', () => {
     expect(english.spokenLanguages.title).toBe('Languages');
   });
 
+  it('names the job of the home page, whatever the case, in the title, the subject and the profile', async () => {
+    const contents = await buildCvContents(CV_SOURCES);
+
+    contents.forEach(({ language, jobTitle, subject, profile }) => {
+      const { title } = CV_SOURCES.translations[language].identity;
+      const siteJobTitle = removeTranslationTags(title).toLowerCase();
+
+      expect(jobTitle.toLowerCase()).toBe(siteJobTitle);
+      expect(subject.toLowerCase()).toContain(siteJobTitle);
+      expect(profile.paragraphs[0].toLowerCase()).toContain(siteJobTitle);
+    });
+  });
+
+  it('writes the sentence of the home page on the jobs that interest him, last in the profile', async () => {
+    const contents = await buildCvContents(CV_SOURCES);
+
+    contents.forEach(({ language, profile }) =>
+      expect(profile.paragraphs.at(-1)).toBe(CV_SOURCES.translations[language].identity.interest),
+    );
+  });
+
   it('writes the years of experience in words, in the language of each CV', async () => {
     const [french, english] = await buildCvContents({ ...CV_SOURCES, years: 8 });
 
-    expect(french.profile.paragraphs[0]).toContain('avec huit ans d’expérience.');
-    expect(english.profile.paragraphs[0]).toContain('with eight years of experience.');
+    expect(french.profile.paragraphs[0]).toContain('avec huit ans d’expérience,');
+    expect(english.profile.paragraphs[0]).toContain('with eight years of experience,');
   });
 
   it('leaves out of each CV the companies that the Experiences page shows alone', async () => {

@@ -240,11 +240,12 @@ const buildProfiles = ({ siteUrl, siteDomain, linkedInUrl }) => {
  */
 
 /**
- * Gathers everything the CV of one language writes: the name and the technologies of the
- * home page, the contact details and the links to the site and the LinkedIn profile of its owner,
- * the experiences of the Experiences page, and the job title, the profile, the skills, the
- * education and the spoken languages of the data of the CV, which the site does not show, with
- * the subject and the keywords that its document information gives.
+ * Gathers everything the CV of one language writes: from the home page, the name, the
+ * technologies and the sentence on the jobs that interest its owner; the contact details and the
+ * links to the site and to the LinkedIn profile of its owner; the experiences of the Experiences
+ * page; and the job title, the profile, the skills, the education and the spoken languages of the
+ * data of the CV, which the site does not show, with the subject and the keywords that its
+ * document information gives.
  * @param {BuildCvContentParams} params
  * @returns {CvContent} The content, with empty texts where the data or a translation lacks one.
  * @example
@@ -264,7 +265,7 @@ export const buildCvContent = ({
   const texts = isEntry(cvData?.languages?.[language]) ? cvData.languages[language] : {};
   const contact = isEntry(cvData?.contact) ? cvData.contact : {};
   const documentName = translate('cv.documentName');
-  // The CV gives its own job title, more senior than the one of the home page
+  // The words of the job title of the home page, in the title case of a CV, which a spec checks
   const jobTitle = toText(texts.jobTitle);
   const labelSeparator = toText(texts.labelSeparator);
 
@@ -280,7 +281,7 @@ export const buildCvContent = ({
     stack: homeTexts.stack,
     contacts: buildContacts({ contact, texts }),
     profiles: buildProfiles({ siteUrl, siteDomain: homeTexts.site, linkedInUrl }),
-    profile: buildProfile({ texts, years }),
+    profile: buildProfile({ texts, years, interest: translate('identity.interest') }),
     experiences: {
       title: translate('exp.pageTitle'),
       items: buildExperiences({ translate, experiences, labelSeparator }),

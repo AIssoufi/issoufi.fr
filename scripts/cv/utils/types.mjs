@@ -55,8 +55,8 @@
  * The profile that opens the CV.
  * @typedef {object} CvProfile
  * @property {string} title - Title of the section, e.g. "Profil".
- * @property {string[]} paragraphs - Role, scope, practice and skills of the author, one short
- * paragraph each, the years of experience written in words.
+ * @property {string[]} paragraphs - Role, jobs that interest the author, scope, practice and
+ * skills, one short paragraph each, the years of experience written in words.
  */
 
 /**
@@ -105,8 +105,8 @@
  * @property {string} conjunction - What joins the last two items of a list written as a
  * sentence, with its spaces, e.g. " et ".
  * @property {string} name - Name of the site's author.
- * @property {string} jobTitle - Job title, from the data of the CV: more senior than the one of
- * the home page.
+ * @property {string} jobTitle - Job title, from the data of the CV: the words of the one of the
+ * home page, in title case.
  * @property {string[]} stack - Technologies under the job title of the home page, in order,
  * which the CV writes after the job title on its line, as a sentence joined with the
  * conjunction. The CV leaves out the line under them, which lists the kinds of projects of a
