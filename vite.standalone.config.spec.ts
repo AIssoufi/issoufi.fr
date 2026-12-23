@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { basename, extname, resolve } from 'node:path';
 import { build, normalizePath, type Plugin, type Rolldown } from 'vite';
 
@@ -14,6 +15,7 @@ import {
   HASH_ROUTER_MODULE,
   OPTIONAL_ESCAPE_PATTERN,
   QUOTE_PATTERN,
+  STANDALONE_LICENSE_FILE_NAME,
   STANDALONE_PAGE_FILE_NAME,
   STANDALONE_README_FILE_NAME,
 } from './vite/standalone/constants.ts';
@@ -284,5 +286,22 @@ describe('standalone build', () => {
 
   it('tells how to open it in a README.txt', () => {
     expect(getSource(STANDALONE_README_FILE_NAME)).toContain('index.html');
+  });
+
+  it('holds the license of the repository, unchanged', () => {
+    const license = readFileSync(resolve('LICENSE.md'), 'utf8');
+
+    expect(license).toContain('PolyForm Strict License 1.0.0');
+    expect(getSource(STANDALONE_LICENSE_FILE_NAME)).toBe(license);
+  });
+
+  it.each([
+    { language: 'French', summary: 'dans un but non commercial', link: 'voir LICENSE.md' },
+    { language: 'English', summary: 'for a noncommercial purpose', link: 'see LICENSE.md' },
+  ])('sums up the license in $language in the README.txt', ({ summary, link }) => {
+    const readme = getSource(STANDALONE_README_FILE_NAME);
+
+    expect(readme).toContain(summary);
+    expect(readme).toContain(link);
   });
 });
