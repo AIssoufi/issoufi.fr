@@ -1,7 +1,7 @@
 import { MAIN_CONTENT_ID } from '../src/constants/landmarks.ts';
 import type { Language, Translations } from '../src/i18n/types.ts';
 import { theme } from '../src/theme/theme.ts';
-import { NOT_FOUND_FOLDER, type Page } from '../src/utils/pages.ts';
+import { LEGAL_PAGE, NOT_FOUND_FOLDER, type Page } from '../src/utils/pages.ts';
 
 /**
  * Screen widths, in pixels, at which the browser tests open the pages, and every page must fit
@@ -63,7 +63,7 @@ export const ERROR_PAGE_SCREENS = [
 export const MAX_ERROR_MESSAGE_CENTER_OFFSET_RATIO = 0.1;
 
 /**
- * Chunk of the not found page, the only page loaded on its first visit, which the test of the
+ * Chunk of the not found page, loaded on its first visit, which the test of the
  * unexpected error keeps from loading, so the page fails to load (see `getChunkName`,
  * `vite/utils/chunks.ts`).
  */
@@ -83,10 +83,16 @@ export const PAGE_SELECTOR = '[data-testid="app"] main';
 export const ERROR_MESSAGE_SELECTOR = `${PAGE_SELECTOR} > section`;
 
 /**
- * Route of the home page, the only page of the site in each language, which holds every section.
+ * Route of the home page of the default language, which holds every section.
  * Typed by `PAGES` (`src/utils/pages.ts`), so the type-check fails when the route changes there.
  */
 export const HOME_ROUTE: Page['path'] = '/';
+
+/** Screens on which the tests follow the links to and from the legal page: phone and desktop. */
+export const LEGAL_PAGE_SCREENS: readonly { width: number; height: number }[] = [
+  { width: 320, height: 640 },
+  { width: 1440, height: 900 },
+];
 
 /** Fragment of the projects section, at which the tests open the home page of a language. */
 export const SECTION_FRAGMENT = '#projects';
@@ -100,12 +106,14 @@ export const LOCATION_HEADER = 'location';
 /**
  * Paths that name a page by another path than its canonical one, with the location to which
  * Cloudflare Pages and `pnpm preview` redirect them: the home page of a language with a trailing
- * slash and without its `.html`, and the query of the request kept.
+ * slash, the legal page without one, both without their `.html`, and the query of the request kept.
  */
 export const REDIRECTED_ROUTES: readonly { path: string; location: string }[] = [
   { path: '/index.html', location: '/' },
   { path: '/en', location: '/en/' },
   { path: '/en/index.html?a=1', location: '/en/?a=1' },
+  { path: '/mentions-legales/', location: '/mentions-legales' },
+  { path: '/en/mentions-legales.html', location: '/en/mentions-legales' },
 ];
 
 /** HTTP status of the redirects of the former pages to their section (`public/_redirects`). */
@@ -578,6 +586,7 @@ export const VISUAL_CLOCK_TIME = '2026-10-15T12:00:00Z';
  */
 export const PAGE_HEADINGS: Record<string, (translations: Translations) => string> = {
   Home: ({ home }) => home.heading,
+  [LEGAL_PAGE.folder]: ({ legal }) => legal.title,
   [NOT_FOUND_FOLDER]: ({ errors }) => errors.notFound.title,
 };
 

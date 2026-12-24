@@ -24,8 +24,7 @@ const parseScript = (script: string) =>
 const getPageNode = (data: StructuredData) => data['@graph'].slice(-1)[0] as WebPageNode;
 
 /**
- * A page other than the home page, as a later entry of `PAGES` would be: the site has none, and the
- * not found page has the texts of one.
+ * A page other than the home page, as the legal page is, with the texts of the not found page.
  */
 const OTHER_PAGE = {
   path: '/404',

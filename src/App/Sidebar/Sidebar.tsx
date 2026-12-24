@@ -27,7 +27,7 @@ interface SidebarProps {
  * beside it, so the toggle stays on screen. Below, it sits at the top of the page, and the menu
  * hides behind a burger button at the top right corner of the screen, beside the toggle. On the
  * home page, the menu marks the section on screen (see {@link useActiveSection}); elsewhere, it
- * marks none. Must be rendered inside a router.
+ * marks none, and the logo leads back to the home page. Must be rendered inside a router.
  *
  * Owns the open state of the menu below desktop, and closes it when one of its links is followed
  * and when the screen grows to the desktop layout, as when a tablet is rotated. The burger button
@@ -75,7 +75,10 @@ const Sidebar = ({ testId }: SidebarProps) => {
   return (
     <Wrapper data-testid={testId}>
       <div>
-        <SidebarIdentity besideLocation={<SidebarLangToggle />} />
+        <SidebarIdentity
+          besideLocation={<SidebarLangToggle />}
+          isLogoLink={!isHomePage}
+        />
         <div ref={controlsRef}>
           <BurgerMenu
             ref={burgerRef}

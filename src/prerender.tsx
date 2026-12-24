@@ -5,13 +5,15 @@ import { prerender } from 'react-dom/static';
 import App from './App/App.tsx';
 import i18n from './i18n/index.ts';
 import { getPathLanguage } from './i18n/utils.ts';
-import { type PrerenderPage, removeLeadingLinks } from './utils/prerender.ts';
+import { getPage, LEGAL_PAGE } from './utils/pages.ts';
+import { keepEmailLinks, type PrerenderPage, removeLeadingLinks } from './utils/prerender.ts';
 
 /**
  * Renders the app at a path, in the language of that path, to the HTML that the browser shows
  * before running any script: the header, the page and its lazily loaded parts, once loaded, and
- * the styles that they use. The build runs it in Node.js (`vite/prerender/`), one page after
- * another, since the language of i18next is shared.
+ * the styles that they use. The legal page, which must give the address of its publisher to every
+ * visitor, keeps it readable without JavaScript ({@link keepEmailLinks}). The build runs it in
+ * Node.js (`vite/prerender/`), one page after another, since the language of i18next is shared.
  *
  * @param path - Path of the page, such as `/en/projects`.
  * @returns The markup of the app and its styles.
@@ -40,10 +42,11 @@ export const prerenderPage: PrerenderPage = async path => {
         onError: error => void errors.push(error),
       },
     );
-    const html = await new Response(prelude).text();
+    const html = removeLeadingLinks(await new Response(prelude).text());
     if (errors.length > 0) throw errors[0];
 
-    return { html: removeLeadingLinks(html), styleTags: sheet.getStyleTags() };
+    const isLegalPage = getPage(path) === LEGAL_PAGE;
+    return { html: isLegalPage ? keepEmailLinks(html) : html, styleTags: sheet.getStyleTags() };
   } finally {
     sheet.seal();
   }
