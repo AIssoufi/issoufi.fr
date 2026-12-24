@@ -5,7 +5,7 @@
 
 ## Context
 
-`deploy-production.yml` releases the version of the day and merges `develop` into `main` every morning from 6:00 in Paris ([Deployment](../deployment.md#daily-release-and-deploy)). Until this decision, only its `schedule` crons started it in the morning.
+`deploy-production.yml` releases the version of the day and merges `develop` into `main` every morning from 6:00 in Paris ([Deployment](../deployment/daily-deploy.md)). Until this decision, only its `schedule` crons started it in the morning.
 
 GitHub states that the `schedule` event "can be delayed during periods of high loads of GitHub Actions workflow runs", that "high load times include the start of every hour", and that some queued jobs may then be dropped ([Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)).
 

@@ -44,7 +44,7 @@ export const HSTS_MAX_AGE_SECONDS = 31_536_000;
  * - `Content-Security-Policy`: the directives of {@link CONTENT_SECURITY_POLICY_DIRECTIVES};
  * - `Strict-Transport-Security`: HTTPS only, for this host alone: the mail names of the domain
  * serve no HTTPS, so its subdomains and the preload list wait for a decision of the site owner
- * (`docs/deployment.md`, HTTP headers);
+ * (`docs/deployment/hosting.md`, HTTP headers);
  * - `Permissions-Policy`: no camera, microphone nor location, which the site never uses. It names
  * no feature that a browser does not know, such as `browsing-topics`, which Chromium dropped and
  * reports in the console;

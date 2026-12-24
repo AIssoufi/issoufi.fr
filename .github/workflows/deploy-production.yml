@@ -122,7 +122,7 @@ jobs:
           HAS_DEPLOY_KEY: ${{ secrets.DEPLOY_KEY != '' }}
         run: |
           if [ "$HAS_DEPLOY_KEY" != "true" ]; then
-            echo "::error::The DEPLOY_KEY secret is not set: add a deploy key with write access to the repository, and its private key as the DEPLOY_KEY secret (see docs/deployment.md, Setup by the site owner)."
+            echo "::error::The DEPLOY_KEY secret is not set: add a deploy key with write access to the repository, and its private key as the DEPLOY_KEY secret (see docs/deployment/owner-setup.md)."
             exit 1
           fi
 

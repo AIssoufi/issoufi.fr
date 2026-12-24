@@ -20,8 +20,8 @@ const digestCommand = tag =>
 
 /** End of the messages that ask for a tag and its digest. */
 const fixFor = tag =>
-  `Write the tag ${tag} and the digest that this command prints (docs/testing.md, section ` +
-  `"In WebKit"): ${digestCommand(tag)}`;
+  `Write the tag ${tag} and the digest that this command prints ` +
+  `(docs/testing/webkit.md): ${digestCommand(tag)}`;
 
 describe('PLAYWRIGHT_IMAGE_PATTERN', () => {
   it('reads the images that start with PLAYWRIGHT_IMAGE_PREFIX, and those only', () => {
