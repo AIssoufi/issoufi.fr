@@ -16,6 +16,7 @@ const getTransformOptions = (id: string) => ({
   moduleType: 'ts' as const,
   rawId: id,
   attributes: {},
+  phase: 'evaluation' as const,
 });
 
 /** Hooks of the plugin as Vite calls them, outside of a build. */
