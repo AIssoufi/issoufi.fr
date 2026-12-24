@@ -2,8 +2,8 @@ name: Monthly rebuild
 
 on:
   schedule:
-    # The years of experience written in the HTML files at build time change every June 1st, the
-    # anniversary of CAREER_START_DATE (src/utils/career.ts)
+    # The years of experience written in the HTML files at build time change every 1 January
+    # (getYearsSince of src/utils/career.ts)
     - cron: '0 5 1 * *'
 
 permissions:

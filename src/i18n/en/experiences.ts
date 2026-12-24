@@ -20,7 +20,7 @@ export const enExperiences = {
     intro1: 'I am one of the members of the core team modernizing the ',
     introStrong: 'Sophia GO',
     intro2:
-      " platform, Sewan's white-label B2B SaaS for telecom operators and resellers. My main missions:",
+      ' platform, a white-label B2B SaaS for telecom operators and resellers. My main missions:',
     b1: 'Set up (architecture) and maintain the shared application foundation that several teams use for various business topics',
     b2: 'Deliver product features end to end, from the GraphQL API to the React screens: e-invoicing (France, Belgium and Spain), permissions, time-based pricing',
     b3: "Evolve the GraphQL API (Node.js, Apollo Server) that connects our applications to Sewan's back-end services: schema design, resolvers, permissions and tests",
@@ -41,7 +41,7 @@ export const enExperiences = {
     b3: 'React screens built from the product mockups',
   },
   supralog: {
-    title: 'Fullstack Apprentice Developer (NestJS, Google Cloud Platform, React)',
+    title: 'Fullstack Developer (NestJS, Google Cloud Platform, React)',
     name: 'Supralog',
     contract: 'Apprenticeship',
     city: 'Antibes\u00a0(06)',

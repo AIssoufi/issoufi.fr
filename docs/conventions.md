@@ -31,6 +31,7 @@ The agents read these rules, one line each, in [`CLAUDE.md`](../CLAUDE.md) when 
 - A relative import names its file with its extension (`./utils.ts`, `./List/index.ts`): Node.js loads the Vite configs as they are, and resolves no other path. ESLint refuses one without it.
 - Props are optional, and a missing one never crashes.
 - A meaningful number is a named constant with its unit. A computation is a pure helper, an effect a hook, each with its tests.
+- The site has no layers (`domain/`, `application/`, `infra/`) on purpose: it is small and calls no provider ([0034](decisions/0034-leaving-each-provider.md)), so its rules are pure helpers in `utils.ts` files, apart from the display.
 - The constants of the CI scripts live in `scripts/ci/constants/`, one module per topic (`build.mjs`, `schedule.mjs`, `workflow-runs.mjs`, `yaml.mjs`…), and their helpers in `scripts/ci/utils/`.
   Those of the Vite configs live in `vite/constants/` (`headers.ts`, `chunks.ts`, `ports.ts`…), and their helpers in `vite/utils/`; a part of the build with a folder of its own keeps its constants there (`vite/preview/constants.ts`).
   A new constant goes into the module of its topic, or into a new module when none fits: no module mixes topics or grows past about 200 lines, which the `modules.spec` of each folder checks.

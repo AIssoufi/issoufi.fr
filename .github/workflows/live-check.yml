@@ -49,13 +49,13 @@ jobs:
         if: steps.deployed.outputs.online == 'true'
       - if: steps.deployed.outputs.online == 'true'
         run: pnpm build
-      # The web manifests state the years of experience, which change at midnight UTC on June 1
-      # (CAREER_START_DATE of src/utils/career.ts), hours before rebuild.yml or the morning
-      # deployment puts them online: this build would differ from production until then. The smoke
-      # test only checks the files that dist/ holds
-      - name: Leave out the web manifests on June 1
+      # The web manifests state the years of experience, which change at midnight UTC on 1 January
+      # (getYearsSince of src/utils/career.ts), hours before rebuild.yml or the morning deployment
+      # puts them online: this build would differ from production until then. The smoke test only
+      # checks the files that dist/ holds
+      - name: Leave out the web manifests on 1 January
         if: steps.deployed.outputs.online == 'true'
-        run: if [ "$(date -u +%m-%d)" = 06-01 ]; then find dist -name manifest.webmanifest -delete; fi
+        run: if [ "$(date -u +%m-%d)" = 01-01 ]; then find dist -name manifest.webmanifest -delete; fi
       - name: Smoke-test the production site
         if: steps.deployed.outputs.online == 'true'
         run: node scripts/ci/smoke-test.mjs || { sleep "$RETRY_DELAY_SECONDS"; node scripts/ci/smoke-test.mjs; }

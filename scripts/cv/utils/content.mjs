@@ -183,10 +183,9 @@ const buildDegrees = education =>
  */
 
 /**
- * Lists the contact details of the header: email, phone and city, each with its icon.
+ * Lists the contact details of the header: email and city, each with its icon.
  * @param {BuildContactsParams} params
- * @returns {CvLink[]} The details whose text is filled, in that order, the email address and the
- * phone number as links.
+ * @returns {CvLink[]} The details whose text is filled, in that order, the email address as a link.
  */
 const buildContacts = ({ contact, texts }) => {
   const email = toText(contact.email);
@@ -195,7 +194,6 @@ const buildContacts = ({ contact, texts }) => {
   /** @type {CvLink[]} */
   const contacts = [
     { text: email, url: isEmailAddress ? `${MAILTO_PREFIX}${email}` : '', icon: 'email' },
-    { text: toText(texts.phone), url: toLinkUrl(contact.phoneUrl), icon: 'phone' },
     { text: toText(texts.location), url: '', icon: 'location' },
   ];
   return contacts.filter(({ text }) => isFilled(text));
@@ -237,8 +235,6 @@ const buildProfiles = ({ siteUrl, siteDomain, linkedInUrl }) => {
  * `src/pages/Home/Experiences/.data/experiences.json`.
  * @property {string} siteUrl - URL of the home page of the site in that language.
  * @property {unknown} linkedInUrl - LinkedIn profile of the site owner.
- * @property {number} years - Years of experience of the author, from `getYearsOfExperience`
- * (`src/utils/career.ts`), which the profile writes.
  */
 
 /**
@@ -261,12 +257,11 @@ export const buildCvContent = ({
   experiences,
   siteUrl,
   linkedInUrl,
-  years,
 }) => {
   const texts = isEntry(cvData?.languages?.[language]) ? cvData.languages[language] : {};
   const contact = isEntry(cvData?.contact) ? cvData.contact : {};
   const documentName = translate('cv.documentName');
-  // The CV gives its own job title, more senior than the one of the home page
+  // The words of the job title of the home page, in the title case of a CV, which a spec checks
   const jobTitle = toText(texts.jobTitle);
   const labelSeparator = toText(texts.labelSeparator);
 
@@ -282,7 +277,7 @@ export const buildCvContent = ({
     stack: homeTexts.stack,
     contacts: buildContacts({ contact, texts }),
     profiles: buildProfiles({ siteUrl, siteDomain: homeTexts.site, linkedInUrl }),
-    profile: buildProfile({ texts, years }),
+    profile: buildProfile(texts),
     experiences: {
       title: translate('exp.pageTitle'),
       items: buildExperiences({ translate, experiences, labelSeparator }),

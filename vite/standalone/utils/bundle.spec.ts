@@ -36,6 +36,7 @@ describe('isServerOnlyFile', () => {
 
   it.each([
     'README.txt',
+    'LICENSE.md',
     'home.webp',
     'assets/index-1a2b3c.js',
     'index.htm',

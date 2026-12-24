@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.27.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.26.1...v1.27.0) (2026-12-24)
+
+
+### Features
+
+* name the senior fullstack job in the page titles, the link previews and the CVs ([#721](https://github.com/AIssoufi/issoufi.fr/issues/721)) ([212e1ea](https://github.com/AIssoufi/issoufi.fr/commit/212e1ea0684b6a4441811751168e35948d06fc1f))
+
+
+### Bug Fixes
+
+* keep only the contact details that the owner makes public on the CVs ([4281b44](https://github.com/AIssoufi/issoufi.fr/commit/4281b44f18fe1deb99abc9263764741519e5d678))
+* keep the buttons and the current job badge on the screen when the text is larger ([212e1ea](https://github.com/AIssoufi/issoufi.fr/commit/212e1ea0684b6a4441811751168e35948d06fc1f))
+* open the CVs with the core team at Sewan Groupe, without the years of experience ([d069f6a](https://github.com/AIssoufi/issoufi.fr/commit/d069f6ae6c61ddc8331a87e13a69cdf7c587ec6f))
+* **projects:** say that the chess game plays against the computer ([8fdc709](https://github.com/AIssoufi/issoufi.fr/commit/8fdc709c4bfbee8c9c56315494a45bd5704bffe3))
+* write the same job title at Supralog on the CVs as on the site ([212e1ea](https://github.com/AIssoufi/issoufi.fr/commit/212e1ea0684b6a4441811751168e35948d06fc1f))
+
+
+### Documentation
+
+* record how to leave each outside provider ([de8ce64](https://github.com/AIssoufi/issoufi.fr/commit/de8ce64d2e037b3af961682c1e080370d383f5d5))
+* shorten the split documents ([cda4eac](https://github.com/AIssoufi/issoufi.fr/commit/cda4eac21578b2efcfa80aa7438837063c024c68))
+* split the four long documents by question ([f8c8b9d](https://github.com/AIssoufi/issoufi.fr/commit/f8c8b9d48131254233d380fd8f463ea5f7c72a06))
+
 ## [1.26.1](https://github.com/AIssoufi/issoufi.fr/compare/v1.26.0...v1.26.1) (2026-12-23)
 
 

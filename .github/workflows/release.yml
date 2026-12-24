@@ -55,7 +55,7 @@ jobs:
       # first call waits, then runs once more with the same inputs, and the job fails only when
       # both fail: release-please picks up where the first call stopped, without releasing twice.
       - name: Run release-please
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         id: release
         continue-on-error: true
         with:
@@ -69,7 +69,7 @@ jobs:
           RETRY_DELAY_SECONDS: 30
         run: sleep "$RETRY_DELAY_SECONDS"
       - name: Run release-please again
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         id: release-retry
         if: steps.release.outcome == 'failure'
         with:

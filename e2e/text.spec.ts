@@ -1,4 +1,4 @@
-import { describeSmallTexts, listDrawnTexts } from './text.ts';
+import { describeSmallTexts, enlargeTexts, listDrawnTexts } from './text.ts';
 
 /** Makes each element in the list visible to `checkVisibility`, which jsdom does not implement. */
 const stubVisibility = (visibility: Map<Element, boolean>) => {
@@ -114,5 +114,46 @@ describe('describeSmallTexts', () => {
     ['texts that are not an array', { texts: 'Accueil', minFontSizePx: 12 }],
   ])('describes nothing with %s', (_case, params) => {
     expect(describeSmallTexts(params as never)).toEqual([]);
+  });
+});
+
+describe('enlargeTexts', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  /** Renders a block with a text inside it, then gives both. */
+  const renderBlock = (html: string) => {
+    document.body.innerHTML = html;
+    const block = document.body.firstElementChild as HTMLElement;
+    return { block, text: block.firstElementChild as HTMLElement };
+  };
+
+  it('multiplies the font size and the line height of the element and of its content', () => {
+    const { block, text } = renderBlock(
+      '<div style="font-size: 16px; line-height: 24px"><p style="font-size: 12px; line-height: 18px">Fanal</p></div>',
+    );
+
+    enlargeTexts(block, 2);
+
+    expect(block).toHaveStyle({ fontSize: '32px', lineHeight: '48px' });
+    expect(text).toHaveStyle({ fontSize: '24px', lineHeight: '36px' });
+  });
+
+  it('enlarges once a text that takes the size of its parent', () => {
+    const { block, text } = renderBlock('<div style="font-size: 16px"><p>Fanal</p></div>');
+
+    enlargeTexts(block, 2);
+
+    expect(text).toHaveStyle({ fontSize: '32px' });
+  });
+
+  it('leaves a normal line height as it is, since it follows the font size', () => {
+    const { block } = renderBlock('<div style="font-size: 16px; line-height: normal"></div>');
+
+    enlargeTexts(block, 2);
+
+    expect(block.style.fontSize).toBe('32px');
+    expect(block.style.lineHeight).toBe('normal');
   });
 });

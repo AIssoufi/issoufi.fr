@@ -1,3 +1,4 @@
+import { removeTranslationTags } from '../../../src/utils/strings.ts';
 import { CV_SOURCES } from '../testUtils.js';
 import { buildCvContents } from './languages.mjs';
 
@@ -19,11 +20,45 @@ describe('buildCvContents', () => {
     expect(english.spokenLanguages.title).toBe('Languages');
   });
 
-  it('writes the years of experience in words, in the language of each CV', async () => {
-    const [french, english] = await buildCvContents({ ...CV_SOURCES, years: 8 });
+  it('names the job of the home page, whatever the case, in the title and the subject', async () => {
+    const contents = await buildCvContents(CV_SOURCES);
 
-    expect(french.profile.paragraphs[0]).toContain('avec huit ans d’expérience.');
-    expect(english.profile.paragraphs[0]).toContain('with eight years of experience.');
+    contents.forEach(({ language, jobTitle, subject }) => {
+      const { title } = CV_SOURCES.translations[language].identity;
+      const siteJobTitle = removeTranslationTags(title).toLowerCase();
+
+      expect(jobTitle.toLowerCase()).toBe(siteJobTitle);
+      expect(subject.toLowerCase()).toContain(siteJobTitle);
+    });
+  });
+
+  it('starts the title of each job with the one of the home page, whatever the case', async () => {
+    const contents = await buildCvContents(CV_SOURCES);
+    const shownCompanies = CV_SOURCES.experiences.experiences.filter(
+      ({ cvHidden }) => cvHidden !== true,
+    );
+
+    contents.forEach(({ language, experiences }) => {
+      const { jobs } = CV_SOURCES.translations[language].experiences;
+
+      shownCompanies.forEach(({ id }, index) => {
+        const [{ title }] = experiences.items[index].roles;
+        const [jobTitle] = title.split(' (');
+
+        expect(jobTitle.toLowerCase()).toBe(jobs[id].title.toLowerCase());
+      });
+    });
+  });
+
+  // The site owner decided it: the profile starts with his team, and gives no length of experience
+  it('opens the profile of each CV with the core team, without a length of experience', async () => {
+    const [french, english] = await buildCvContents(CV_SOURCES);
+
+    expect(french.profile.paragraphs[0]).toMatch(/^Au sein de l’équipe core chez Sewan Groupe, /);
+    expect(english.profile.paragraphs[0]).toMatch(/^In the core team at Sewan Groupe, /);
+    [french, english].forEach(({ profile }) => {
+      expect(profile.paragraphs.join(' ')).not.toMatch(/\b(ans|years|expérience|experience)\b/i);
+    });
   });
 
   it('leaves out of each CV the companies that the Experiences page shows alone', async () => {

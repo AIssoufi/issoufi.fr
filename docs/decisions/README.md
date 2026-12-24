@@ -5,7 +5,7 @@ One Architecture Decision Record (ADR) per change of tool or of architecture: wh
 ## When an ADR is due
 
 - **Due**: a change of tool or of architecture, such as a framework, a build tool, a test runner, a package manager, a language, a host, or the way the site is rendered, deployed or released. A major version update of such a tool is a migration, so it is due too, as for [TypeScript 6](0017-typescript-6.md) and [pnpm 12](0018-pnpm-12.md).
-- **Also due**: the license of the repository. It is no tool, so its record has no step in `docs/evolution.md`.
+- **Also due**: the license of the repository, and how to leave each outside provider. Neither changes a tool, so their records have no step in `docs/evolution.md`.
 - **Not due**: a minor or patch version update of a tool already used, a library for one feature, or a choice inside the code (a helper, a component, a test).
 - The pull request that makes the change writes its ADR, with the next free number, and its step of [`docs/evolution.md`](../evolution.md), with a "Measured on YYYY-MM-DD." line before its table.
 - Its ticket measures the figures that the change moves before the first commit, on the base of the branch, then again on the final state, with the same command on the same machine.
@@ -76,3 +76,4 @@ An ADR is not rewritten later: a new decision supersedes it, and the old one get
 | [0031](0031-pnpm-switches-to-pinned-version.md)             | 2026-12-08 | Let pnpm switch to its pinned version                           |
 | [0032](0032-typescript-7.md)                                | 2026-12-16 | Type-check with TypeScript 7                                    |
 | [0033](0033-polyform-strict-license.md)                     | 2026-12-23 | License the code under PolyForm Strict                          |
+| [0034](0034-leaving-each-provider.md)                       | 2026-12-24 | Keep the providers, and record how to leave each one            |

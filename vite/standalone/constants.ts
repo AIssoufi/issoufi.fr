@@ -16,6 +16,12 @@ export const STANDALONE_README_FILE_NAME = 'README.txt';
 /** Source of {@link STANDALONE_README_FILE_NAME}, from the root of the project. */
 export const STANDALONE_README_SOURCE = 'vite/standalone/README.txt';
 
+/**
+ * License of the code, at the root of the project and, under the same name, at the root of the
+ * standalone build, which travels without the repository.
+ */
+export const STANDALONE_LICENSE_FILE_NAME = 'LICENSE.md';
+
 /** Module of the router that the app imports. */
 export const ROUTER_MODULE = 'react-router';
 

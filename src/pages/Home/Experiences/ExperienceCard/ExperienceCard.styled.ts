@@ -60,9 +60,11 @@ export const Card = styled.li<CardProps>`
   ${({ $isFolded }) => $isFolded && foldedCard}
 `;
 
-/* The period on the left and the badge of the current job on the right, above the title */
+/* The period on the left and the badge of the current job on the right, above the title. The badge
+   goes under the period when a larger text leaves it no room */
 export const Meta = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: ${th.space(12)};

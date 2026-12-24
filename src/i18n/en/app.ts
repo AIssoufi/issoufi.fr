@@ -4,22 +4,22 @@ import type { AppTranslations } from '../types.ts';
 export const enApp = {
   meta: {
     home: {
-      title: 'Issoufi ADAM - Fullstack Developer',
+      title: 'Issoufi ADAM - Senior Fullstack Developer',
       description:
-        'Fullstack Node.js, TypeScript and React developer with {{years}} years of experience.',
+        'Senior fullstack developer (Node.js, TypeScript, React) with {{years}} years of experience.',
     },
     notFound: {
       title: 'Page not found - Issoufi ADAM',
       description: 'This page does not exist.',
     },
-    ogImageAlt: 'Issoufi ADAM, fullstack Node.js, TypeScript and React developer',
+    ogImageAlt: 'Issoufi ADAM, senior fullstack developer (Node.js, TypeScript, React)',
     siteName: 'Issoufi ADAM',
     ownerName: 'Issoufi ADAM',
     webApp: {
-      name: 'Issoufi ADAM - Fullstack Developer',
+      name: 'Issoufi ADAM - Senior Fullstack Developer',
       shortName: 'Issoufi ADAM',
       description:
-        'Fullstack Node.js, TypeScript and React developer with {{years}} years of experience.',
+        'Senior fullstack developer (Node.js, TypeScript, React) with {{years}} years of experience.',
     },
   },
   errors: {
@@ -161,7 +161,7 @@ export const enApp = {
       fanal:
         'A post scheduler for Facebook, LinkedIn, YouTube, TikTok and X: calendar, team roles, review before publishing and statistics.',
       chess:
-        'Two-player chess in the browser, with every rule (castling, en passant, promotion, stalemate and draws) and the move list in algebraic notation.',
+        'Chess against the computer on eight levels, or two players on one screen, with every rule: castling, en passant, promotion, stalemate and draws.',
       connectFour:
         'Connect Four online with a friend through a link or a code, against the computer on three levels, or two players on one screen. Fully playable with the keyboard.',
       audioPlugins:

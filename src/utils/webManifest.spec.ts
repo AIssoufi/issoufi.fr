@@ -95,9 +95,10 @@ describe('renderWebManifest', () => {
       id: '/',
       lang: 'fr',
       dir: 'ltr',
-      name: 'Issoufi ADAM - Développeur Fullstack',
+      name: 'Issoufi ADAM - Développeur Fullstack Senior',
       short_name: 'Issoufi ADAM',
-      description: 'Développeur fullstack Node.js, TypeScript et React avec 8 ans d’expérience.',
+      description:
+        'Développeur fullstack senior (Node.js, TypeScript, React) avec 8 ans d’expérience.',
       start_url: '/',
       scope: '/',
       display: 'standalone',
@@ -120,9 +121,10 @@ describe('renderWebManifest', () => {
     expect(readManifest({ language: 'en', years: 9 })).toMatchObject({
       lang: 'en',
       dir: 'ltr',
-      name: 'Issoufi ADAM - Fullstack Developer',
+      name: 'Issoufi ADAM - Senior Fullstack Developer',
       short_name: 'Issoufi ADAM',
-      description: 'Fullstack Node.js, TypeScript and React developer with 9 years of experience.',
+      description:
+        'Senior fullstack developer (Node.js, TypeScript, React) with 9 years of experience.',
       start_url: '/en/',
     });
   });

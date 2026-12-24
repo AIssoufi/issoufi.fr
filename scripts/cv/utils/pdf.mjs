@@ -2,7 +2,12 @@
 import { getDocument, OPS, VerbosityLevel } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import { EM_DASH, QUOTED_TEXT_LENGTH, WHITESPACE_PATTERN } from '../constants.mjs';
-import { FONT_SUBSET_PREFIX_PATTERN, PDF_DATE_PATTERN, TYPE3_FONT_TYPE } from './constants.mjs';
+import {
+  FONT_SUBSET_PREFIX_PATTERN,
+  LINE_BREAK_IN_WORD_PATTERN,
+  PDF_DATE_PATTERN,
+  TYPE3_FONT_TYPE,
+} from './constants.mjs';
 
 /**
  * A font of a PDF, as pdf.js reads it.
@@ -153,6 +158,36 @@ const findTextsOutOfOrder = ({ searchableText, texts }) => {
 };
 
 /**
+ * Parameters of {@link findCutWords}.
+ * @typedef {object} FindCutWordsParams
+ * @property {string[]} pages - Text of each page of the PDF, line by line, as a reader copies it.
+ * @property {string[]} texts - Texts the PDF must hold.
+ */
+
+/**
+ * Lists the words that the PDF holds with a space among their letters, as when Chromium spreads
+ * the letters of a title too far apart: a recruiting tool then finds neither the section nor the
+ * keyword. A line may still end after a hyphen or a slash of a word. A missing word belongs to a
+ * missing text, which {@link findPdfProblems} reports apart.
+ * @param {FindCutWordsParams} params
+ * @returns {string[]} One sentence per word, each one once.
+ */
+const findCutWords = ({ pages, texts }) => {
+  const pdfText = pages.join('\n');
+  const readableText = pdfText
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(LINE_BREAK_IN_WORD_PATTERN, '');
+  const searchableText = toSearchableText(pdfText);
+  const words = new Set(texts.flatMap(text => text.normalize('NFKC').split(WHITESPACE_PATTERN)));
+  /** @param {string} word */
+  const isCut = word =>
+    !readableText.includes(word.toLowerCase()) && searchableText.includes(word.toLowerCase());
+
+  return [...words].filter(isCut).map(word => `the word "${word}" is cut by spaces`);
+};
+
+/**
  * Parameters of {@link findPdfProblems}.
  * @typedef {object} FindPdfProblemsParams
  * @property {PdfSummary} pdf - What the PDF holds, from {@link readPdf}.
@@ -161,7 +196,7 @@ const findTextsOutOfOrder = ({ searchableText, texts }) => {
  * @property {number} maxPages - Most pages allowed.
  * @property {string[]} texts - Texts the PDF must hold, in the order of the page, from
  * `listCvTexts`.
- * @property {string[]} links - URLs the PDF must link to, from `listCvLinks`.
+ * @property {string[]} links - URLs the PDF must link to, and no other, from `listCvLinks`.
  * @property {string} fontFamily - Family of every font of the PDF, e.g. `Montserrat`: another one
  * means that the browser drew some characters in a fallback font.
  * @property {Record<string, string>} info - Texts the document information must hold, by their
@@ -171,8 +206,9 @@ const findTextsOutOfOrder = ({ searchableText, texts }) => {
 /**
  * Lists what is wrong with a generated CV: too heavy or too long, a Type 3 font, whose text
  * Preview and Safari can neither select nor search, a font other than the one of the site, an em
- * dash in its text, a text or a link of the site that the PDF lacks, a text that it reads out of
- * the order of the page, or document information other than the CV says.
+ * dash in its text, a text or a link of the site that the PDF lacks, a link that the CV does not
+ * list, a text that it reads out of the order of the page, a word that it cuts with spaces, or
+ * document information other than the CV says.
  * @param {FindPdfProblemsParams} params
  * @returns {string[]} One sentence per problem, none when the PDF is right.
  * @example
@@ -203,6 +239,8 @@ export const findPdfProblems = ({
   const isMissingText = text => !searchableText.includes(toSearchableText(text));
   /** @param {string} link */
   const isMissingLink = link => !pdf.links.includes(link);
+  /** @param {string} link */
+  const isUnlistedLink = link => !links.includes(link);
   /** @param {[string, string]} entry */
   const isOtherInfo = ([key, value]) => pdf.info[key] !== value;
 
@@ -219,7 +257,9 @@ export const findPdfProblems = ({
     ...(hasEmDash ? ['its text holds an em dash, which the site keeps out of its texts'] : []),
     ...texts.filter(isMissingText).map(text => `the text "${quote(text)}" is missing`),
     ...findTextsOutOfOrder({ searchableText, texts }),
+    ...findCutWords({ pages: pdf.pages, texts }),
     ...links.filter(isMissingLink).map(link => `the link ${link} is missing`),
+    ...pdf.links.filter(isUnlistedLink).map(link => `the link ${link} is not one of the CV`),
     ...Object.entries(info)
       .filter(isOtherInfo)
       .map(([key, value]) => `its ${key} is "${pdf.info[key] ?? ''}", not "${value}"`),

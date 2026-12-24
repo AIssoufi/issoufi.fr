@@ -1,18 +1,17 @@
 import { toLinkText, toLinkUrl } from './links.mjs';
 
 describe('toLinkUrl', () => {
-  it.each([
-    'https://issoufi.fr/en/',
-    'http://localhost:4173',
-    'mailto:adam@example.com',
-    'tel:+33600000000',
-  ])('keeps %s', url => {
-    expect(toLinkUrl(url)).toBe(url);
-  });
+  it.each(['https://issoufi.fr/en/', 'http://localhost:4173', 'mailto:adam@example.com'])(
+    'keeps %s',
+    url => {
+      expect(toLinkUrl(url)).toBe(url);
+    },
+  );
 
   it.each([
     'javascript:alert(1)',
     'ftp://issoufi.fr',
+    'tel:+33600000000',
     'issoufi.fr',
     '',
     '   ',

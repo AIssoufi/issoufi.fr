@@ -71,8 +71,8 @@ describe('renderPageHtml', () => {
 
   it('fills the home page metadata with the years of experience', () => {
     expect(renderPageHtml({ template, page: home, years: 8 })).toBe(
-      '<title>Issoufi ADAM - Développeur Fullstack</title>' +
-        '<meta content="Développeur fullstack Node.js, TypeScript et React avec 8 ans d’expérience.">' +
+      '<title>Issoufi ADAM - Développeur Fullstack Senior</title>' +
+        '<meta content="Développeur fullstack senior (Node.js, TypeScript, React) avec 8 ans d’expérience.">' +
         '<link href="https://issoufi.fr/">',
     );
   });
@@ -97,7 +97,7 @@ describe('renderPageHtml', () => {
 
   it('leaves an unknown placeholder as it is', () => {
     expect(renderPageHtml({ template: '%PAGE_AUTHOR% %PAGE_TITLE%', page: home, years: 8 })).toBe(
-      '%PAGE_AUTHOR% Issoufi ADAM - Développeur Fullstack',
+      '%PAGE_AUTHOR% Issoufi ADAM - Développeur Fullstack Senior',
     );
   });
 });
@@ -114,9 +114,9 @@ describe('renderPageHtml in English', () => {
 
   it('fills the English metadata, language and locale', () => {
     expect(page).toContain('<html lang="en">');
-    expect(page).toContain('<title>Issoufi ADAM - Fullstack Developer</title>');
+    expect(page).toContain('<title>Issoufi ADAM - Senior Fullstack Developer</title>');
     expect(getMetaContent({ html: page, property: 'og:title' })).toBe(
-      'Issoufi ADAM - Fullstack Developer',
+      'Issoufi ADAM - Senior Fullstack Developer',
     );
     expect(getMetaContent({ html: page, property: 'og:locale' })).toBe('en_US');
     expect(getMetaContent({ html: page, property: 'og:image' })).toBe(
@@ -133,7 +133,7 @@ describe('renderPageHtml in English', () => {
   it('fills the years of experience in the English description', () => {
     expect(
       renderPageHtml({ template: '%PAGE_DESCRIPTION%', page: home, language: 'en', years: 9 }),
-    ).toBe('Fullstack Node.js, TypeScript and React developer with 9 years of experience.');
+    ).toBe('Senior fullstack developer (Node.js, TypeScript, React) with 9 years of experience.');
   });
 });
 
@@ -177,7 +177,7 @@ describe('links between the translations of a page', () => {
 
   it('adds no link to a template without a head', () => {
     expect(renderPageHtml({ template: '<p>%PAGE_TITLE%</p>', page: home, years: 8 })).toBe(
-      '<p>Issoufi ADAM - Développeur Fullstack</p>',
+      '<p>Issoufi ADAM - Développeur Fullstack Senior</p>',
     );
   });
 });
@@ -321,7 +321,7 @@ describe('Open Graph image of index.html', () => {
     const page = renderPageHtml({ template: html, page: home, years: 8 });
 
     expect(getMetaContent({ html: page, property: 'og:image:alt' })).toBe(
-      'Issoufi ADAM, développeur fullstack Node.js, TypeScript et React',
+      'Issoufi ADAM, développeur fullstack senior (Node.js, TypeScript, React)',
     );
   });
 
@@ -411,7 +411,7 @@ describe('renderPageHtml edge cases', () => {
     const page = renderPageHtml({ template: '%PAGE_DESCRIPTION%', page: home, years: 8 });
 
     expect(page).toBe(
-      'Développeur fullstack Node.js, TypeScript et React avec 8 ans d’expérience.',
+      'Développeur fullstack senior (Node.js, TypeScript, React) avec 8 ans d’expérience.',
     );
   });
 

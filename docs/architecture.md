@@ -56,13 +56,14 @@ A new route needs its entry in `src/utils/pages.ts`: without its HTML file, a re
 - The build drops the comments and the indentation of the CSS templates of the app, which styled-components reads in the scripts (`minifyStyledCss`). The render at build time runs it too, since the classes derive from the text of each template. A template with a `//` comment or an escape stays as it is.
 - The first paint of a page that the build rendered needs only its HTML and its fonts: its scripts download at a low priority, since they only hydrate what already shows.
 - The thumbnails of the projects download at a low priority, each once it nears the screen.
-- A project animation, an animated AVIF image, downloads only after the first load of the page, once its card has stayed on the screen for 750 ms, so that a jump through the navigation downloads none of the animations it passes over: it shows over the screenshot once loaded, has a button that hides it until the visitor plays it again, and never downloads for a visitor who asks to reduce motion or in a browser without `IntersectionObserver` ([assets](assets.md#project-animations)).
+- A project animation, an animated AVIF image, downloads only after the first load of the page, once its card has stayed on the screen for 750 ms, so that a jump through the navigation downloads none of the animations it passes over: it shows over the screenshot once loaded, has a button that hides it until the visitor plays it again, and never downloads for a visitor who asks to reduce motion or in a browser without `IntersectionObserver` ([assets](assets/project-animations.md)).
 - A page opened before a deployment reloads once when its chunk is gone.
 
 ## Behavior
 
 - A page that fails shows a message with a reload button, beside a header that keeps working.
 - On desktop, from 1200 px wide, the header is the left column of the page, as high as the screen, which stays in place while the sections scroll beside it: the identity, the menu of the sections, then the CV and the profiles.
+- The identity says who the site is about before any scroll: his name, his job title and his main technologies. The page titles, the descriptions, the link preview image, the installed app and the CVs name the same job, which specs check.
 - The identity starts with the logo (`Logo`), in a tile before the location badge, on every page and at every width. Once the page is hydrated, the dot of its i blinks four times like the cursor of a terminal, in 4.4 s, then stays lit: under the 5 s after which WCAG 2.2.2 would ask for a control that stops it. It stays lit without JavaScript and for a visitor who reduces motion, and takes the text color of the palette in forced colors mode. Screen readers skip it, since the name beside it says whose site it is.
 - Below, the header sits at the top of the page, and the menu hides behind a burger button that stays at the top right corner of the screen. Open, the menu covers the page, stops it from scrolling, and closes with `Escape`, the burger or one of its links.
 - The menu marks the section on screen, which two `IntersectionObserver`s tell while the page scrolls.

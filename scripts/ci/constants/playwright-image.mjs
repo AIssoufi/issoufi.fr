@@ -30,5 +30,5 @@ export const PLAYWRIGHT_MANIFESTS_URL = 'https://mcr.microsoft.com/v2/playwright
  */
 export const OCI_IMAGE_INDEX_MEDIA_TYPE = 'application/vnd.oci.image.index.v1+json';
 
-/** Section of the docs that tells how to change the tag and the digest of the image. */
-export const PLAYWRIGHT_IMAGE_DOCS = 'docs/testing.md, section "In WebKit"';
+/** Page of the docs that tells how to change the tag and the digest of the image. */
+export const PLAYWRIGHT_IMAGE_DOCS = 'docs/testing/webkit.md';

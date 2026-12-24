@@ -50,17 +50,22 @@ describe('Actions', () => {
   });
 
   it('gives the CV the whole first row on a phone, then lays the buttons in a row', () => {
+    render(<Actions />);
+
+    const tabletMedia = `(min-width: ${theme.screens.tablet})`;
+    const github = screen.getByRole('link', { name: /^GitHub/ });
+    expect(declaredStyle({ element: getCvLink(), property: 'flex' })).toBe('1 0 100%');
+    expect(declaredStyle({ element: github, property: 'flex' })).toMatch(/^1 1 0(px)?$/);
+    for (const element of [getCvLink(), github]) {
+      expect(declaredStyle({ element, property: 'flex', media: tabletMedia })).toBe('0 0 auto');
+    }
+  });
+
+  it('lets a button go to the next row when a larger text leaves it no room', () => {
     const { container } = render(<Actions />);
 
     const wrapper = container.firstElementChild;
-    expect(declaredStyle({ element: getCvLink(), property: 'grid-column' })).toMatch(/^1 ?\/ ?-1$/);
-    expect(declaredStyle({ element: wrapper, property: 'display' })).toBe('grid');
-    expect(
-      declaredStyle({
-        element: wrapper,
-        property: 'display',
-        media: `(min-width: ${theme.screens.tablet})`,
-      }),
-    ).toBe('flex');
+    expect(declaredStyle({ element: wrapper, property: 'display' })).toBe('flex');
+    expect(declaredStyle({ element: wrapper, property: 'flex-wrap' })).toBe('wrap');
   });
 });

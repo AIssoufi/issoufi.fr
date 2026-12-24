@@ -74,21 +74,16 @@ const HOME_TEXTS = {
 
 /** Data of the CV, as `scripts/cv/.data/cv.json` stores it. */
 const CV_DATA = {
-  contact: {
-    email: 'adam@example.com',
-    phoneUrl: 'tel:+33600000000',
-  },
+  contact: { email: 'adam@example.com' },
   languages: {
     fr: {
       jobTitle: 'Développeur Front-End Senior',
       subject: 'Développeur front-end senior',
       keywords: ['React', '', '  ', 42, null, 'TypeScript'],
       labelSeparator: ' : ',
-      phone: '06 00 00 00 00',
       location: 'Paris',
       profileTitle: 'Profil',
-      summary: ['Développeur depuis {years} ans.', '', 'Mon site est développé par des agents.'],
-      numberWords: { 8: 'huit' },
+      summary: ['Au sein de l’équipe core.', '', 'Mon site est développé par des agents.'],
       conjunction: ' et ',
       skillsTitle: 'Compétences',
       skills: [{ category: 'Qualité', items: ['Tests unitaires', '', 42] }, 'Tests'],
@@ -122,7 +117,6 @@ const PARAMS = {
   experiences: [ACME],
   siteUrl: 'https://issoufi.fr/',
   linkedInUrl: 'https://www.linkedin.com/in/adam/',
-  years: 8,
 };
 
 /** Links of the header to the site and LinkedIn that {@link PARAMS} give. */
@@ -353,10 +347,9 @@ describe('buildCvContent', () => {
     expect(buildCvContent(PARAMS)).not.toHaveProperty('subtitle');
   });
 
-  it('lists the contact details with their icons, the email address and the phone as links', () => {
+  it('lists the contact details with their icons, the email address as a link', () => {
     expect(buildCvContent(PARAMS).contacts).toEqual([
       { text: 'adam@example.com', url: 'mailto:adam@example.com', icon: 'email' },
-      { text: '06 00 00 00 00', url: 'tel:+33600000000', icon: 'phone' },
       { text: 'Paris', url: '', icon: 'location' },
     ]);
   });
@@ -369,9 +362,17 @@ describe('buildCvContent', () => {
     const cvData = { ...CV_DATA, contact: { ...CV_DATA.contact, email: '' } };
 
     expect(buildCvContent({ ...PARAMS, cvData }).contacts.map(({ icon }) => icon)).toEqual([
-      'phone',
       'location',
     ]);
+  });
+
+  it('leaves out a phone number that the data holds, which the public CVs never give', () => {
+    const cvData = {
+      contact: { ...CV_DATA.contact, phoneUrl: 'tel:+33600000000' },
+      languages: { fr: { ...CV_DATA.languages.fr, phone: '06 00 00 00 00' } },
+    };
+
+    expect(buildCvContent({ ...PARAMS, cvData })).toEqual(buildCvContent(PARAMS));
   });
 
   it('titles the sections with the texts of the site and of the data of the CV', () => {
@@ -384,17 +385,11 @@ describe('buildCvContent', () => {
     expect(content.spokenLanguages.title).toBe('Langues');
   });
 
-  it('writes the profile, the years in words, from the data of the CV', () => {
+  it('writes the profile from the data of the CV', () => {
     expect(buildCvContent(PARAMS).profile).toEqual({
       title: 'Profil',
-      paragraphs: ['Développeur depuis huit ans.', 'Mon site est développé par des agents.'],
+      paragraphs: ['Au sein de l’équipe core.', 'Mon site est développé par des agents.'],
     });
-  });
-
-  it('writes the years of experience in digits when the data has no word for them', () => {
-    const [paragraph] = buildCvContent({ ...PARAMS, years: 21 }).profile.paragraphs;
-
-    expect(paragraph).toBe('Développeur depuis 21 ans.');
   });
 
   it('gives the separator of the labels and the conjunction of the data of the CV', () => {

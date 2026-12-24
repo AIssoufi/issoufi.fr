@@ -236,9 +236,10 @@ jobs:
         shard: [1, 2, 3]
     container:
       # The tag names the version of @playwright/test in the lockfile, and the digest pins its
-      # content. Dependabot updates neither: change both with that version (docs/testing.md), or
-      # check-playwright-image.mjs fails the workflows job and names the tag to write
-      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      # content. Dependabot updates neither: change both with that version
+      # (docs/testing/webkit.md), or check-playwright-image.mjs fails the workflows job and names the
+      # tag to write
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
       # Not root but the user of the runner, who writes the workspace, as the docs of Playwright do
       options: --user 1001
     steps:

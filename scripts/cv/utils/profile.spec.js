@@ -5,50 +5,26 @@ import {
   joinAsSentence,
 } from './profile.mjs';
 
-const NUMBER_WORDS = { 8: 'eight', 9: 'nine' };
-
 describe('buildProfile', () => {
-  it('reads the title and the paragraphs, the years written in words', () => {
-    const texts = {
-      profileTitle: 'Summary',
-      summary: ['Developer with {years} years of experience.', 'I lead the core team.'],
-      numberWords: NUMBER_WORDS,
-    };
+  it('reads the title and the paragraphs, in order', () => {
+    const texts = { profileTitle: 'Summary', summary: ['I lead the core team.', 'My skills.'] };
 
-    expect(buildProfile({ texts, years: 8 })).toEqual({
+    expect(buildProfile(texts)).toEqual({
       title: 'Summary',
-      paragraphs: ['Developer with eight years of experience.', 'I lead the core team.'],
+      paragraphs: ['I lead the core team.', 'My skills.'],
     });
-  });
-
-  it('writes the years in every place of a paragraph that asks for them', () => {
-    const texts = { summary: ['{years} years, {years} projects.'], numberWords: NUMBER_WORDS };
-
-    expect(buildProfile({ texts, years: 9 }).paragraphs).toEqual(['nine years, nine projects.']);
-  });
-
-  it.each([
-    ['without a word for the number', NUMBER_WORDS, 21],
-    ['with a blank word', { 21: '  ' }, 21],
-    ['with a word that is not a text', { 21: 21 }, 21],
-    ['without words', undefined, 21],
-    ['with words that are not an object', ['eight'], 21],
-  ])('writes the years in digits %s', (_case, numberWords, years) => {
-    const texts = { summary: ['{years} years.'], numberWords };
-
-    expect(buildProfile({ texts, years }).paragraphs).toEqual(['21 years.']);
   });
 
   it('leaves out the paragraphs that are blank or not texts', () => {
     const texts = { summary: ['First.', '', '  ', 42, null, 'Second.'] };
 
-    expect(buildProfile({ texts, years: 8 }).paragraphs).toEqual(['First.', 'Second.']);
+    expect(buildProfile(texts).paragraphs).toEqual(['First.', 'Second.']);
   });
 
   it.each([{}, { profileTitle: 42, summary: 'Developer.' }, { summary: null }])(
     'gives an empty title and no paragraph for %j',
     texts => {
-      expect(buildProfile({ texts, years: 8 })).toEqual({ title: '', paragraphs: [] });
+      expect(buildProfile(texts)).toEqual({ title: '', paragraphs: [] });
     },
   );
 });

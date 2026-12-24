@@ -12,6 +12,13 @@ export const CV_MAX_BYTES = 500_000;
  */
 export const CV_MAX_PAGES = 1;
 
+/**
+ * Arguments of the Chromium that prints the CVs. On Linux, it rounds the width of each letter to a
+ * whole pixel by default (font hinting): the lines get wider than on macOS, and pdf.js then reads
+ * the spaced letters of a section title as words of their own, "P R O FIL".
+ */
+export const CV_BROWSER_ARGS = ['--font-render-hinting=none'];
+
 /** Paper format of the CV, as Playwright's `page.pdf()` names it. */
 export const CV_PAPER_FORMAT = 'A4';
 
@@ -35,8 +42,8 @@ export const FINGERPRINT_ALGORITHM = 'sha256';
  * Modules of the site read by the script through Vite (`loadSiteModules`), with the translations
  * of `TRANSLATION_MODULES` (`scripts/utils/constants.mjs`): the design tokens, the origin and the
  * URLs of the site, the default language, the helper that translates the keys of the JSON data,
- * the URL of the CV of each language, the LinkedIn profile and the years of experience of the
- * author, which the profile writes. Paths are relative to the project root.
+ * the URL of the CV of each language and the LinkedIn profile of its owner. Paths are relative to
+ * the project root.
  */
 export const SOURCE_MODULES = {
   theme: '/src/theme/theme.ts',
@@ -45,7 +52,6 @@ export const SOURCE_MODULES = {
   i18nUtils: '/src/i18n/utils.ts',
   cvLink: '/src/constants/cv.ts',
   profiles: '/src/constants/profiles.ts',
-  career: '/src/utils/career.ts',
 };
 
 /**
@@ -83,7 +89,6 @@ export const CV_FONT_FILES = {
  */
 export const CV_ICON_FILES = {
   email: 'scripts/cv/icons/email.svg',
-  phone: 'scripts/cv/icons/phone.svg',
   location: 'scripts/cv/icons/location.svg',
   site: 'scripts/cv/icons/site.svg',
   linkedin: 'scripts/cv/icons/linkedin.svg',

@@ -10,6 +10,16 @@ const SKIP_PAUSES_PATH = resolve('scripts/ci/utils/skipPauses.js');
 /** Longest time a pause may take once skipped, in milliseconds, far below the pause itself. */
 const SKIPPED_PAUSE_MAX_MS = 2000;
 
+/** Delay of a timer too short to be taken for a pause, in milliseconds. */
+const SHORT_TIMER_DELAY_MS = 100;
+
+/**
+ * Shortest time measured for the short timer, in milliseconds. Node.js rounds the time of its
+ * timers to the millisecond, so one may fire slightly early, while a skipped one fires almost at
+ * once.
+ */
+const SHORT_TIMER_MIN_MS = 90;
+
 const runFile = promisify(execFile);
 
 /** Runs the given code with skipPauses.js preloaded, and returns its outputs and its duration. */
@@ -44,10 +54,11 @@ describe('skipPauses.js', () => {
 
   it('keeps the delay of a shorter timer', async () => {
     const { stdout, stderr } = await runWithSkippedPauses(
-      'const start = Date.now(); setTimeout(() => console.log(Date.now() - start >= 100), 100);',
+      'const start = performance.now();' +
+        `setTimeout(() => console.log(String(performance.now() - start)), ${SHORT_TIMER_DELAY_MS});`,
     );
 
-    expect(stdout).toBe('true\n');
+    expect(Number(stdout)).toBeGreaterThanOrEqual(SHORT_TIMER_MIN_MS);
     expect(stderr).toBe('');
   });
 

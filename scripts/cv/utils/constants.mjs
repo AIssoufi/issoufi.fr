@@ -21,6 +21,12 @@ export const SVG_CLOSING_TAG = '</svg>';
  */
 export const ICON_ATTRIBUTES = 'class="icon" aria-hidden="true"';
 
+/**
+ * Spaces that follow a hyphen or a slash in the text of a PDF, where a line may end inside a word,
+ * e.g. `styled-\ncomponents`.
+ */
+export const LINE_BREAK_IN_WORD_PATTERN = /(?<=[-/])\s+/g;
+
 /** Type that pdf.js gives a Type 3 font, whose glyphs are drawings rather than a font file. */
 export const TYPE3_FONT_TYPE = 'Type3';
 
@@ -77,17 +83,8 @@ export const PDF_KEYWORDS_SEPARATOR = ', ';
  */
 export const DESCRIPTIVE_INFO_KEYS = ['Title', 'Author', 'Subject', 'Keywords'];
 
-/**
- * Placeholder of the summary of the CV that its generation replaces with the years of experience
- * of the author, so that the CV never needs an edit when a year passes.
- */
-export const YEARS_PLACEHOLDER = '{years}';
-
 /** Prefix of the URL of an email address. */
 export const MAILTO_PREFIX = 'mailto:';
-
-/** Prefix of the URL of a phone number. */
-const TEL_PREFIX = 'tel:';
 
 /**
  * A language code that the `lang` attribute accepts, such as `en` or `pt-BR`: a language of two or
@@ -101,8 +98,11 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 /** Schemes of the web addresses, which the CV writes without them, e.g. `github.com/AIssoufi`. */
 export const WEB_PROTOCOLS = new Set(['https:', 'http:']);
 
-/** Schemes of the URLs that the CV writes as links: web addresses, email and phone. */
-export const LINK_PROTOCOLS = new Set([...WEB_PROTOCOLS, MAILTO_PREFIX, TEL_PREFIX]);
+/**
+ * Schemes of the URLs that the CV writes as links: web addresses and email. The phone number of the
+ * site owner stays out of the public CVs, so `tel:` is not one of them.
+ */
+export const LINK_PROTOCOLS = new Set([...WEB_PROTOCOLS, MAILTO_PREFIX]);
 
 /** Start of the host of a URL that the CV leaves out of the text of a link. */
 export const WWW_PREFIX = 'www.';

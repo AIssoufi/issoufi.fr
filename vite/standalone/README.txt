@@ -10,6 +10,10 @@ index.html y lit les images et le CV.
 Les polices sont dans index.html : le site s'affiche à l'identique hors connexion, sans rien
 demander à Google. Leurs licences sont dans le dossier fonts.
 
+Vous pouvez lire, télécharger et utiliser le code de ce site dans un but non commercial, mais ni
+le modifier, ni le republier, ni le vendre : voir LICENSE.md. Ce qui appartient à d'autres, comme
+les polices, garde sa propre licence.
+
 Le site en ligne : https://issoufi.fr
 
 ENGLISH
@@ -21,5 +25,9 @@ the CV from it.
 
 The fonts are in index.html: the site looks the same offline, and requests nothing from Google.
 Their licenses are in the fonts folder.
+
+You may read, download and run the code of this site for a noncommercial purpose, but not change
+it, publish it again or sell it: see LICENSE.md. What belongs to others, such as the fonts, keeps
+its own license.
 
 The website: https://issoufi.fr

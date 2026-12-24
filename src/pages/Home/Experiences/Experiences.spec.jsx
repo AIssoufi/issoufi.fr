@@ -85,7 +85,7 @@ describe('Experiences', () => {
     expect(within(getCards()[0]).getByRole('list', { name: 'Technologies' })).toBeInTheDocument();
   });
 
-  it('writes the job of Supralog without the work-study, which the CV keeps', () => {
+  it('writes the job of Supralog, whose title the CV repeats', () => {
     render(<Experiences />);
 
     expect(

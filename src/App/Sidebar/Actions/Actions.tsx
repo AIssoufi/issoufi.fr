@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-import ActionLink from '../../../components/ActionLink/index.ts';
 import { GITHUB_PROFILE_URL, LINKEDIN_PROFILE_URL } from '../../../constants/profiles.ts';
 import { getCvUrl } from '../../../utils/cv.ts';
-import { CvLink, Wrapper } from './Actions.styled.ts';
+import { CvLink, ProfileLink, Wrapper } from './Actions.styled.ts';
 
 /** Props of {@link Actions}. */
 interface ActionsProps {
@@ -29,18 +28,18 @@ const Actions = ({ className }: ActionsProps) => {
       >
         {t('cv.download')}
       </CvLink>
-      <ActionLink
+      <ProfileLink
         href={GITHUB_PROFILE_URL}
         opensNewTab
       >
         {t('profiles.github')}
-      </ActionLink>
-      <ActionLink
+      </ProfileLink>
+      <ProfileLink
         href={LINKEDIN_PROFILE_URL}
         opensNewTab
       >
         {t('profiles.linkedIn')}
-      </ActionLink>
+      </ProfileLink>
     </Wrapper>
   );
 };
