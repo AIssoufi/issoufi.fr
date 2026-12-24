@@ -185,7 +185,7 @@ export const frApp = {
       fanal:
         'Programmateur de publications pour Facebook, LinkedIn, YouTube, TikTok et X\u00a0: calendrier, rôles d’équipe, validation avant publication et statistiques.',
       chess:
-        'Jeu d’échecs à deux dans le navigateur, avec toutes les règles (roque, prise en passant, promotion, pat et parties nulles) et l’historique des coups en notation algébrique.',
+        'Jeu d’échecs contre l’ordinateur sur huit niveaux, ou à deux sur le même écran, avec toutes les règles\u00a0: roque, prise en passant, promotion, pat et parties nulles.',
       connectFour:
         'Puissance 4 en ligne avec un ami grâce à un lien ou un code, contre l’ordinateur sur trois niveaux, ou à deux sur le même écran. Jouable entièrement au clavier.',
       audioPlugins:
