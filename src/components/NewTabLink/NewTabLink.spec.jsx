@@ -54,6 +54,15 @@ describe('NewTabLink', () => {
     });
   });
 
+  it('shows no space after its content, for a link before a full stop', () => {
+    render(<NewTabLink href={URL}>GitHub</NewTabLink>);
+
+    expect(screen.getByRole('link').firstChild).toHaveTextContent('GitHub', {
+      normalizeWhitespace: false,
+    });
+    expect(screen.getByRole('link').childNodes).toHaveLength(2);
+  });
+
   it('names a link whose icon is hidden after its hidden text', () => {
     render(
       <NewTabLink href={URL}>

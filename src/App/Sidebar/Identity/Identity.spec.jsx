@@ -1,4 +1,5 @@
 import { act, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 
 import i18n from '../../../i18n/index.ts';
 import { declaredStyle, serializeCssValue } from '../../../styleTestUtils.js';
@@ -62,6 +63,29 @@ describe('Identity', () => {
 
     const row = screen.getByText('Paris, France').parentElement.parentElement;
     expect(row.children).toHaveLength(1);
+  });
+
+  it.each([undefined, false])('shows the logo without a link by default: %s', isLogoLink => {
+    render(<Identity isLogoLink={isLogoLink} />);
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['fr', '/mentions-legales', 'Accueil', '/'],
+    ['en', '/en/mentions-legales', 'Home', '/en/'],
+  ])('links the logo to the home page when asked, in %s', async (language, path, name, href) => {
+    await act(() => i18n.changeLanguage(language));
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <Identity isLogoLink />
+      </MemoryRouter>,
+    );
+
+    const link = screen.getByRole('link', { name });
+    expect(link).toHaveAttribute('href', href);
+    expect(link.querySelector('svg')).toBeInTheDocument();
+    expect(link.nextElementSibling).toBe(screen.getByText('Paris, France'));
   });
 
   it('writes the name in a paragraph, since each page has its own h1', () => {

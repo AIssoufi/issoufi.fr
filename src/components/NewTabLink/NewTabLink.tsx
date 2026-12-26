@@ -41,7 +41,9 @@ const NewTabLink = ({ href, children, ...props }: NewTabLinkProps) => {
       target="_blank"
       rel="noopener noreferrer"
     >
-      {children} <VisuallyHidden>{t('newTabLink.notice')}</VisuallyHidden>
+      {children}
+      {/* With its space, which would otherwise show between a link and the full stop after it */}
+      <VisuallyHidden>{` ${t('newTabLink.notice')}`}</VisuallyHidden>
     </a>
   );
 };

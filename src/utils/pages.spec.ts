@@ -3,6 +3,7 @@ import { statSync } from 'node:fs';
 import { LANGUAGES } from '../i18n/constants.ts';
 import {
   HOME_PAGE,
+  LEGAL_PAGE,
   NOT_FOUND_FOLDER,
   OG_IMAGE_PATHS,
   PAGES,
@@ -32,7 +33,16 @@ describe('getPage', () => {
     expect(getPage('/en')).toBe(home);
   });
 
+  it.each(['/mentions-legales', '/mentions-legales/', '/en/mentions-legales'])(
+    'finds the legal page at %s',
+    path => {
+      expect(getPage(path)).toBe(LEGAL_PAGE);
+    },
+  );
+
   it('returns undefined for unknown paths', () => {
+    expect(getPage('/mentions-legales/hebergeur')).toBeUndefined();
+    expect(getPage('/Mentions-Legales')).toBeUndefined();
     expect(getPage('/skills')).toBeUndefined();
     expect(getPage('/projects')).toBeUndefined();
     expect(getPage('/en/experiences')).toBeUndefined();
@@ -66,7 +76,9 @@ describe('getPageFiles', () => {
   it('lists every page in every language, language by language', () => {
     expect(getPageFiles().map(({ language, fileName }) => [language, fileName])).toEqual([
       ['fr', 'index.html'],
+      ['fr', 'mentions-legales.html'],
       ['en', 'en/index.html'],
+      ['en', 'en/mentions-legales.html'],
     ]);
   });
 
@@ -75,7 +87,12 @@ describe('getPageFiles', () => {
   });
 
   it('gives each file the path of its page in its language', () => {
-    expect(getPageFiles().map(({ path }) => path)).toEqual(['/', '/en/']);
+    expect(getPageFiles().map(({ path }) => path)).toEqual([
+      '/',
+      '/mentions-legales',
+      '/en/',
+      '/en/mentions-legales',
+    ]);
   });
 });
 
@@ -160,8 +177,8 @@ describe('OG_IMAGE_PATHS', () => {
 });
 
 describe('PAGES', () => {
-  it('lists the home page alone, whose sections replaced the other pages', () => {
-    expect(PAGES).toEqual([HOME_PAGE]);
+  it('lists the home page, whose sections replaced the other pages, then the legal page', () => {
+    expect(PAGES).toEqual([HOME_PAGE, LEGAL_PAGE]);
   });
 });
 

@@ -6,6 +6,7 @@ import { LANGUAGES, ROOT_PATH } from '../i18n/constants.ts';
 import { localizePath } from '../i18n/utils.ts';
 import { Home } from '../pages/Home/index.ts';
 import { GlobalStyle, theme } from '../theme/index.ts';
+import { LEGAL_PAGE } from '../utils/pages.ts';
 import AppRouter from './AppRouter/index.ts';
 import DocumentMeta from './DocumentMeta/index.ts';
 import Footer from './Footer/index.ts';
@@ -20,9 +21,11 @@ import { keepPendingWhileReloading } from './utils.ts';
 
 import { Content, WebApp } from './App.styled.ts';
 
-// The not found page is loaded on its first visit, from its own chunk, so the home page only
-// downloads its own code. Import it from its folder, never through a shared barrel, which would
-// put it back in the main bundle. It stays loading while the page reloads for a missing chunk.
+// The legal and not found pages are loaded on their first visit, each from its own chunk, so the
+// home page only downloads its own code. Import them from their folders, never through a shared
+// barrel, which would put them back in the main bundle. They stay loading while the page reloads
+// for a missing chunk.
+const Legal = lazy(() => import('../pages/Legal/index.ts').then(keepPendingWhileReloading));
 const NotFound = lazy(() => import('../pages/NotFound/index.ts').then(keepPendingWhileReloading));
 
 /**
@@ -30,7 +33,8 @@ const NotFound = lazy(() => import('../pages/NotFound/index.ts').then(keepPendin
  * metadata, the skip link to the content (see {@link SkipLink}), then the header (see
  * {@link Sidebar}) beside the routes and the footer under them. The site is one home page in each
  * language, at `/` and behind the prefix of each other language (`/en/`), whose sections the menu
- * of the header scrolls to; the texts follow the language of the URL (see {@link UrlLanguage}).
+ * of the header scrolls to, and a legal page beside it ({@link LEGAL_PAGE}), which the footer links
+ * to; the texts follow the language of the URL (see {@link UrlLanguage}).
  * Unknown paths render {@link NotFound}, loaded on its first visit, at the requested URL, in the
  * language of its prefix, without redirecting; the header stays on screen meanwhile. The routes
  * match with case, as Cloudflare Pages serves the files: `/EN/` is not found either. Reloads the
@@ -67,6 +71,11 @@ function App({ location }: AppProps) {
                       <Route
                         index
                         element={<Home />}
+                      />
+                      <Route
+                        path={LEGAL_PAGE.path.slice(1)}
+                        caseSensitive
+                        element={<Legal />}
                       />
                       <Route
                         path="*"
