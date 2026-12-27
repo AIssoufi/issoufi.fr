@@ -101,7 +101,7 @@ export const enApp = {
       sewan: {
         title: 'Senior fullstack developer',
         company: 'Sewan Groupe',
-        text: "Core team of Sophia GO, Sewan's white-label B2B SaaS for telecom operators and resellers: the shared application foundation, product features end to end from the GraphQL API to the React screens (e-invoicing, permissions, time-based pricing), Python services and the shared component library, of which I am the lead.",
+        text: "Core team of Sophia GO, Sewan's white-label B2B SaaS for telecom operators and resellers: the shared application foundation, product features end to end from the GraphQL API to the React screens (e-invoicing, permissions, time-based pricing), Python services and the shared component library, for which I am the go-to person.",
       },
       wibilong: {
         title: 'Fullstack developer',

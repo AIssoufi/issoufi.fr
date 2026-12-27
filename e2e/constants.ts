@@ -702,6 +702,16 @@ export const FIRST_VIEW_SCREENS = [
   { width: 1440, height: 900 },
 ] as const;
 
+/**
+ * Phone of the visitor whose path the browser tests play, from the first screen to the legal page:
+ * a 375 px wide touch screen.
+ */
+export const VISITOR_PHONE = {
+  viewport: { width: 375, height: 667 },
+  hasTouch: true,
+  isMobile: true,
+} as const;
+
 /** Screen, in pixels, where the texts are enlarged: the narrowest phone, with the least room. */
 export const LARGE_TEXT_SCREEN = { width: 320, height: 667 } as const;
 
