@@ -23,9 +23,10 @@ if (hasDom) {
     nativeFocus.call(this, options);
   };
 
-  // jsdom has no layout, and no scrollIntoView: scroll nowhere, as a page without overflow
-  // would. The specs that check the scroll replace it with a spy.
+  // jsdom has no layout, no scrollIntoView, and a window.scrollTo that only logs an error: scroll
+  // nowhere, as a page without overflow would. The specs that check the scroll spy on them.
   Element.prototype.scrollIntoView = () => {};
+  window.scrollTo = () => {};
 
   // styled-components inserts its rules with insertRule (SC_DISABLE_SPEEDY in vite.config.ts): a
   // test whose component inserts a rule that browsers drop logs it, and fails

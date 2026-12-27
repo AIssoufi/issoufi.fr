@@ -88,9 +88,13 @@ export const ERROR_MESSAGE_SELECTOR = `${PAGE_SELECTOR} > section`;
  */
 export const HOME_ROUTE: Page['path'] = '/';
 
-/** Screens on which the tests follow the links to and from the legal page: phone and desktop. */
+/**
+ * Screens on which the tests follow the links to and from the legal page: a narrow phone, a common
+ * one and desktop.
+ */
 export const LEGAL_PAGE_SCREENS: readonly { width: number; height: number }[] = [
   { width: 320, height: 640 },
+  { width: 375, height: 667 },
   { width: 1440, height: 900 },
 ];
 
