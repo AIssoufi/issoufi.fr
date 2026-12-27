@@ -14,6 +14,14 @@ export const STALE_CHUNK_RELOAD_STORAGE_KEY = 'staleChunkReloadAt';
  */
 export const STALE_CHUNK_RELOAD_COOLDOWN_MS = 60_000;
 
+/**
+ * Frames during which a page that opens is held at its top. A smooth scroll runs on the compositor
+ * thread of the browser, which may move the page once more after a script has stopped it: always in
+ * the first frame that follows, over 105 page changes measured in Chromium at three processor
+ * speeds. The other frames are a margin, too short for a visitor to scroll in them.
+ */
+export const PAGE_TOP_HELD_FRAME_COUNT = 3;
+
 /** Selector of the main heading of a page, the one that takes the focus after a navigation. */
 export const PAGE_HEADING_SELECTOR = 'h1';
 

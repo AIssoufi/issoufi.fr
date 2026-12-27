@@ -1,10 +1,11 @@
-import { STALE_CHUNK_RELOAD_COOLDOWN_MS } from './constants.ts';
+import { PAGE_TOP_HELD_FRAME_COUNT, STALE_CHUNK_RELOAD_COOLDOWN_MS } from './constants.ts';
 import {
   focusFragmentTarget,
   focusPageHeading,
   getFragmentId,
   isStaleChunkReloadAllowed,
   keepPendingWhileReloading,
+  showPageTop,
 } from './utils.ts';
 
 const NOW = 1_800_000_000_000;
@@ -139,6 +140,18 @@ describe('focusPageHeading', () => {
     expect(document.querySelector('section h1')).toHaveFocus();
   });
 
+  it.each([
+    ['scrolls to the heading by default', {}, false],
+    ['leaves the page where it is when asked', { preventScroll: true }, true],
+  ])('%s', (_case, params, preventScroll) => {
+    renderHtml('<h1>Projects</h1>');
+    const focus = vi.spyOn(document.querySelector('h1') as HTMLElement, 'focus');
+
+    focusPageHeading(params);
+
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll });
+  });
+
   it('ignores the headings of a lower level', () => {
     renderHtml('<button>Button</button><h2>Section</h2>');
     document.querySelector('button')?.focus();
@@ -171,6 +184,82 @@ describe('focusPageHeading', () => {
     focusPageHeading();
 
     expect(document.querySelector('button')).toHaveFocus();
+  });
+});
+
+describe('showPageTop', () => {
+  const TO_THE_TOP = { top: 0, behavior: 'instant' };
+
+  /** Moves the page to a scroll position, as the end of a smooth scroll does. */
+  const movePageTo = (scrollY: number) => {
+    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(scrollY);
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    movePageTo(0);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('scrolls to the top at once, and once only while nothing moves the page', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+
+    showPageTop();
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith(TO_THE_TOP);
+
+    vi.runAllTimers();
+    expect(scrollTo).toHaveBeenCalledOnce();
+  });
+
+  it('scrolls to the top again when the end of a smooth scroll moves the page', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+
+    showPageTop();
+    movePageTo(96);
+    vi.advanceTimersToNextFrame();
+
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+    expect(scrollTo).toHaveBeenLastCalledWith(TO_THE_TOP);
+  });
+
+  it('lets go of the page after the last held frame, so that the visitor can scroll', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+
+    showPageTop();
+    for (let frame = 0; frame < PAGE_TOP_HELD_FRAME_COUNT; frame += 1) {
+      vi.advanceTimersToNextFrame();
+    }
+    movePageTo(300);
+    vi.runAllTimers();
+
+    expect(scrollTo).toHaveBeenCalledOnce();
+  });
+
+  it('lets go of the page when another navigation starts', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+
+    const letGo = showPageTop();
+    vi.advanceTimersToNextFrame();
+    letGo();
+    movePageTo(300);
+    vi.runAllTimers();
+
+    expect(scrollTo).toHaveBeenCalledOnce();
+    expect(letGo).not.toThrow();
+  });
+
+  it.each([0, -1, Number.NaN])('holds the page for no frame when asked for %d', heldFrameCount => {
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+
+    showPageTop({ heldFrameCount });
+    movePageTo(300);
+    vi.runAllTimers();
+
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith(TO_THE_TOP);
   });
 });
 

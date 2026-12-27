@@ -1,5 +1,6 @@
 import {
   PAGE_HEADING_SELECTOR,
+  PAGE_TOP_HELD_FRAME_COUNT,
   SCRIPT_ONLY_TAB_INDEX,
   STALE_CHUNK_RELOAD_COOLDOWN_MS,
 } from './constants.ts';
@@ -69,10 +70,62 @@ export function keepPendingWhileReloading<Module>(
   return module ?? new Promise<never>(() => {});
 }
 
+/** Parameters of {@link showPageTop}. */
+interface ShowPageTopParams {
+  /**
+   * Frames during which the page is held at its top. Nothing holds it when 0.
+   * @default PAGE_TOP_HELD_FRAME_COUNT
+   */
+  heldFrameCount?: number;
+}
+
+/**
+ * Shows the page from its top, at once, whatever scroll was running: a page that opens must not
+ * follow the smooth scroll that led to the link of the footer on the page before it. Scrolls to the
+ * top again in each of the next frames when the end of that scroll, which the browser had already
+ * computed, moved the page (see {@link PAGE_TOP_HELD_FRAME_COUNT}).
+ *
+ * @returns Function that lets go of the page before the last frame, when another navigation starts.
+ *
+ * @example
+ * useEffect(() => showPageTop(), [key]); // each navigation opens its page at the top
+ */
+export function showPageTop({
+  heldFrameCount = PAGE_TOP_HELD_FRAME_COUNT,
+}: ShowPageTopParams = {}): () => void {
+  let frameId = 0;
+  let heldFrames = 0;
+
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'instant' });
+
+  /** Holds the page at its top in the next frame, unless it was held long enough. */
+  const holdNextFrame = () => {
+    // Also true for a count that is not a number, which would hold the page for ever
+    const isHeldLongEnough = !(heldFrames < heldFrameCount);
+    if (isHeldLongEnough) return;
+
+    frameId = requestAnimationFrame(() => {
+      heldFrames += 1;
+      const isBelowTop = window.scrollY > 0;
+      if (isBelowTop) scrollToTop();
+      holdNextFrame();
+    });
+  };
+
+  scrollToTop();
+  holdNextFrame();
+  return () => cancelAnimationFrame(frameId);
+}
+
 /** Parameters of {@link focusPageHeading}. */
 interface FocusPageHeadingParams {
   /** Element or document holding the page. Nothing is focused when `null`. @default document */
   root?: ParentNode | null;
+  /**
+   * Leaves the page where it is, such as at the top that {@link showPageTop} gives it, instead of
+   * scrolling to a heading out of the screen. @default false
+   */
+  preventScroll?: boolean;
 }
 
 /**
@@ -84,13 +137,16 @@ interface FocusPageHeadingParams {
  * @example
  * focusPageHeading(); // the first h1 of the document has the focus
  */
-export function focusPageHeading({ root = document }: FocusPageHeadingParams = {}): void {
+export function focusPageHeading({
+  root = document,
+  preventScroll = false,
+}: FocusPageHeadingParams = {}): void {
   const heading = root?.querySelector<HTMLElement>(PAGE_HEADING_SELECTOR);
   if (!heading) return;
 
   const hasOwnTabIndex = heading.hasAttribute('tabindex');
   if (!hasOwnTabIndex) heading.tabIndex = SCRIPT_ONLY_TAB_INDEX;
-  heading.focus();
+  heading.focus({ preventScroll });
 }
 
 /**
