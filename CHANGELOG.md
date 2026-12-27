@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.28.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.27.0...v1.28.0) (2026-12-27)
+
+
+### Features
+
+* add a legal page, linked from the footer of every page ([7b9cd9f](https://github.com/AIssoufi/issoufi.fr/commit/7b9cd9f780ee473fb51f09cbf87b5f1d984cfbaf))
+
+
+### Bug Fixes
+
+* say the same role for the component library on the site and in the CV ([0a3f2c2](https://github.com/AIssoufi/issoufi.fr/commit/0a3f2c20f9880a553b8c984348c5b35716e79f68))
+
 ## [1.27.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.26.1...v1.27.0) (2026-12-24)
 
 
