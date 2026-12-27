@@ -44,9 +44,9 @@ describe('App', () => {
 
   beforeAll(() => {
     configure({ asyncUtilTimeout: PAGE_LOAD_TIMEOUT_MS });
-    // Vite transforms a lazily loaded page on its first import: import it once before the tests,
-    // which still load it through React.lazy
-    return import('../pages/NotFound/index.ts');
+    // Vite transforms a lazily loaded page on its first import: import each once before the tests,
+    // which still load them through React.lazy
+    return Promise.all([import('../pages/NotFound/index.ts'), import('../pages/Legal/index.ts')]);
   });
 
   afterAll(() => {
@@ -80,7 +80,41 @@ describe('App', () => {
     expect(screen.queryByText('404')).not.toBeInTheDocument();
   });
 
-  it.each(['/', '/#projects', '/page-inconnue', '/en/', '/en/page-inconnue'])(
+  it.each([
+    ['/mentions-legales', fr],
+    ['/en/mentions-legales', en],
+  ])('shows the legal page at %s, with its own title', async (path, translations) => {
+    // Added to the head, not in place of its content, which holds the styles that later tests read
+    const meta = document.createElement('meta');
+    meta.name = 'description';
+    document.head.append(meta);
+    onTestFinished(() => meta.remove());
+    window.history.pushState({}, '', path);
+    render(<App />);
+
+    const title = { level: 1, name: translations.legal.title };
+    expect(await screen.findByRole('heading', title)).toBeInTheDocument();
+    expect(document.title).toBe(translations.meta.legal.title);
+    expect(description()).toBe(translations.meta.legal.description);
+  });
+
+  it('goes to the legal page from the footer, then back to the home page from the logo', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.queryByRole('link', { name: 'Accueil' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Mentions légales' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mentions légales' }),
+    ).toHaveFocus();
+    expect(window.location.pathname).toBe('/mentions-legales');
+
+    await user.click(screen.getByRole('link', { name: 'Accueil' }));
+    expect(screen.getByRole('heading', HOME_TITLE)).toHaveFocus();
+    expect(window.location.pathname).toBe('/');
+  });
+
+  it.each(['/', '/#projects', '/mentions-legales', '/page-inconnue', '/en/', '/en/page-inconnue'])(
     'gives the page at %s a single main landmark and a single level 1 heading, with the header',
     async path => {
       window.history.pushState({}, '', path);
@@ -130,6 +164,7 @@ describe('App', () => {
 
   it.each([
     ['/Projects', fr, 'fr'],
+    ['/Mentions-legales', fr, 'fr'],
     ['/EXPERIENCES', fr, 'fr'],
     ['/en/Projects', en, 'en'],
     ['/EN/', fr, 'fr'],
