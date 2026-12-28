@@ -131,6 +131,40 @@ describe('PageHeadingFocus', () => {
     expect(screen.getByRole('heading', { name: 'Home' })).toHaveFocus();
   });
 
+  it('shows from its top the page that a link opens, then leaves it on the back button', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+    renderPages();
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Go to /projects' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Projects' })).toHaveFocus());
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0, behavior: 'instant' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument();
+    expect(scrollTo).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['only changes the language', '/en/'],
+    ['leads to a section', '/#about'],
+  ])('leaves the page where it is after a link that %s', async (_case, linkTo) => {
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+    render(
+      <MemoryRouter>
+        <Link to={linkTo}>Link</Link>
+        <h1>Home</h1>
+        <section id="about">About</section>
+        <PageHeadingFocus />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(screen.getByRole('link', { name: 'Link' }));
+
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
   it('leaves the focus on the language toggle when only the language of the page changes', async () => {
     render(
       <MemoryRouter initialEntries={['/projects']}>
