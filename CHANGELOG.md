@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.28.1](https://github.com/AIssoufi/issoufi.fr/compare/v1.28.0...v1.28.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* open a page from its top, even when a link is followed during a scroll ([0a38951](https://github.com/AIssoufi/issoufi.fr/commit/0a389510c2662ecc15e737f4593a125c8f7d5fdd))
+
 ## [1.28.0](https://github.com/AIssoufi/issoufi.fr/compare/v1.27.0...v1.28.0) (2026-12-27)
 
 
