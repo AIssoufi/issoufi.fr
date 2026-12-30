@@ -30,7 +30,7 @@ Within a priority, the oldest ticket goes first. The master leaves out the issue
 
 The master starts each ticket (`launch-worker.sh ISF-35`, `repo-master` skill): a Worktrunk worktree in `~/Sources/worktrees/<repo>.<ticket>` (`issoufi.fr.ISF-35`) on a branch named after the ticket, made from `develop`; a window of the tmux session `fleet` named after the ticket; and in it a Claude session with Remote Control and the master's model and effort, whose only instruction is `Traite le ticket ISF-35.`. The worktrees sit apart from the main checkout, each with its own port. A ticket started by hand, without a master, gets the same worktree from the `ticket-worktree` skill.
 
-The session reads the issue with its comments, the [`CLAUDE.md`](../../CLAUDE.md) of the repository and the docs they point to, then implements the ticket in small commits. What it must decide without an answer becomes a [deviation](deviations.md), never a pause.
+The session reads the issue with its comments, the [`AGENTS.md`](../../AGENTS.md) of the repository and the docs they point to, then implements the ticket in small commits. What it must decide without an answer becomes a [deviation](deviations.md), never a pause.
 
 ## 3. A pull request
 
