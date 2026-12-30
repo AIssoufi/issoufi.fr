@@ -1,6 +1,6 @@
 # Conventions
 
-The agents read these rules, one line each, in [`CLAUDE.md`](../CLAUDE.md) when they hold everywhere, and in [`.claude/rules/`](../.claude/rules/) when they hold for some files only.
+The agents read these rules, one line each, in [`AGENTS.md`](../AGENTS.md) when they hold everywhere, and in [`.claude/rules/`](../.claude/rules/) when they hold for some files only.
 
 ## Git
 
