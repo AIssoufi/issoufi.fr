@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.28.2](https://github.com/AIssoufi/issoufi.fr/compare/v1.28.1...v1.28.2) (2026-12-30)
+
+
+### Documentation
+
+* make AGENTS.md the source of the agent instructions ([67990ba](https://github.com/AIssoufi/issoufi.fr/commit/67990ba6ea7dc8818a97b20018bc637aec7d9fd6))
+
 ## [1.28.1](https://github.com/AIssoufi/issoufi.fr/compare/v1.28.0...v1.28.1) (2026-12-27)
 
 
